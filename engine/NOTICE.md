@@ -1,0 +1,15 @@
+# Engine Cờ Tướng trong `engine/`
+
+- **KuihuaFish** — bản sửa từ **Pikafish 2026-09-06** với mạng neural Xiangqi của Fairy-Stockfish.
+  - Giấy phép: **GPL-3.0-or-later** (xem `licenses/GPL-3.0.md`).
+  - Mã nguồn & bản vá: xem `licenses/ENGINE-SOURCE.md`.
+  - Bản WASM + file glue `kuihuafish*.js/.wasm` được phân phối theo GPL-3.0; không có bảo hành.
+- **Mạng neural** `xiangqi-net.data` (giải nén thành `xiangqi-c07e94a5c7cb.nnue`):
+  - Do nhóm Pikafish huấn luyện, phát hành **CC0 1.0**; xem `licenses/NNUE-LICENSE.md`.
+- Các file `engine-worker.js` và phần giao diện `trai-nghiem.html`, `xiangqi-rules.js`
+  do Bàn Cờ Mở tự viết, không phải mã nguồn của chaphet.space.
+
+Nguồn tham khảo công khai:
+- Pikafish: https://github.com/official-pikafish/Pikafish
+- Fairy-Stockfish NNUE: https://github.com/fairy-stockfish/Fairy-Stockfish-NNUE/releases/tag/xiangqi-c07e94a5c7cb
+- Gói npm đối chiếu bản build: https://www.npmjs.com/package/xiaokuihua-engine-xiangqi

@@ -2,84 +2,124 @@
 <html lang="vi">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Demo Cờ Tướng Tự Đánh - Bàn Cờ Mở</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Trải nghiệm Cờ Tướng - Bàn Cờ Mở</title>
+<meta name="description" content="Trải nghiệm bàn cờ tướng trực tiếp trên web Bàn Cờ Mở: xem ván đấu tự động, giao diện đẹp, mượt trên điện thoại.">
+<meta name="theme-color" content="#1f1712">
 <style>
   :root{
-    --bg:#f4efe6; --wood:#e8cf9a; --wood2:#d9b97a; --line:#7a4b1f; --red:#c62828; --black:#1f2937;
-    --panel:#fffaf2; --accent:#8b2e1f; --muted:#6b7280;
+    --bg:#1f1712; --bg2:#2a1d16; --card:#2f2119; --ink:#fff8ea; --mut:#d9c9ad; --dim:#b39f86;
+    --gold:#e0a526; --accent:#f0c45a; --red:#c62828; --green:#4f9b7a; --stroke:rgba(224,165,38,.22);
   }
   *{box-sizing:border-box}
-  body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:linear-gradient(180deg,#f8f3ea,#efe3c8);color:#2b2118;}
-  .wrap{max-width:1100px;margin:0 auto;padding:20px;display:grid;grid-template-columns:minmax(280px,560px) 1fr;gap:24px;align-items:start;}
-  .card{background:var(--panel);border:1px solid #eadfca;border-radius:18px;box-shadow:0 10px 30px rgba(60,35,10,.08);}
-  .board-card{padding:18px;}
-  .top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px;flex-wrap:wrap;}
-  h1{font-size:22px;margin:0;color:#5a1f16;}
-  .sub{color:var(--muted);font-size:13px;margin-top:4px;}
-  .badge{background:#f7e7cf;color:#7a2e1f;padding:6px 10px;border-radius:999px;font-size:12px;font-weight:700;border:1px solid #ecd7ac;}
-  .board-wrap{display:flex;justify-content:center;}
-  canvas{width:100%;max-width:520px;height:auto;border-radius:10px;display:block;}
-  .side{padding:18px;}
-  .side h2{margin:0 0 8px;font-size:18px;color:#5a1f16;}
-  .status{padding:12px 14px;background:#fbf3e3;border:1px solid #ecd9b6;border-radius:12px;margin-bottom:14px;line-height:1.5;}
-  .status strong{color:#7a2e1f;}
-  .controls{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;}
-  button{border:0;border-radius:10px;padding:10px 14px;font-weight:700;cursor:pointer;font-size:14px;}
-  .btn-primary{background:var(--accent);color:#fff;}
-  .btn-soft{background:#f0e4cf;color:#5a3a1f;border:1px solid #e2cfa8;}
-  button:hover{filter:brightness(.98)}
-  .speed{display:flex;align-items:center;gap:8px;margin-bottom:14px;color:#5a3a1f;font-size:14px;}
-  input[type=range]{width:180px;}
-  .moves{max-height:420px;overflow:auto;border:1px solid #eadfca;border-radius:12px;background:#fffdf8;padding:8px;}
-  .moves table{width:100%;border-collapse:collapse;font-size:14px;}
-  .moves th,.moves td{padding:7px 8px;text-align:left;border-bottom:1px solid #f0e6d4;}
-  .moves th{position:sticky;top:0;background:#fff8ea;color:#6b4a2a;font-size:12px;text-transform:uppercase;letter-spacing:.04em;}
-  .moves tr.active{background:#fdeecf;}
-  .moves tr.active td{font-weight:700;color:#7a2e1f;}
-  .pill{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:700;}
-  .redpill{background:#fde8e6;color:#b42318;}
-  .blackpill{background:#eceff3;color:#1f2937;}
-  .foot{margin-top:12px;color:var(--muted);font-size:12px;line-height:1.5;}
-  @media (max-width: 900px){.wrap{grid-template-columns:1fr;}}
+  html,body{margin:0;min-height:100%;background:linear-gradient(180deg,var(--bg),var(--bg2));color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+  body{display:flex;justify-content:center;padding:14px 12px 24px}
+  body::before{content:"";position:fixed;inset:0;pointer-events:none;background:
+    radial-gradient(closest-side,rgba(224,165,38,.14),transparent) 50% 0/860px 420px no-repeat,
+    radial-gradient(closest-side,rgba(183,28,28,.10),transparent) -220px 70%/760px 520px no-repeat;
+  }
+  .app{width:min(430px,100%);display:flex;flex-direction:column;gap:10px;position:relative}
+  .brand{display:flex;align-items:center;gap:10px;padding:6px 4px 2px;text-decoration:none;color:inherit}
+  .logo{width:40px;height:40px;border-radius:12px;background:linear-gradient(180deg,#d8a23a,#a86a12);display:flex;align-items:center;justify-content:center;font-size:22px;box-shadow:0 4px 10px rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.15);color:#2b1a0a;font-weight:800}
+  .brand .name{font-weight:800;font-size:17px;color:var(--accent);line-height:1.1;letter-spacing:-.01em}
+  .brand .sub{font-size:12px;color:var(--dim);margin-top:3px}
+  .player{display:flex;align-items:center;gap:10px;padding:8px 6px}
+  .seal{width:36px;height:36px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px;flex:none;border:1px solid rgba(255,255,255,.12);font-family:"Times New Roman","Noto Serif SC",serif}
+  .seal.black{background:#120c09;color:#f3dda8;box-shadow:inset 0 0 0 3px #120c09,inset 0 0 0 4px rgba(243,221,168,.35)}
+  .seal.red{background:#b71c1c;color:#fff8ea;box-shadow:inset 0 0 0 3px #b71c1c,inset 0 0 0 4px rgba(255,248,234,.4)}
+  .pmeta{flex:1;min-width:0}
+  .prow{display:flex;align-items:center;gap:8px;font-size:13px}
+  .pname{font-weight:700}
+  .pside{color:var(--dim);font-size:12px}
+  .dot{width:7px;height:7px;border-radius:50%;background:#6b6258;transition:all .2s}
+  .dot.on{background:#4caf7a;box-shadow:0 0 0 4px rgba(76,175,122,.12)}
+  .clock{min-width:74px;text-align:center;padding:8px 10px;border-radius:10px;background:rgba(255,248,234,.05);border:1px solid var(--stroke);font-weight:700;font-variant-numeric:tabular-nums;color:var(--mut);font-size:18px}
+  .clock.active{border-color:var(--accent);box-shadow:inset 0 -2px 0 var(--gold);color:var(--ink);background:rgba(255,248,234,.08)}
+  .board-shell{position:relative;width:100%;aspect-ratio:9/10;border-radius:10px;overflow:hidden;box-shadow:0 10px 28px rgba(0,0,0,.35)}
+  canvas#board{width:100%;height:100%;display:block}
+  .toast{position:absolute;left:50%;top:14px;transform:translateX(-50%);background:rgba(46,32,25,.96);border:1px solid var(--stroke);color:var(--ink);padding:8px 14px;border-radius:999px;font-size:13px;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap;max-width:90%;overflow:hidden;text-overflow:ellipsis}
+  .toast.show{opacity:1}
+  .bar{display:flex;align-items:center;gap:10px;padding:4px 6px;font-size:12px;color:var(--mut);font-variant-numeric:tabular-nums}
+  .bar .wdl{flex:1;height:7px;border-radius:999px;overflow:hidden;display:flex;background:rgba(255,248,234,.08)}
+  .bar .w{background:#4f9b7a;transition:width .4s}.bar .d{background:rgba(255,248,234,.35);transition:width .4s}.bar .l{background:#c65b52;transition:width .4s}
+  .actions{display:flex;justify-content:space-between;gap:4px;padding:10px 0 2px;border-top:1px solid var(--stroke)}
+  .act{background:none;border:0;color:var(--mut);font:500 11px/1 system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 4px;min-width:52px;cursor:pointer;border-radius:8px}
+  .act:hover{color:var(--accent);background:rgba(255,255,255,.03)}
+  .act:active{transform:translateY(1px)}
+  .act svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+  .act:disabled{opacity:.4;cursor:default}
+  .status{margin:2px 4px 0;padding:10px 12px;background:rgba(255,248,234,.04);border:1px solid var(--stroke);border-radius:12px;font-size:13px;color:var(--mut);line-height:1.6}
+  .status b{color:var(--accent)}
+  .note{font-size:11px;color:#9c8f7d;padding:0 6px 8px;line-height:1.6}
+  .note a{color:var(--accent)}
+  .cta-row{display:flex;gap:8px;padding:0 4px 4px;flex-wrap:wrap}
+  .cta{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 14px;border-radius:10px;text-decoration:none;font-weight:700;font-size:13px}
+  .cta.primary{background:linear-gradient(140deg,#cf4d39,#b23728);color:#fff}
+  .cta.soft{background:rgba(255,248,234,.06);color:var(--mut);border:1px solid var(--stroke)}
 </style>
 </head>
 <body>
-  <div class="wrap">
-    <div class="card board-card">
-      <div class="top">
-        <div>
-          <h1>Bàn Cờ Mở - Demo AI tự đánh</h1>
-          <div class="sub">Mô phỏng ván cờ tự động để quay video giới thiệu</div>
-        </div>
-        <div class="badge">● TỰ ĐỘNG CHẠY</div>
-      </div>
-      <div class="board-wrap">
-        <canvas id="board" width="540" height="600"></canvas>
-      </div>
+<div class="app">
+  <a class="brand" href="./index.html" title="Về trang Bàn Cờ Mở">
+    <div class="logo">象</div>
+    <div>
+      <div class="name">Bàn Cờ Mở</div>
+      <div class="sub">Trải nghiệm cờ tướng · Xem ván đấu tự động</div>
     </div>
-    <div class="card side">
-      <h2>Ván đấu mẫu</h2>
-      <div class="status" id="status"><strong>Đang chuẩn bị...</strong><br><span id="status2">Bấm "Chạy lại" để xem từ đầu.</span></div>
-      <div class="controls">
-        <button class="btn-primary" id="btnPlay">Tạm dừng</button>
-        <button class="btn-soft" id="btnRestart">Chạy lại</button>
-        <button class="btn-soft" id="btnStep">Đi 1 nước</button>
-      </div>
-      <div class="speed">
-        <label for="speed">Tốc độ:</label>
-        <input id="speed" type="range" min="250" max="2200" value="1100">
-        <span id="speedLabel">1.1s/nước</span>
-      </div>
-      <div class="moves">
-        <table>
-          <thead><tr><th>#</th><th>Đỏ</th><th>Đen</th></tr></thead>
-          <tbody id="moveBody"></tbody>
-        </table>
-      </div>
-      <div class="foot">Mẹo quay video: mở full màn hình trang này, bấm "Chạy lại", rồi dùng quay màn hình điện thoại. Có thể chỉnh tốc độ cho phù hợp.</div>
+  </a>
+
+  <div class="player">
+    <div class="seal black">將</div>
+    <div class="pmeta">
+      <div class="prow"><span class="dot" id="dotBlack"></span><span class="pname">Máy</span><span class="pside">Quân Đen</span></div>
     </div>
+    <div class="clock" id="clockBlack">05:00</div>
   </div>
+
+  <div class="board-shell">
+    <canvas id="board" width="540" height="600"></canvas>
+    <div class="toast" id="toast"></div>
+  </div>
+
+  <div class="player">
+    <div class="seal red">帥</div>
+    <div class="pmeta">
+      <div class="prow"><span class="dot on" id="dotRed"></span><span class="pname">Bạn</span><span class="pside">Quân Đỏ</span></div>
+    </div>
+    <div class="clock active" id="clockRed">05:00</div>
+  </div>
+
+  <div class="bar">
+    <span id="wdlText">Đỏ 50%</span>
+    <div class="wdl"><div class="w" id="barW" style="width:50%"></div><div class="d" id="barD" style="width:30%"></div><div class="l" id="barL" style="width:20%"></div></div>
+    <span id="wdlRest">Hòa 30% · Đen 20%</span>
+  </div>
+
+  <div class="actions">
+    <button class="act" id="btnUndo" title="Lùi lại">
+      <svg viewBox="0 0 24 24"><path d="M8 5 4 9l4 4"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H10"/></svg>Hoàn tác
+    </button>
+    <button class="act" id="btnNew" title="Ván mới">
+      <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/><circle cx="12" cy="12" r="9" opacity=".5"/></svg>Ván mới
+    </button>
+    <button class="act" id="btnPause" title="Tạm dừng">
+      <svg viewBox="0 0 24 24" id="iconPause"><path d="M8 6v12M16 6v12"/></svg><span id="pauseLabel">Tạm dừng</span>
+    </button>
+    <button class="act" id="btnSound" title="Âm thanh">
+      <svg viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path id="sndOn" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>Âm thanh
+    </button>
+    <button class="act" id="btnSpeed" title="Tốc độ">
+      <svg viewBox="0 0 24 24"><path d="M13 5l-7 8h5l-1 6 8-9h-5z"/></svg><span id="speedLabel">1.2s</span>
+    </button>
+  </div>
+
+  <div class="status" id="status"><b>Sẵn sàng.</b> Ván đấu mẫu sẽ tự chạy để bạn xem thử bàn cờ.</div>
+  <div class="cta-row">
+    <a class="cta primary" href="./index.html#products">Xem phần mềm</a>
+    <a class="cta soft" href="https://zalo.me/0901334307" target="_blank" rel="noopener">Hỏi qua Zalo</a>
+  </div>
+  <div class="note">Đây là bản trải nghiệm demo trên web của <b>Bàn Cờ Mở</b> (tự chạy ván mẫu để xem giao diện). Bản phần mềm đầy đủ có AI mạnh hơn, gợi ý nước đi, phân tích và nhiều tính năng nâng cao.</div>
+</div>
 
 <script>
 (function(){
@@ -88,11 +128,9 @@
   const W = canvas.width, H = canvas.height;
   const margin = 30;
   const cols = 9, rows = 10;
-  const cellW = (W - margin*2) / (cols-1);
-  const cellH = (H - margin*2) / (rows-1);
+  const cellW = (W - margin*2) / (cols-1); // 60
+  const cellH = (H - margin*2) / (rows-1);  // 60
 
-  // Piece codes: r=red, b=black
-  // K=King/General, A=Advisor, E=Elephant, R=Rook/Chariot, H=Horse, C=Cannon, P=Pawn
   const startBoard = [
     ['bR','bH','bE','bA','bK','bA','bE','bH','bR'],
     [null,null,null,null,null,null,null,null,null],
@@ -111,147 +149,124 @@
     bK:'將', bA:'士', bE:'象', bR:'車', bH:'馬', bC:'砲', bP:'卒'
   };
 
-  // A sample game (coordinate moves: [fromCol,fromRow,toCol,toRow], notation)
-  // Coordinates: col 0-8 left to right, row 0 top(black) to 9 bottom(red)
+  // Sample game moves: [fromCol,fromRow,toCol,toRow, notation]
   const moves = [
-    {f:[1,7], t:[4,7], n:'炮二平五'},
-    {f:[1,2], t:[4,2], n:'砲8平5'},
-    {f:[1,9], t:[2,7], n:'馬二進三'},
-    {f:[1,0], t:[2,2], n:'馬8進7'},
-    {f:[7,7], t:[7,6], n:'炮八進一'},
-    {f:[7,0], t:[6,2], n:'馬2進3'},
-    {f:[7,6], t:[4,6], n:'炮八平五'},
-    {f:[7,2], t:[4,2], n:'砲2平5'},
-    {f:[4,7], t:[4,2], n:'炮五進四', capture:true},
-    {f:[3,0], t:[4,1], n:'士6進5'},
-    {f:[0,9], t:[1,9], n:'車一進一'},
-    {f:[0,0], t:[1,0], n:'車9進1'},
-    {f:[1,9], t:[1,4], n:'車一平六'},
-    {f:[1,0], t:[1,3], n:'車9平6'},
-    {f:[1,4], t:[4,4], n:'車六進三'},
-    {f:[1,3], t:[4,3], n:'車6進三'},
-    {f:[4,4], t:[4,3], n:'車六平五', capture:true},
-    {f:[4,1], t:[5,2], n:'士5進4'},
-    {f:[4,6], t:[4,2], n:'炮五進三', capture:true},
-    {f:[5,2], t:[4,1], n:'士4退5'},
-    {f:[2,7], t:[4,6], n:'馬三進五'},
-    {f:[6,2], t:[4,3], n:'馬3進5'},
-    {f:[4,6], t:[6,5], n:'馬五進七'},
-    {f:[4,3], t:[2,4], n:'馬5進6'},
-    {f:[6,5], t:[4,4], n:'馬七進五'},
-    {f:[2,4], t:[4,5], n:'馬6進5'},
-    {f:[4,4], t:[3,2], n:'馬五退六'},
-    {f:[0,3], t:[4,3], n:'卒9平5'},
-    {f:[3,2], t:[4,0], n:'馬六進五'},
-    {f:[4,3], t:[4,0], n:'卒5進1', capture:true}
+    {f:[1,7],t:[4,7],n:'Pháo 2 bình 5'},
+    {f:[1,2],t:[4,2],n:'Pháo 8 bình 5'},
+    {f:[1,9],t:[2,7],n:'Mã 2 tiến 3'},
+    {f:[1,0],t:[2,2],n:'Mã 8 tiến 7'},
+    {f:[7,7],t:[7,6],n:'Pháo 8 tiến 1'},
+    {f:[7,0],t:[6,2],n:'Mã 2 tiến 3'},
+    {f:[7,6],t:[4,6],n:'Pháo 8 bình 5'},
+    {f:[7,2],t:[4,2],n:'Pháo 2 bình 5'},
+    {f:[4,7],t:[4,2],n:'Pháo giữa ăn pháo',cap:true},
+    {f:[3,0],t:[4,1],n:'Sĩ 6 tiến 5'},
+    {f:[0,9],t:[1,9],n:'Xe 1 tiến 1'},
+    {f:[0,0],t:[1,0],n:'Xe 9 tiến 1'},
+    {f:[1,9],t:[1,4],n:'Xe 1 bình 6'},
+    {f:[1,0],t:[1,3],n:'Xe 9 bình 6'},
+    {f:[1,4],t:[4,4],n:'Xe 6 tiến 3'},
+    {f:[1,3],t:[4,3],n:'Xe 6 tiến 3'},
+    {f:[4,4],t:[4,3],n:'Xe 6 bình 5',cap:true},
+    {f:[4,1],t:[5,2],n:'Sĩ 5 tiến 4'},
+    {f:[4,6],t:[4,2],n:'Pháo giữa tiến 3',cap:true},
+    {f:[5,2],t:[4,1],n:'Sĩ 4 lùi 5'},
+    {f:[2,7],t:[4,6],n:'Mã 3 tiến 5'},
+    {f:[6,2],t:[4,3],n:'Mã 3 tiến 5'},
+    {f:[4,6],t:[6,5],n:'Mã 5 tiến 7'},
+    {f:[4,3],t:[2,4],n:'Mã 5 tiến 6'},
+    {f:[6,5],t:[4,4],n:'Mã 7 tiến 5'},
+    {f:[2,4],t:[4,5],n:'Mã 6 tiến 5'},
+    {f:[4,4],t:[3,2],n:'Mã 5 lùi 6'},
+    {f:[0,3],t:[4,3],n:'Tốt 9 bình 5'},
+    {f:[3,2],t:[4,0],n:'Mã 6 tiến 5'},
+    {f:[4,3],t:[4,0],n:'Tốt ăn tướng',cap:true}
   ];
+
   let board = [];
-  let step = -1; // -1 = initial position
+  let step = -1;
   let playing = true;
   let timer = null;
   let lastMove = null;
+  let speed = 1200;
+  let redTime = 300, blackTime = 300;
+  let soundOn = true;
 
-  function cloneBoard(b){ return b.map(r => r.slice()); }
+  function cloneBoard(b){ return b.map(r=>r.slice()); }
+  function resetBoard(){ board = cloneBoard(startBoard); step = -1; lastMove = null; redTime=300; blackTime=300; }
+  function applyMove(i){ const m=moves[i]; const piece=board[m.f[1]][m.f[0]]; board[m.f[1]][m.f[0]]=null; board[m.t[1]][m.t[0]]=piece; lastMove={f:m.f,t:m.t,piece:piece}; }
+  function applyUpTo(target){ resetBoard(); for(let i=0;i<=target;i++) applyMove(i); step=target; }
+  function pos(c,r){ return [margin + c*cellW, margin + r*cellH]; }
 
-  function resetBoard(){
-    board = cloneBoard(startBoard);
-    step = -1;
-    lastMove = null;
-  }
-
-  function applyMove(i){
-    const m = moves[i];
-    const piece = board[m.f[1]][m.f[0]];
-    board[m.f[1]][m.f[0]] = null;
-    board[m.t[1]][m.t[0]] = piece;
-    lastMove = {f: m.f, t: m.t, piece: piece};
-  }
-
-  function applyUpTo(target){
-    resetBoard();
-    for(let i=0;i<=target;i++) applyMove(i);
-    step = target;
-  }
-
-  function pos(c,r){
-    return [margin + c*cellW, margin + r*cellH];
-  }
-
-  function draw(){
+  function drawBoard(){
     ctx.clearRect(0,0,W,H);
-    // background
-    const g = ctx.createLinearGradient(0,0,0,H);
-    g.addColorStop(0,'#efd59f');
-    g.addColorStop(1,'#e1bd78');
-    ctx.fillStyle = g;
-    ctx.fillRect(0,0,W,H);
+    // wood background
+    const g = ctx.createLinearGradient(0,0,W,H);
+    g.addColorStop(0,'#e8cb93'); g.addColorStop(.5,'#ddb97a'); g.addColorStop(1,'#cfa268');
+    ctx.fillStyle = g; ctx.fillRect(0,0,W,H);
 
-    // outer border
-    ctx.strokeStyle = '#6b3f18';
-    ctx.lineWidth = 3;
-    ctx.strokeRect(margin-10, margin-10, cellW*(cols-1)+20, cellH*(rows-1)+20);
-    ctx.lineWidth = 1.2;
-    ctx.strokeRect(margin-6, margin-6, cellW*(cols-1)+12, cellH*(rows-1)+12);
-
-    // grid lines
-    ctx.strokeStyle = '#7a4b1f';
-    ctx.lineWidth = 1.2;
-    // horizontal
-    for(let r=0;r<rows;r++){
-      const [x1,y] = pos(0,r);
-      const [x2] = pos(8,r);
-      ctx.beginPath(); ctx.moveTo(x1,y); ctx.lineTo(x2,y); ctx.stroke();
-    }
-    // vertical
-    for(let c=0;c<cols;c++){
-      const [x,y1] = pos(c,0);
-      const [,y2] = pos(c,9);
+    // subtle grain lines
+    ctx.save();
+    ctx.globalAlpha = 0.08;
+    ctx.strokeStyle = '#7a4a1a';
+    ctx.lineWidth = 1;
+    for(let i=0;i<18;i++){
+      const y = 20 + i*34 + (i%3)*3;
       ctx.beginPath();
-      if(c===0 || c===8){
-        ctx.moveTo(x,y1); ctx.lineTo(x,y2);
-      } else {
-        ctx.moveTo(x,y1); ctx.lineTo(x, pos(c,4)[1]);
-        ctx.moveTo(x,pos(c,5)[1]); ctx.lineTo(x,y2);
-      }
+      ctx.moveTo(0,y);
+      ctx.bezierCurveTo(W*0.3,y-6,W*0.7,y+8,W,y-2);
       ctx.stroke();
     }
+    ctx.restore();
+
+    // border frame
+    ctx.strokeStyle = '#6b3f18';
+    ctx.lineWidth = 4;
+    ctx.strokeRect(margin-12, margin-12, cellW*8+24, cellH*9+24);
+    ctx.lineWidth = 1.2;
+    ctx.strokeStyle = '#8a5a2a';
+    ctx.strokeRect(margin-7, margin-7, cellW*8+14, cellH*9+14);
+
+    // grid
+    ctx.strokeStyle = '#6f4520';
+    ctx.lineWidth = 1.2;
+    for(let r=0;r<rows;r++){
+      const [x1,y]=pos(0,r); const [x2]=pos(8,r);
+      ctx.beginPath(); ctx.moveTo(x1,y); ctx.lineTo(x2,y); ctx.stroke();
+    }
+    for(let c=0;c<cols;c++){
+      const [x,y1]=pos(c,0); const [,y2]=pos(c,9);
+      ctx.beginPath();
+      if(c===0||c===8){ ctx.moveTo(x,y1); ctx.lineTo(x,y2); }
+      else { ctx.moveTo(x,y1); ctx.lineTo(x,pos(c,4)[1]); ctx.moveTo(x,pos(c,5)[1]); ctx.lineTo(x,y2); }
+      ctx.stroke();
+    }
+
     // river
-    ctx.fillStyle = '#ecd79f';
+    ctx.fillStyle = 'rgba(236,214,160,0.55)';
     ctx.fillRect(margin+1, margin+cellH*4+1, cellW*8-2, cellH-2);
     ctx.save();
-    ctx.fillStyle = '#7a4b1f';
-    ctx.font = 'bold 28px serif';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#6a4320';
+    ctx.font = 'bold 30px "Times New Roman","Noto Serif SC",serif';
+    ctx.textAlign='center'; ctx.textBaseline='middle';
     ctx.fillText('楚  河', margin + cellW*2, margin + cellH*4.5);
     ctx.fillText('漢  界', margin + cellW*6, margin + cellH*4.5);
     ctx.restore();
 
     // palace diagonals
-    function palace(c1,r1,c2,r2){
-      const [x1,y1]=pos(c1,r1), [x2,y2]=pos(c2,r2);
-      ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke();
-    }
-    palace(3,0,5,2); palace(5,0,3,2);
-    palace(3,7,5,9); palace(5,7,3,9);
+    ctx.strokeStyle='#6f4520'; ctx.lineWidth=1.2;
+    function palace(c1,r1,c2,r2){ const [x1,y1]=pos(c1,r1),[x2,y2]=pos(c2,r2); ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke(); }
+    palace(3,0,5,2); palace(5,0,3,2); palace(3,7,5,9); palace(5,7,3,9);
 
     // corner marks
     function mark(c,r){
-      const [x,y]=pos(c,r);
-      const d=4, len=10;
-      ctx.strokeStyle='#7a4b1f'; ctx.lineWidth=1;
-      const dirs = [];
-      if(c>0) dirs.push([-1,0]);
-      if(c<8) dirs.push([1,0]);
-      dirs.forEach(([dx])=>{
-        [ -1, 1 ].forEach(dySide=>{
-          if(r===0 && dySide===-1) return;
-          if(r===9 && dySide===1) return;
-          // only draw where vertical line exists
-          const y2 = y + dySide*d;
-          const x2 = x + dx*d;
-          ctx.beginPath(); ctx.moveTo(x2,y2); ctx.lineTo(x2, y2 + dySide*len); ctx.stroke();
-          ctx.beginPath(); ctx.moveTo(x2,y2); ctx.lineTo(x2 + dx*len, y2); ctx.stroke();
+      const [x,y]=pos(c,r); const d=4,len=10;
+      ctx.strokeStyle='#6f4520'; ctx.lineWidth=1.1;
+      [-1,1].forEach(dx=>{ if((dx===-1&&c===0)||(dx===1&&c===8)) return;
+        [-1,1].forEach(dy=>{ if((dy===-1&&r===0)||(dy===1&&r===9)) return;
+          const x2=x+dx*d,y2=y+dy*d;
+          ctx.beginPath(); ctx.moveTo(x2,y2); ctx.lineTo(x2, y2+dy*len); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(x2,y2); ctx.lineTo(x2+dx*len, y2); ctx.stroke();
         });
       });
     }
@@ -259,16 +274,13 @@
 
     // last move highlight
     if(lastMove){
-      const [fx,fy]=pos(lastMove.f[0], lastMove.f[1]);
-      const [tx,ty]=pos(lastMove.t[0], lastMove.t[1]);
-      // from square
-      ctx.fillStyle='rgba(255, 235, 59, 0.35)';
-      ctx.fillRect(fx-cellW/2+2, fy-cellH/2+2, cellW-4, cellH-4);
-      // to square
-      ctx.fillStyle='rgba(76, 175, 80, 0.28)';
-      ctx.fillRect(tx-cellW/2+2, ty-cellH/2+2, cellW-4, cellH-4);
-      // arrow
-      drawArrow(fx,fy,tx,ty);
+      drawHighlight(lastMove.f[0], lastMove.f[1], 'rgba(196,160,70,0.22)');
+      drawHighlight(lastMove.t[0], lastMove.t[1], 'rgba(196,160,70,0.35)');
+      // small dots
+      [lastMove.f, lastMove.t].forEach(([c,r])=>{
+        const [x,y]=pos(c,r);
+        ctx.beginPath(); ctx.arc(x,y,4,0,Math.PI*2); ctx.fillStyle='rgba(184,120,30,0.55)'; ctx.fill();
+      });
     }
 
     // pieces
@@ -278,158 +290,234 @@
         if(p) drawPiece(c,r,p);
       }
     }
-
-    // move indicator dot on from
-    if(lastMove){
-      const [fx,fy]=pos(lastMove.f[0], lastMove.f[1]);
-      ctx.beginPath(); ctx.arc(fx,fy,5,0,Math.PI*2); ctx.fillStyle='rgba(46,125,50,0.7)'; ctx.fill();
-    }
   }
 
-  function drawArrow(x1,y1,x2,y2){
-    const angle = Math.atan2(y2-y1,x2-x1);
-    const head = 14;
-    // shorten a bit so it doesn't hide under piece
-    const len = Math.hypot(x2-x1,y2-y1);
-    const ux=(x2-x1)/len, uy=(y2-y1)/len;
-    const sx=x1+ux*10, sy=y1+uy*10;
-    const ex=x2-ux*18, ey=y2-uy*18;
+  function drawHighlight(c,r,color){
+    const [x,y]=pos(c,r); const s=26;
     ctx.save();
-    ctx.strokeStyle='rgba(46, 125, 50, 0.85)';
-    ctx.fillStyle='rgba(46, 125, 50, 0.85)';
-    ctx.lineWidth=4;
-    ctx.lineCap='round';
-    ctx.beginPath(); ctx.moveTo(sx,sy); ctx.lineTo(ex,ey); ctx.stroke();
-    ctx.beginPath();
-    ctx.moveTo(ex,ey);
-    ctx.lineTo(ex-head*Math.cos(angle-Math.PI/6), ey-head*Math.sin(angle-Math.PI/6));
-    ctx.lineTo(ex-head*Math.cos(angle+Math.PI/6), ey-head*Math.sin(angle+Math.PI/6));
-    ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = 'rgba(184,120,30,0.75)';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(x-s,y-s,s*2,s*2);
+    ctx.fillStyle = color;
+    ctx.fillRect(x-s,y-s,s*2,s*2);
     ctx.restore();
   }
 
   function drawPiece(c,r,p){
     const [x,y]=pos(c,r);
-    const radius = Math.min(cellW,cellH)*0.42;
+    const isRed = p[0]==='r';
+    const radius = 25;
+
     // shadow
-    ctx.beginPath(); ctx.arc(x+2,y+2,radius,0,Math.PI*2);
-    ctx.fillStyle='rgba(0,0,0,0.18)'; ctx.fill();
-    // body
-    const grad = ctx.createRadialGradient(x-radius*0.3,y-radius*0.3,radius*0.2,x,y,radius);
-    grad.addColorStop(0,'#fff8e8');
-    grad.addColorStop(1,'#ecd9a8');
+    ctx.save();
+    ctx.beginPath(); ctx.arc(x+2,y+4,radius+1,0,Math.PI*2);
+    ctx.fillStyle='rgba(0,0,0,0.28)'; ctx.fill();
+    ctx.restore();
+
+    // outer body
+    const grad = ctx.createRadialGradient(x-radius*0.35,y-radius*0.35,radius*0.2,x,y,radius);
+    grad.addColorStop(0,'#fdf3de');
+    grad.addColorStop(0.55,'#f0dfbd');
+    grad.addColorStop(0.86,'#e2ca9b');
+    grad.addColorStop(1,'#caa975');
     ctx.beginPath(); ctx.arc(x,y,radius,0,Math.PI*2);
     ctx.fillStyle=grad; ctx.fill();
-    ctx.strokeStyle='#8a6a3a'; ctx.lineWidth=1.5; ctx.stroke();
+
+    // rim
+    ctx.strokeStyle = '#a07a4a';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
     // inner ring
-    ctx.beginPath(); ctx.arc(x,y,radius-3,0,Math.PI*2);
-    ctx.strokeStyle = p[0]==='r' ? '#c93a2c' : '#2f3a45';
-    ctx.lineWidth=1.2; ctx.stroke();
-    // text
-    ctx.fillStyle = p[0]==='r' ? '#c62828' : '#1f2937';
-    ctx.font = `bold ${Math.round(radius*1.15)}px "Noto Serif SC","Source Han Serif SC","SimSun",serif`;
+    ctx.beginPath(); ctx.arc(x,y,radius-3.5,0,Math.PI*2);
+    ctx.strokeStyle = isRed ? 'rgba(166,40,35,0.55)' : 'rgba(35,45,40,0.55)';
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+
+    // inner recess
+    const inner = ctx.createRadialGradient(x+radius*0.2,y+radius*0.2,radius*0.1,x,y,radius-4);
+    inner.addColorStop(0,'#f8edd4');
+    inner.addColorStop(1,'#ead8af');
+    ctx.beginPath(); ctx.arc(x,y,radius-5,0,Math.PI*2);
+    ctx.fillStyle=inner; ctx.fill();
+    ctx.strokeStyle = isRed ? 'rgba(166,40,35,0.22)' : 'rgba(35,45,40,0.22)';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+
+    // highlight
+    ctx.beginPath();
+    ctx.ellipse(x-7,y-12,9,4.5,-0.5,0,Math.PI*2);
+    ctx.fillStyle='rgba(255,255,255,0.35)'; ctx.fill();
+
+    // character
+    const ch = names[p] || '?';
+    ctx.save();
+    ctx.font = 'bold 28px "KaiTi","STKaiti","Noto Serif SC","Times New Roman",serif';
     ctx.textAlign='center'; ctx.textBaseline='middle';
-    ctx.fillText(names[p]||'?', x, y+1);
+    // emboss
+    ctx.fillStyle = 'rgba(255,250,235,0.85)';
+    ctx.fillText(ch, x+0.6, y+1.8);
+    ctx.fillStyle = 'rgba(0,0,0,0.25)';
+    ctx.fillText(ch, x-0.5, y+0.4);
+    ctx.fillStyle = isRed ? '#b12a24' : '#232a28';
+    ctx.fillText(ch, x, y+1);
+    ctx.restore();
   }
-  function renderMoves(){
-    const tbody = document.getElementById('moveBody');
-    let html = '';
-    for(let i=0;i<moves.length;i+=2){
-      const red = moves[i];
-      const black = moves[i+1];
-      const active = (step===i || step===i+1) ? ' class="active"' : '';
-      const redCls = step===i ? ' style="background:#fdeecf;font-weight:700;color:#b42318"' : '';
-      const blackCls = step===i+1 ? ' style="background:#fdeecf;font-weight:700;color:#1f2937"' : '';
-      html += `<tr${active}><td>${(i/2)+1}</td><td${redCls}><span class="pill redpill">Đỏ</span> ${red ? red.n : ''}</td><td${blackCls}>${black ? '<span class="pill blackpill">Đen</span> ' + black.n : ''}</td></tr>`;
-    }
-    tbody.innerHTML = html;
-    // scroll active into view
-    const activeRow = tbody.querySelector('tr.active');
-    if(activeRow) activeRow.scrollIntoView({block:'nearest'});
+
+  // UI refs
+  const statusEl = document.getElementById('status');
+  const toastEl = document.getElementById('toast');
+  const btnPause = document.getElementById('btnPause');
+  const btnNew = document.getElementById('btnNew');
+  const btnUndo = document.getElementById('btnUndo');
+  const btnSpeed = document.getElementById('btnSpeed');
+  const btnSound = document.getElementById('btnSound');
+  const pauseLabel = document.getElementById('pauseLabel');
+  const speedLabel = document.getElementById('speedLabel');
+  const clockBlack = document.getElementById('clockBlack');
+  const clockRed = document.getElementById('clockRed');
+  const dotBlack = document.getElementById('dotBlack');
+  const dotRed = document.getElementById('dotRed');
+  const sndOn = document.getElementById('sndOn');
+  const wdlText = document.getElementById('wdlText');
+  const wdlRest = document.getElementById('wdlRest');
+  const barW = document.getElementById('barW');
+  const barD = document.getElementById('barD');
+  const barL = document.getElementById('barL');
+
+  function fmtTime(s){ s=Math.max(0,s|0); const m=Math.floor(s/60); const ss=s%60; return m+":"+(ss<10?'0':'')+ss; }
+  function showToast(msg){ toastEl.textContent=msg; toastEl.classList.add('show'); clearTimeout(showToast._t); showToast._t=setTimeout(()=>toastEl.classList.remove('show'),1400); }
+
+  function beep(freq,dur){
+    if(!soundOn) return;
+    try{
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if(!AC) return;
+      if(!beep.ctx) beep.ctx = new AC();
+      const c = beep.ctx;
+      const o = c.createOscillator();
+      const g = c.createGain();
+      o.type='sine'; o.frequency.value=freq;
+      g.gain.setValueAtTime(0.0001,c.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.08,c.currentTime+0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001,c.currentTime+dur);
+      o.connect(g); g.connect(c.destination);
+      o.start(); o.stop(c.currentTime+dur+0.02);
+    }catch(e){}
+  }
+
+  function updateClocks(){
+    clockRed.textContent = fmtTime(redTime);
+    clockBlack.textContent = fmtTime(blackTime);
+    const redTurn = (step % 2 === -1) || (step % 2 === 1); // red moves on even indices (0-based), so after -1 it's red's turn; after even step it's black's turn? Wait: moves[0] is red move.
+    // step -1 => red to move. step 0 (red just moved) => black to move. step 1 => red to move.
+    const isRedTurn = (step % 2 === 1) || (step === -1);
+    clockRed.classList.toggle('active', isRedTurn && step < moves.length-1);
+    clockBlack.classList.toggle('active', !isRedTurn && step < moves.length-1);
+    dotRed.classList.toggle('on', isRedTurn && step < moves.length-1);
+    dotBlack.classList.toggle('on', !isRedTurn && step < moves.length-1);
+  }
+
+  function updateWDL(){
+    // playful demo values based on progress
+    const p = Math.max(0, step+1);
+    let red = 50 + Math.min(18, p*0.6);
+    let black = 20 - Math.min(10, p*0.3);
+    let draw = 100 - red - black;
+    if(step >= moves.length-1){ red = 72; black = 8; draw = 20; }
+    red = Math.round(red); black = Math.round(black); draw = 100-red-black;
+    barW.style.width = red+'%'; barD.style.width = draw+'%'; barL.style.width = black+'%';
+    wdlText.textContent = 'Đỏ ' + red + '%';
+    wdlRest.textContent = 'Hòa ' + draw + '% · Đen ' + black + '%';
   }
 
   function updateStatus(){
-    const s1 = document.getElementById('status');
-    const s2 = document.getElementById('status2');
     if(step < 0){
-      s1.innerHTML = '<strong>Thế trận ban đầu</strong><br><span id="status2">Sẵn sàng tự động khai cuộc.</span>';
-    } else {
-      const m = moves[step];
-      const side = (step % 2 === 0) ? 'Đỏ' : 'Đen';
-      const color = (step % 2 === 0) ? '#b42318' : '#1f2937';
-      const next = (step < moves.length-1) ? moves[step+1].n : 'Hết ván mẫu';
-      s1.innerHTML = `<strong>Nước ${step+1}/${moves.length}: <span style="color:${color}">${side}</span> đi ${m.n}</strong><br><span id="status2">${step < moves.length-1 ? 'Tiếp theo: ' + ((step+1)%2===0 ? 'Đỏ ' : 'Đen ') + next : 'Đã đi hết ván mẫu. Bấm "Chạy lại" để xem lại.'}</span>`;
+      statusEl.innerHTML = '<b>Sẵn sàng.</b> Ván đấu mẫu sẽ tự chạy để bạn xem thử bàn cờ.';
+      return;
     }
+    const m = moves[step];
+    const side = (step % 2 === 0) ? 'Đỏ' : 'Đen';
+    const moveNo = Math.floor(step/2)+1;
+    const prefix = (step % 2 === 0) ? (moveNo + '. ') : (moveNo + '... ');
+    let extra = '';
+    if(step >= moves.length-1) extra = ' <b>Kết thúc ván mẫu.</b>';
+    statusEl.innerHTML = '<b>' + side + ':</b> ' + prefix + m.n + (m.cap ? ' <span style="color:#f0a8a0">(ăn quân)</span>' : '') + '.' + extra + '<br><span style="color:#b39f86">Nước ' + (step+1) + '/' + moves.length + '</span>';
   }
 
-  function stepForward(){
-    if(step >= moves.length - 1){
-      pause();
-      updateStatus();
-      return false;
-    }
-    step++;
-    applyMove(step);
-    draw();
-    renderMoves();
-    updateStatus();
-    return true;
-  }
+  function render(){ drawBoard(); updateClocks(); updateWDL(); updateStatus(); }
+
+  function stopAuto(){ playing=false; pauseLabel.textContent='Tiếp tục'; clearTimeout(timer); timer=null; render(); }
+  function startAuto(){ if(step >= moves.length-1){ restart(); return; } playing=true; pauseLabel.textContent='Tạm dừng'; schedule(); render(); }
 
   function schedule(){
     clearTimeout(timer);
     if(!playing) return;
-    const delay = parseInt(document.getElementById('speed').value,10);
-    timer = setTimeout(function(){
+    timer = setTimeout(()=>{
       if(!playing) return;
-      const ok = stepForward();
-      if(ok) schedule();
-    }, delay);
+      if(step >= moves.length-1){ stopAuto(); showToast('Hết ván mẫu'); return; }
+      doStep();
+      schedule();
+    }, speed);
   }
 
-  function play(){
-    playing = true;
-    document.getElementById('btnPlay').textContent = 'Tạm dừng';
-    if(step >= moves.length - 1){ restart(); return; }
-    schedule();
+  function doStep(){
+    if(step >= moves.length-1) return false;
+    step++;
+    applyMove(step);
+    const m = moves[step];
+    // tick clock a bit
+    if(step % 2 === 0) { redTime = Math.max(0, redTime - Math.max(2, Math.round(speed/500))); }
+    else { blackTime = Math.max(0, blackTime - Math.max(2, Math.round(speed/500))); }
+    beep(m.cap ? 220 : (step%2===0?520:420), m.cap?0.12:0.07);
+    render();
+    return true;
   }
-  function pause(){
-    playing = false;
-    document.getElementById('btnPlay').textContent = 'Tiếp tục';
-    clearTimeout(timer);
-  }
+
   function restart(){
     clearTimeout(timer);
     resetBoard();
-    draw();
-    renderMoves();
-    updateStatus();
     playing = true;
-    document.getElementById('btnPlay').textContent = 'Tạm dừng';
+    pauseLabel.textContent='Tạm dừng';
+    render();
+    showToast('Bắt đầu ván mới');
     schedule();
   }
 
-  document.getElementById('btnPlay').addEventListener('click', function(){
-    if(playing) pause(); else play();
+  function undo(){
+    if(step < 0) return;
+    stopAuto();
+    const target = step - 1;
+    applyUpTo(target);
+    render();
+    showToast('Đã lùi 1 nước');
+  }
+
+  btnPause.addEventListener('click', ()=>{ if(playing) stopAuto(); else startAuto(); });
+  btnNew.addEventListener('click', restart);
+  btnUndo.addEventListener('click', undo);
+  btnSpeed.addEventListener('click', ()=>{
+    const opts = [1600,1200,800,450];
+    const labels = ['1.6s','1.2s','0.8s','0.45s'];
+    let idx = opts.indexOf(speed);
+    idx = (idx+1) % opts.length;
+    speed = opts[idx];
+    speedLabel.textContent = labels[idx];
+    showToast('Tốc độ: ' + labels[idx] + '/nước');
+    if(playing){ schedule(); }
   });
-  document.getElementById('btnRestart').addEventListener('click', restart);
-  document.getElementById('btnStep').addEventListener('click', function(){
-    pause();
-    if(step >= moves.length-1) { resetBoard(); draw(); renderMoves(); updateStatus(); }
-    stepForward();
-  });
-  document.getElementById('speed').addEventListener('input', function(e){
-    document.getElementById('speedLabel').textContent = (e.target.value/1000).toFixed(1) + 's/nước';
-    if(playing) schedule();
+  btnSound.addEventListener('click', ()=>{
+    soundOn = !soundOn;
+    sndOn.style.opacity = soundOn ? '1' : '0.2';
+    showToast(soundOn ? 'Đã bật âm thanh' : 'Đã tắt âm thanh');
+    if(soundOn) beep(660,0.05);
   });
 
   // init
   resetBoard();
-  draw();
-  renderMoves();
-  updateStatus();
-  // auto start after a short pause
-  setTimeout(function(){ play(); }, 800);
+  render();
+  // auto start after a short delay
+  setTimeout(()=>{ startAuto(); }, 700);
 })();
 </script>
 </body>

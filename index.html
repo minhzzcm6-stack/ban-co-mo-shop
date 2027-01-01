@@ -1408,19 +1408,19 @@ ul, ol, dl, dd { margin: 0; padding: 0; }
 @media (max-width: 680px) {
   .product-grid { gap: 16px; }
   .product-card { flex: 1 1 100%; max-width: 100%; }
+  .site-footer { padding-bottom: calc(28px + 88px + env(safe-area-inset-bottom, 0px)); }
 }
-/* Khung chơi thử desktop: bố cục 2 cột (bàn cờ trái, hướng dẫn/nút phải) */
+/* Khung chơi thử desktop: căn giữa, bàn cờ + nút phía dưới gọn gàng */
 @media (min-width: 861px) {
   .play-panel {
-    max-width: 1060px; display: grid; grid-template-columns: minmax(0, 520px) minmax(0, 1fr);
-    gap: 24px 32px; align-items: start;
+    max-width: 760px; margin-inline: auto;
+    display: flex; flex-direction: column; align-items: center; gap: 18px;
   }
-  .play-panel > .play-embed, .play-panel > #playEmbed { grid-column: 1; grid-row: 1 / span 2; }
+  .play-panel > .play-embed, .play-panel > #playEmbed { width: 100%; }
   .play-panel > .play-foot {
-    grid-column: 2; grid-row: 1 / span 2; align-self: center; margin-top: 0; padding-top: 0;
-    border-top: 0; align-items: flex-start; text-align: left;
+    margin-top: 0; padding-top: 14px; width: 100%;
+    align-items: center; text-align: center;
   }
-  .play-panel > noscript { grid-column: 2; }
   .play-embed-frame { width: min(100%, 500px); }
   .play-embed-stage { align-items: center; }
 }
@@ -3414,7 +3414,7 @@ ul, ol, dl, dd { margin: 0; padding: 0; }
         <div class="pay-box-actions">
           <button type="button" class="btn btn-soft btn-sm" data-copy-text="${esc(BANK_ACCOUNT)}" data-copy-label="số tài khoản">Sao chép STK</button>
         </div>
-        <p class="pay-box-note">Sau khi xác nhận, web tự tạo <strong>mã chuyển khoản riêng theo thông tin liên hệ</strong> kèm <strong>mã QR VietQR</strong> đúng số tiền. Bạn quét QR hoặc chuyển khoản đúng nội dung, rồi nhắn Zalo ${esc(PHONE_DISPLAY)} kèm mã chuyển khoản để cửa hàng bàn giao.</p>
+        <p class="pay-box-note">Sau khi xác nhận, web tự tạo <strong>mã chuyển khoản riêng theo thông tin liên hệ</strong> kèm <strong>mã QR VietQR</strong> đúng số tiền. Bạn quét QR hoặc chuyển khoản đúng nội dung, rồi nhắn Zalo <span class="nowrap">${esc(PHONE_DISPLAY)}</span> kèm mã chuyển khoản để cửa hàng bàn giao.</p>
       </div>
       <form id="checkoutForm" class="checkout-form" novalidate>
         <div class="form-row">

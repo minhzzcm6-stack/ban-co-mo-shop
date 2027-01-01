@@ -1,0 +1,88 @@
+name: play-lock-switch
+
+# Một công tắc khóa/mở cả 2 trang chơi thử, KHÔNG cần token trên trang admin.
+# Admin (chủ repo) mở issue với tiêu đề BCM_LOCK_PLAY / BCM_UNLOCK_PLAY;
+# workflow này đổi play-config.baked.js và push lại; GitHub Pages tự deploy.
+on:
+  issues:
+    types: [opened, reopened]
+  workflow_dispatch:
+    inputs:
+      state:
+        description: "lock = khóa cả 2 trang, unlock = mở lại"
+        required: true
+        type: choice
+        options: [lock, unlock]
+
+permissions:
+  contents: write
+  issues: write
+
+jobs:
+  switch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Resolve requested state
+        id: resolve
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          ISSUE_TITLE: ${{ github.event.issue.title }}
+          ISSUE_AUTHOR: ${{ github.event.issue.user.login }}
+          INPUT_STATE: ${{ inputs.state }}
+          REPO_OWNER: minhzzcm6-stack
+        run: |
+          set -e
+          if [ "$EVENT_NAME" = "issues" ]; then
+            if [ "$ISSUE_AUTHOR" != "$REPO_OWNER" ]; then
+              echo "Issue author '$ISSUE_AUTHOR' is not the owner; ignoring."
+              echo "apply=no" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            case "$ISSUE_TITLE" in
+              BCM_LOCK_PLAY) STATE=lock ;;
+              BCM_UNLOCK_PLAY) STATE=unlock ;;
+              *)
+                echo "Not a lock-switch issue; ignoring."
+                echo "apply=no" >> "$GITHUB_OUTPUT"
+                exit 0
+                ;;
+            esac
+          else
+            STATE="$INPUT_STATE"
+          fi
+          echo "state=$STATE" >> "$GITHUB_OUTPUT"
+          echo "apply=yes" >> "$GITHUB_OUTPUT"
+
+      - name: Flip lock flags in play-config.baked.js
+        if: steps.resolve.outputs.apply == 'yes'
+        run: python3 .github/scripts/set-lock.py "${{ steps.resolve.outputs.state }}"
+
+      - name: Commit and push
+        if: steps.resolve.outputs.apply == 'yes'
+        run: |
+          git config user.name "bcm-lock-bot[bot]"
+          git config user.email "bcm-lock-bot@users.noreply.github.com"
+          git add play-config.baked.js
+          if git diff --cached --quiet; then
+            echo "play-config.baked.js already in requested state; nothing to commit."
+          else
+            git commit -m "chore(play): ${{ steps.resolve.outputs.state }} play pages (admin switch)"
+            git push
+          fi
+
+      - name: Comment result and close switch issue
+        if: github.event_name == 'issues' && steps.resolve.outputs.apply == 'yes'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          STATE: ${{ steps.resolve.outputs.state }}
+        run: |
+          if [ "$STATE" = "lock" ]; then
+            MSG="🔒 Đã KHÓA cả 2 trang chơi thử (Cờ Tướng + Cờ Úp). GitHub Pages tự cập nhật sau khoảng 1 phút."
+          else
+            MSG="🔓 Đã MỞ lại cả 2 trang chơi thử (Cờ Tướng + Cờ Úp). GitHub Pages tự cập nhật sau khoảng 1 phút."
+          fi
+          gh issue comment "$ISSUE_NUMBER" --body "$MSG"
+          gh issue close "$ISSUE_NUMBER"

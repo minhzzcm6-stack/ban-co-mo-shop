@@ -4199,10 +4199,10 @@ SOFTWARE.`,Ke='"Noto Serif CJK SC","Noto Serif SC","Noto Sans CJK SC","KaiTi","S
         <div class="admin-section" data-admin-section="play">
           <div id="pl_globalStatus" class="admin-note" style="border:1px solid #d8b36a;background:#fff6e2;border-radius:12px;padding:12px 14px;margin-bottom:12px;font-weight:700"></div>
           <div style="border:1px solid #e3c98f;border-radius:16px;padding:16px;background:linear-gradient(180deg,#fffaf0,#fff3da);margin-bottom:12px">
-            <h4 style="margin:0 0 8px;font-size:16px;color:#4a3416">🔒 Một công tắc khóa / mở cả 2 trang chơi thử</h4>
-            <div class="admin-note" style="margin:0 0 10px">Áp dụng cùng lúc cho <code>trai-nghiem.html</code> (Cờ Tướng) và <code>trai-nghiem-co-up.html</code> (Cờ Úp), cả khung chơi trong cửa hàng. Khách đổi trình duyệt, xóa dữ liệu, đổi điện thoại, đổi mạng hay IP vẫn thấy nguyên trạng thái khóa cho tới khi admin mở. <strong>Không cần GitHub token.</strong></div>
+            <h4 style="margin:0 0 8px;font-size:16px;color:#4a3416">🔒 Công tắc khóa / mở cả 2 trang chơi thử</h4>
+            <div class="admin-note" style="margin:0 0 10px">Áp dụng cùng lúc cho <code>trai-nghiem.html</code> (Cờ Tướng) và <code>trai-nghiem-co-up.html</code> (Cờ Úp), cả khung chơi trong cửa hàng. Khách đổi trình duyệt, xóa dữ liệu, đổi điện thoại, đổi mạng hay IP vẫn thấy nguyên trạng thái cho tới khi admin đổi. <strong>Không cần token:</strong> bấm nút bên dưới → trang GitHub mở sẵn nội dung → bấm <strong>Submit new issue</strong> là hệ thống tự khóa/mở file trên server, web cập nhật sau ~1 phút.</div>
             <div class="admin-actions" style="margin-top:0;flex-wrap:wrap">
-              <button class="btn btn-primary" id="bcmLockToggle" type="button">🔒 Khóa / 🔓 Mở cả 2 trang</button>
+              <a class="btn btn-primary" id="bcmLockLink" href="https://github.com/minhzzcm6-stack/ban-co-mo-shop/issues" target="_blank" rel="noopener">Đang đọc trạng thái…</a>
               <button class="btn btn-outline" id="bcmLockRefresh" type="button">Kiểm tra trạng thái web</button>
             </div>
             <div id="bcmLockResult" class="admin-note" style="display:none;margin-top:10px;white-space:pre-wrap"></div>
@@ -4912,7 +4912,8 @@ SOFTWARE.`,Ke='"Noto Serif CJK SC","Noto Serif SC","Noto Sans CJK SC","KaiTi","S
     refreshEmbeddedPlay();
     downloadBakedPlay();
   });
-  // ===== Một công tắc khóa/mở cả 2 trang chơi thử (không cần token) =====
+  // ===== Công tắc khóa/mở qua GitHub Issue + Actions (không cần token) =====
+  var BCM_ISSUES_NEW = 'https://github.com/minhzzcm6-stack/ban-co-mo-shop/issues/new';
   function bcmReadLiveBaked(){
     return fetch('play-config.baked.js?_=' + Date.now(), { cache: 'no-store' })
       .then(function(r){ if(!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
@@ -4921,38 +4922,31 @@ SOFTWARE.`,Ke='"Noto Serif CJK SC","Noto Serif SC","Noto Sans CJK SC","KaiTi","S
   function bcmIsLocked(cfg){
     return !cfg || cfg.enabled === false || (cfg.xiangqi && cfg.xiangqi.enabled === false) || (cfg.jieqi && cfg.jieqi.enabled === false);
   }
+  function bcmIssueUrl(mode){
+    var title = mode === 'lock' ? 'BCM_LOCK_PLAY' : 'BCM_UNLOCK_PLAY';
+    var body = mode === 'lock'
+      ? 'Yeu cau ADMIN: KHOA ca 2 trang cho thu (Co Tuong + Co Up). Workflow tu dong xu ly, khong sua tay.'
+      : 'Yeu cau ADMIN: MO LAI ca 2 trang cho thu (Co Tuong + Co Up). Workflow tu dong xu ly, khong sua tay.';
+    return BCM_ISSUES_NEW + '?title=' + encodeURIComponent(title) + '&body=' + encodeURIComponent(body);
+  }
   function bcmRefreshLockButton(){
+    var link = $('bcmLockLink');
+    if (link) { link.textContent = 'Đang đọc trạng thái…'; link.href = BCM_ISSUES_NEW; }
     bcmReadLiveBaked().then(function(cfg){
       var locked = bcmIsLocked(cfg);
-      var b = $('bcmLockToggle'); if(b) b.textContent = locked ? '🔓 Mở lại cả 2 trang' : '🔒 Khóa cả 2 trang';
+      if (link) {
+        link.textContent = locked ? '🔓 MỞ lại cả 2 trang (bấm rồi Submit)' : '🔒 KHÓA cả 2 trang (bấm rồi Submit)';
+        link.href = bcmIssueUrl(locked ? 'unlock' : 'lock');
+      }
       var box = $('bcmLockResult');
-      if(box){ box.style.display='none'; box.textContent=''; }
+      if (box) { box.style.display = 'none'; box.textContent = ''; }
     }).catch(function(e){
+      if (link) { link.textContent = '🔒 / 🔓 Mở trang điều khiển GitHub'; link.href = BCM_ISSUES_NEW; }
       var box = $('bcmLockResult');
-      if(box){ box.style.display='block'; box.textContent='Không đọc được trạng thái web: ' + e.message; }
+      if (box) { box.style.display = 'block'; box.textContent = 'Không đọc được trạng thái web: ' + e.message + ' — bạn vẫn bấm được nút để mở trang điều khiển.'; }
     });
   }
-  if($('bcmLockRefresh')) $('bcmLockRefresh').addEventListener('click', bcmRefreshLockButton);
-  if($('bcmLockToggle')) $('bcmLockToggle').addEventListener('click', function(){
-    bcmReadLiveBaked().then(function(live){
-      var willLock = !bcmIsLocked(live);
-      var cfg = live || {};
-      cfg.enabled = !willLock;
-      cfg.xiangqi = (cfg.xiangqi && typeof cfg.xiangqi === 'object') ? cfg.xiangqi : {};
-      cfg.jieqi = (cfg.jieqi && typeof cfg.jieqi === 'object') ? cfg.jieqi : {};
-      cfg.xiangqi.enabled = !willLock;
-      cfg.jieqi.enabled = !willLock;
-      var txt = '/* Bàn Cờ Mở — cấu hình chơi thử TOÀN CỤC đã deploy.\n   Một file này khóa/mở CẢ HAI trang chơi thử cho MỌI khách, mọi trình duyệt/thiết bị/mạng/IP. */\nwindow.BCM_PLAY_CONFIG_BAKED = ' + JSON.stringify(cfg, null, 2) + ';\n';
-      downloadText('play-config.baked.js', txt, 'application/javascript;charset=utf-8');
-      var box = $('bcmLockResult');
-      if(box){
-        box.style.display='block';
-        box.textContent = (willLock ? '🔒 Đã chuẩn bị file KHÓA cả 2 trang (Cờ Tướng + Cờ Úp).' : '🔓 Đã chuẩn bị file MỞ lại cả 2 trang (Cờ Tướng + Cờ Úp).') +
-          '\nNhắn Buddy “' + (willLock ? 'khóa' : 'mở') + ' phần chơi thử” để Buddy đẩy file này lên server GitHub Pages trong ~1 phút — không cần token.';
-      }
-      bcmRefreshLockButton();
-    }).catch(function(e){ alert('Không đọc được cấu hình trên web: ' + e.message); });
-  });
+  if ($('bcmLockRefresh')) $('bcmLockRefresh').addEventListener('click', bcmRefreshLockButton);
   setTimeout(bcmRefreshLockButton, 400);
 
   if($('pl_reset')) $('pl_reset').addEventListener('click', function(){

@@ -4197,7 +4197,8 @@ SOFTWARE.`,Ke='"Noto Serif CJK SC","Noto Serif SC","Noto Sans CJK SC","KaiTi","S
         </div>
 
         <div class="admin-section" data-admin-section="play">
-          <div class="admin-note">Chỉnh cấu hình mục <strong>Chơi thử</strong> (Cờ Tướng &amp; Cờ Úp) hiển thị ở cửa hàng và hai trang chơi riêng. Bấm <strong>Lưu cấu hình chơi thử</strong> để áp dụng ngay trên trình duyệt này. Để áp dụng cho <strong>mọi khách trên web công khai</strong>, sang tab <strong>Xuất/Nhập</strong> tải file <code>play-config.baked.js</code> rồi thay file cùng tên trên hosting (cùng thư mục với <code>index.html</code>).</div>
+          <div id="pl_globalStatus" class="admin-note" style="border:1px solid #d8b36a;background:#fff6e2;border-radius:12px;padding:12px 14px;margin-bottom:12px;font-weight:700"></div>
+          <div class="admin-note">Chỉnh cấu hình mục <strong>Chơi thử</strong> (Cờ Tướng &amp; Cờ Úp) hiển thị ở cửa hàng và hai trang chơi riêng. Bấm <strong>Lưu cấu hình chơi thử</strong> chỉ áp dụng trên <strong>riêng trình duyệt/điện thoại này</strong> (để xem trước). Để <strong>khóa/mở cho mọi khách trên mọi trình duyệt</strong>, trạng thái khóa phải nằm trong file <code>play-config.baked.js</code> đã đăng lên web: bấm <strong>Tải play-config.baked.js</strong> rồi thay file cùng tên trên hosting, hoặc nhắn Buddy “khóa/mở phần chơi thử” để Buddy đăng giúp lên GitHub Pages. Khi file đã khóa, khách không thể đổi trình duyệt hay xóa dữ liệu để mở lại.</div>
           <div class="admin-grid">
             <div class="admin-field"><label>Bật mục chơi thử</label><select id="pl_enabled"><option value="true">Bật</option><option value="false">Tắt</option></select></div>
             <div class="admin-field"><label>Biến thể mở mặc định</label><select id="pl_defaultMode"><option value="xiangqi">Cờ Tướng</option><option value="jieqi">Cờ Úp</option></select></div>
@@ -4746,7 +4747,28 @@ SOFTWARE.`,Ke='"Noto Serif CJK SC","Noto Serif SC","Noto Sans CJK SC","KaiTi","S
     });
     box.innerHTML=html;
   }
+  function updateGlobalPlayStatus(){
+    var box=$('pl_globalStatus'); if(!box) return;
+    var api=playCfgApi();
+    if(!api || !api.getLock){ box.style.display='none'; return; }
+    box.style.display='block';
+    var lock=api.getLock();
+    var parts=[];
+    if(lock.master) parts.push('toàn bộ Chơi thử');
+    else {
+      if(lock.xiangqi) parts.push('Cờ Tướng');
+      if(lock.jieqi) parts.push('Cờ Úp');
+    }
+    if(lock.any){
+      box.style.borderColor='#c0392b'; box.style.background='#fdecea';
+      box.innerHTML='🔒 Trạng thái trên web thật (file <code>play-config.baked.js</code> đã đăng): <span style="color:#b3261e">ĐANG KHÓA'+(parts.length?' — '+esc(parts.join(', ')):'')+'</span>. Mọi khách, mọi trình duyệt đều bị chặn cho tới khi mở khóa và đăng file mới.';
+    } else {
+      box.style.borderColor='#7fb069'; box.style.background='#eef8ea';
+      box.innerHTML='🔓 Trạng thái trên web thật (file <code>play-config.baked.js</code> đã đăng): <span style="color:#2e7d32">ĐANG MỞ</span> — khách vào chơi bình thường. Toggle bên dưới + “Lưu” chỉ đổi trên riêng máy này; muốn khóa/mở cho tất cả phải đăng file baked (hoặc nhờ Buddy đăng giúp).';
+    }
+  }
   function refreshPlay(){
+    updateGlobalPlayStatus();
     if(!$('pl_enabled') || !playCfgApi()) return;
     var cfg=getPlayCfg();
     var times=cfg.timeLimits||[0,600,300];

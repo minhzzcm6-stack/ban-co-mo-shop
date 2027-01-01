@@ -1777,13 +1777,35 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
       }).join('');
     }
   }
+  function showHardLock(name) {
+    if (document.getElementById('bcmHardLock')) return;
+    var ov = document.createElement('div');
+    ov.id = 'bcmHardLock';
+    ov.setAttribute('role', 'alertdialog');
+    ov.setAttribute('aria-modal', 'true');
+    ov.setAttribute('aria-label', name + ' đang tạm khóa');
+    ov.style.cssText = 'position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;padding:24px;background:radial-gradient(1200px 800px at 50% -10%,#3a281c 0%,#1c120c 60%,#120b07 100%);';
+    var card = document.createElement('div');
+    card.style.cssText = 'max-width:430px;width:100%;text-align:center;color:#fff8ea;background:rgba(47,33,25,.94);border:1px solid rgba(224,165,38,.45);border-radius:22px;padding:30px 24px;box-shadow:0 30px 80px rgba(0,0,0,.55);';
+    card.innerHTML =
+      '<div style="font-size:46px;line-height:1;margin-bottom:12px">🔒</div>' +
+      '<h1 style="margin:0 0 10px;font-size:22px;font-weight:800;color:#f0c45a">Đang tạm khóa ' + name + '</h1>' +
+      '<p style="margin:0 0 18px;font-size:14.5px;line-height:1.65;color:#e7d8bf">Chủ cửa hàng đã tạm khóa phần chơi thử này trên <strong>mọi trình duyệt và thiết bị</strong>. Đổi trình duyệt hay xóa dữ liệu trang cũng không mở được. Vui lòng quay lại sau hoặc nhắn Zalo <a href="https://zalo.me/0339785919" target="_blank" rel="noopener" style="color:#f0c45a;font-weight:700;text-decoration:none;white-space:nowrap">0339 785 919</a> để được mở.</p>' +
+      '<a href="./index.html" style="display:inline-block;padding:12px 22px;border-radius:999px;background:linear-gradient(180deg,#f0c45a,#d99a1f);color:#2a1a0c;font-weight:800;text-decoration:none">← Về cửa hàng Bàn Cờ Mở</a>';
+    ov.appendChild(card);
+    document.body.appendChild(ov);
+    try { document.documentElement.style.overflow = 'hidden'; } catch (e) {}
+  }
   function showDisabled() {
-    $('loadTitle').textContent = 'Cờ Tướng đang tạm đóng';
-    $('loadSub').textContent = 'Bản chơi thử Cờ Tướng chưa được bật. Bạn quay lại sau hoặc nhắn Zalo 0339 785 919 nhé.';
-    $('loadBar').parentNode.style.display = 'none';
-    $('loadPct').style.display = 'none';
-    $('btnRetry').hidden = true;
-    $('loading').hidden = false;
+    try {
+      $('loadTitle').textContent = 'Cờ Tướng đang tạm khóa';
+      $('loadSub').textContent = 'Bản chơi thử Cờ Tướng đang bị khóa trên toàn bộ trình duyệt. Nhắn Zalo 0339 785 919 để được mở.';
+      var bar = $('loadBar'); if (bar && bar.parentNode) bar.parentNode.style.display = 'none';
+      var pct = $('loadPct'); if (pct) pct.style.display = 'none';
+      var retry = $('btnRetry'); if (retry) retry.hidden = true;
+      var loading = $('loading'); if (loading) loading.hidden = false;
+    } catch (e) {}
+    showHardLock('Cờ Tướng');
   }
   function onEngineReady() {
     engineReady = true;

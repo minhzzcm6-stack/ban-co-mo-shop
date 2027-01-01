@@ -2,10 +2,13 @@
 <html lang="vi">
 <head>
 <meta charset="UTF-8">
+<meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Trải nghiệm Cờ Tướng - Bàn Cờ Mở</title>
 <meta name="description" content="Trải nghiệm bàn cờ tướng trực tiếp trên web Bàn Cờ Mở: xem ván đấu tự động, giao diện đẹp, mượt trên điện thoại.">
 <meta name="theme-color" content="#1f1712">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23f7efe2'/%3E%3Ccircle cx='32' cy='32' r='22' fill='%23b3312a'/%3E%3Ccircle cx='32' cy='32' r='17' fill='none' stroke='%23f3d9a4' stroke-width='2.5'/%3E%3Ctext x='32' y='42' font-size='26' font-weight='700' text-anchor='middle' fill='%23fff3df' font-family='sans-serif'%3E%E8%BB%8A%3C/text%3E%3C/svg%3E">
+<script src="play-config.baked.js"></script>
 <style>
   :root{
     --bg:#1f1712; --bg2:#2a1d16; --card:#2f2119; --ink:#fff8ea; --mut:#d9c9ad; --dim:#b39f86;
@@ -123,6 +126,18 @@
 
 <script>
 (function(){
+  try {
+    var __b = window.BCM_PLAY_CONFIG_BAKED;
+    if (__b && (__b.enabled === false || (__b.xiangqi && __b.xiangqi.enabled === false))) {
+      var __ov = document.createElement('div');
+      __ov.setAttribute('role','alertdialog');
+      __ov.style.cssText = 'position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;padding:24px;background:radial-gradient(1200px 800px at 50% -10%,#3a281c 0%,#1c120c 60%,#120b07 100%);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif';
+      __ov.innerHTML = '<div style="max-width:430px;width:100%;text-align:center;color:#fff8ea;background:rgba(47,33,25,.94);border:1px solid rgba(224,165,38,.45);border-radius:22px;padding:30px 24px;box-shadow:0 30px 80px rgba(0,0,0,.55)"><div style="font-size:46px;line-height:1;margin-bottom:12px">🔒</div><h1 style="margin:0 0 10px;font-size:22px;font-weight:800;color:#f0c45a">Đang tạm khóa Cờ Tướng</h1><p style="margin:0 0 18px;font-size:14.5px;line-height:1.65;color:#e7d8bf">Chủ cửa hàng đã tạm khóa phần chơi thử này trên <strong>mọi trình duyệt và thiết bị</strong>. Đổi trình duyệt hay xóa dữ liệu trang cũng không mở được. Vui lòng quay lại sau hoặc nhắn Zalo <a href="https://zalo.me/0339785919" target="_blank" rel="noopener" style="color:#f0c45a;font-weight:700;text-decoration:none;white-space:nowrap">0339 785 919</a> để được mở.</p><a href="./index.html" style="display:inline-block;padding:12px 22px;border-radius:999px;background:linear-gradient(180deg,#f0c45a,#d99a1f);color:#2a1a0c;font-weight:800;text-decoration:none">← Về cửa hàng Bàn Cờ Mở</a></div>';
+      (document.body || document.documentElement).appendChild(__ov);
+      document.documentElement.style.overflow = 'hidden';
+      return;
+    }
+  } catch (e) {}
   const canvas = document.getElementById('board');
   const ctx = canvas.getContext('2d');
   const W = canvas.width, H = canvas.height;

@@ -159,16 +159,37 @@
 
     return cfg;
   }
+  function bakedRaw() {
+    try { return isObj(root.BCM_PLAY_CONFIG_BAKED) ? root.BCM_PLAY_CONFIG_BAKED : null; }
+    catch (e) { return null; }
+  }
+  // Cấu hình TOÀN CỤC đã deploy trong play-config.baked.js — không phụ thuộc localStorage từng trình duyệt.
+  function globalConfig() {
+    return normalize(bakedRaw() || {});
+  }
+  // Trạng thái khóa tuyệt đối: CHỈ đọc từ file đã deploy. Khách không thể đổi bằng localStorage hay đổi trình duyệt.
+  function getLock() {
+    var g = globalConfig();
+    var master = g.enabled === false;
+    var xq = master || !!(g.xiangqi && g.xiangqi.enabled === false);
+    var jq = master || !!(g.jieqi && g.jieqi.enabled === false);
+    return { master: master, xiangqi: xq, jieqi: jq, any: master || xq || jq };
+  }
   function get() {
     var raw = null;
-    try {
-      if (isObj(root.BCM_PLAY_CONFIG_BAKED)) raw = merge(raw || {}, root.BCM_PLAY_CONFIG_BAKED);
-    } catch (e) {}
+    var baked = bakedRaw();
+    if (baked) raw = merge(raw || {}, baked);
     try {
       var admin = JSON.parse(root.localStorage && root.localStorage.getItem('bcm_admin_config_v1') || 'null');
       if (admin && isObj(admin.PLAY)) raw = merge(raw || {}, admin.PLAY);
     } catch (e2) {}
-    return normalize(raw);
+    var cfg = normalize(raw);
+    // Khóa toàn cục trong file baked là tối cao: localStorage (kể cả của admin trên máy này) không được mở lại.
+    var lock = getLock();
+    if (lock.master) cfg.enabled = false;
+    if (lock.xiangqi && cfg.xiangqi) cfg.xiangqi.enabled = false;
+    if (lock.jieqi && cfg.jieqi) cfg.jieqi.enabled = false;
+    return cfg;
   }
   function signature(cfg) {
     var text = JSON.stringify(cfg);
@@ -184,6 +205,8 @@
     defaults: function () { return clone(DEFAULTS); },
     normalize: normalize,
     get: get,
+    getLock: getLock,
+    globalConfig: globalConfig,
     signature: signature
   };
 })(typeof window !== 'undefined' ? window : globalThis);

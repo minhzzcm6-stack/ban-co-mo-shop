@@ -173,7 +173,10 @@
     var master = g.enabled === false;
     var xq = master || !!(g.xiangqi && g.xiangqi.enabled === false);
     var jq = master || !!(g.jieqi && g.jieqi.enabled === false);
-    return { master: master, xiangqi: xq, jieqi: jq, any: master || xq || jq };
+    return { master: master, xiangqi: xq, jieqi: jq, any: master || xq || jq, verified: false };
+  }
+  function lockedLock(reason) {
+    return { master: true, xiangqi: true, jieqi: true, any: true, verified: false, reason: reason || 'unverified' };
   }
   function get() {
     var raw = null;
@@ -203,35 +206,44 @@
 
   function fetchFresh() {
     var url = 'play-config.baked.js?_=' + Date.now();
-    return fetch(url, { cache: 'no-store' }).then(function (r) {
+    return fetch(url, { cache: 'no-store', credentials: 'omit' }).then(function (r) {
       if (!r.ok) throw new Error('HTTP ' + r.status);
       return r.text();
     }).then(function (t) {
       var i = t.indexOf('{'), j = t.lastIndexOf('}');
       if (i < 0 || j <= i) throw new Error('bad config');
       var obj = JSON.parse(t.slice(i, j + 1));
-      if (isObj(obj)) root.BCM_PLAY_CONFIG_BAKED = obj;
-      return getLock();
-    }).catch(function () {
-      return getLock();
+      if (!isObj(obj)) throw new Error('bad config');
+      root.BCM_PLAY_CONFIG_BAKED = obj;
+      var lock = getLock();
+      lock.verified = true;
+      lock.reason = 'ok';
+      return { ok: true, lock: lock };
+    }).catch(function (e) {
+      // FAIL-CLOSED: không xác minh được trạng thái server => coi như bị khóa.
+      return { ok: false, lock: lockedLock('fetch_failed'), error: String(e && e.message || e) };
     });
   }
 
-  // Đồng bộ khóa từ server (chống cache cũ). Gọi sau khi trang đã render.
-  // onLocked(): đang mở mà server đã khóa -> khóa lại.
-  // onUnlocked(): đang khóa mà server đã mở -> mở lại (reload).
+  // Đồng bộ khóa từ server (chống cache cũ). FAIL-CLOSED: nếu không xác minh được
+  // trạng thái mới nhất từ server, gọi onLocked (coi như khóa) để tránh bypass.
   function syncLock(opts) {
     opts = opts || {};
-    return fetchFresh().then(function (lock) {
+    return fetchFresh().then(function (res) {
       var mode = opts.mode || 'xiangqi'; // 'xiangqi' | 'jieqi'
-      var locked = !!(lock.master || lock[mode]);
-      if (locked && typeof opts.onLocked === 'function') opts.onLocked(lock);
-      if (!locked && typeof opts.onUnlocked === 'function') opts.onUnlocked(lock);
-      return lock;
+      var lock = (res && res.lock) ? res.lock : lockedLock('no_result');
+      var ok = !!(res && res.ok);
+      var locked = !ok || !!(lock.master || lock[mode]);
+      if (locked) {
+        if (typeof opts.onLocked === 'function') opts.onLocked(lock, { verified: ok, reason: lock.reason || (ok ? 'locked' : 'unverified') });
+      } else {
+        if (typeof opts.onUnlocked === 'function') opts.onUnlocked(lock, { verified: ok });
+      }
+      return { ok: ok, locked: locked, lock: lock };
     });
   }
 
-  root.BCMPlayConfig = {
+  var api = {
     defaults: function () { return clone(DEFAULTS); },
     normalize: normalize,
     get: get,
@@ -241,4 +253,6 @@
     fetchFresh: fetchFresh,
     syncLock: syncLock
   };
+  try { Object.freeze(api); } catch (e) {}
+  root.BCMPlayConfig = api;
 })(typeof window !== 'undefined' ? window : globalThis);

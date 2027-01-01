@@ -437,19 +437,25 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
 
 <script src="play-config.baked.js"></script>
 <script>
-/* Luôn lấy cấu hình khóa mới nhất từ server (tránh cache cũ làm kẹt khóa/mở). */
+/* Luôn lấy cấu hình khóa mới nhất từ server. FAIL-CLOSED: nếu không xác minh được
+   trạng thái từ server thì coi như khóa (chống chặn request để bypass). */
 (function () {
+  window.__BCM_CFG_OK__ = false;
   try {
     var x = new XMLHttpRequest();
     x.open('GET', 'play-config.baked.js?_=' + Date.now(), false);
     try { x.setRequestHeader('Cache-Control', 'no-store'); } catch (e) {}
+    try { x.setRequestHeader('Pragma', 'no-cache'); } catch (e) {}
     x.send(null);
     if (x.status >= 200 && x.status < 300) {
       var t = String(x.responseText || '');
       var i = t.indexOf('{'), j = t.lastIndexOf('}');
-      if (i >= 0 && j > i) window.BCM_PLAY_CONFIG_BAKED = JSON.parse(t.slice(i, j + 1));
+      if (i >= 0 && j > i) {
+        window.BCM_PLAY_CONFIG_BAKED = JSON.parse(t.slice(i, j + 1));
+        window.__BCM_CFG_OK__ = true;
+      }
     }
-  } catch (e) { /* dùng bản baked đã nhúng sẵn nếu offline */ }
+  } catch (e) { /* không xác minh được => __BCM_CFG_OK__ vẫn false */ }
 })();
 </script>
 <script src="play-config.js"></script>
@@ -473,9 +479,9 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
   var PIECE_ORDER = { K: 0, A: 1, B: 2, N: 3, R: 4, C: 5, P: 6, k: 0, a: 1, b: 2, n: 3, r: 4, c: 5, p: 6 };
 
   var PLAY = (window.BCMPlayConfig && window.BCMPlayConfig.get) ? window.BCMPlayConfig.get() : {
-    enabled: true, defaultMode: 'xiangqi', title: 'Chơi thử miễn phí', subtitle: '', timeLimits: [0, 600, 300],
+    enabled: false, defaultMode: 'xiangqi', title: 'Chơi thử miễn phí', subtitle: '', timeLimits: [0, 600, 300],
     xiangqi: {
-      enabled: true, defaultLevel: 1, defaultTime: 0, hintsDefault: true, soundDefault: true, showWdl: true, bookEnabled: true,
+      enabled: false, defaultLevel: 1, defaultTime: 0, hintsDefault: true, soundDefault: true, showWdl: true, bookEnabled: true,
       levels: [
         { label: 'Dễ', go: 'go depth 5', multipv: 5, margin: 200 },
         { label: 'Vừa', go: 'go depth 8', multipv: 3, margin: 60 },
@@ -483,7 +489,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
         { label: 'Rất khó', go: 'go movetime 3000', multipv: 1, margin: 0 }
       ]
     },
-    jieqi: { enabled: true, defaultLevel: 1, defaultTime: 0, hintsDefault: true, soundDefault: true, levels: [] }
+    jieqi: { enabled: false, defaultLevel: 1, defaultTime: 0, hintsDefault: true, soundDefault: true, levels: [] }
   };
   var XCFG = PLAY.xiangqi || {};
   var ALL_LEVELS = (Array.isArray(XCFG.levels) && XCFG.levels.length) ? XCFG.levels : [
@@ -1793,8 +1799,13 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
       }).join('');
     }
   }
-  function showHardLock(name) {
+  function showHardLock(name, reason) {
     if (document.getElementById('bcmHardLock')) return;
+    var unverified = (reason === 'unverified') || (window.__BCM_CFG_OK__ !== true);
+    var title = unverified ? 'Không xác minh được trạng thái mở khóa' : 'Admin đang bảo trì';
+    var msg = unverified
+      ? 'Không xác minh được cấu hình khóa từ server nên chức năng chơi thử tạm thời <strong>bị khóa để bảo vệ</strong>. Hãy kiểm tra kết nối mạng rồi tải lại trang. Nếu admin đã mở khóa, trang sẽ tự mở lại khi kết nối ổn.'
+      : 'Admin đang bảo trì — chức năng chơi thử này <strong>hiện chưa mở</strong> trên toàn bộ server. Đổi trình duyệt, xóa dữ liệu, đổi điện thoại, đổi mạng hay IP cũng không mở được, cho tới khi admin mở lại.';
     var ov = document.createElement('div');
     ov.id = 'bcmHardLock';
     ov.setAttribute('role', 'alertdialog');
@@ -1805,8 +1816,8 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
     card.style.cssText = 'max-width:430px;width:100%;text-align:center;color:#fff8ea;background:rgba(47,33,25,.94);border:1px solid rgba(224,165,38,.45);border-radius:22px;padding:30px 24px;box-shadow:0 30px 80px rgba(0,0,0,.55);';
     card.innerHTML =
       '<div style="font-size:46px;line-height:1;margin-bottom:12px">🔒</div>' +
-      '<h1 style="margin:0 0 10px;font-size:22px;font-weight:800;color:#f0c45a">Admin đang bảo trì</h1>' +
-      '<p style="margin:0 0 18px;font-size:14.5px;line-height:1.65;color:#e7d8bf">Admin đang bảo trì — chức năng chơi thử này <strong>hiện chưa mở</strong> trên toàn bộ server. Đổi trình duyệt, xóa dữ liệu, đổi điện thoại, đổi mạng hay IP cũng không mở được, cho tới khi admin mở lại. Vui lòng quay lại sau hoặc nhắn Zalo <a href="https://zalo.me/0339785919" target="_blank" rel="noopener" style="color:#f0c45a;font-weight:700;text-decoration:none;white-space:nowrap">0339 785 919</a> để được mở.</p>' +
+      '<h1 style="margin:0 0 10px;font-size:22px;font-weight:800;color:#f0c45a">' + title + '</h1>' +
+      '<p style="margin:0 0 18px;font-size:14.5px;line-height:1.65;color:#e7d8bf">' + msg + ' Vui lòng quay lại sau hoặc nhắn Zalo <a href="https://zalo.me/0339785919" target="_blank" rel="noopener" style="color:#f0c45a;font-weight:700;text-decoration:none;white-space:nowrap">0339 785 919</a>.</p>' +
       '<a href="./index.html" style="display:inline-block;padding:12px 22px;border-radius:999px;background:linear-gradient(180deg,#f0c45a,#d99a1f);color:#2a1a0c;font-weight:800;text-decoration:none">← Về cửa hàng Bàn Cờ Mở</a>';
     ov.appendChild(card);
     document.body.appendChild(ov);
@@ -1852,10 +1863,14 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
     });
   }
 
-  if (PLAY.enabled === false || XCFG.enabled === false) {
+  var __cfgOk = (window.__BCM_CFG_OK__ === true);
+  if (!__cfgOk || PLAY.enabled === false || XCFG.enabled === false) {
     showDisabled();
-    // Nếu cache cũ khiến khóa nhầm, tự mở lại khi server đã mở.
+    // Fail-closed: chưa xác minh được server hoặc đang khóa => không khởi động game.
+    // Vẫn tự kiểm tra lại để khi server mở + mạng ổn thì tự vào.
     __bcmApplyServerLock();
+    setInterval(__bcmApplyServerLock, 15000);
+    document.addEventListener('visibilitychange', function(){ if (!document.hidden) __bcmApplyServerLock(); });
     return;
   }
   newGame();

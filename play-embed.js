@@ -15,15 +15,18 @@
   };
 
   function fallbackCfg() {
-    if (root.BCMPlayConfig && root.BCMPlayConfig.defaults) return root.BCMPlayConfig.defaults();
     return {
-      enabled: true, defaultMode: 'xiangqi',
+      enabled: false, defaultMode: 'xiangqi',
       title: 'Chơi thử Cờ Tướng & Cờ Úp',
       subtitle: 'Đấu với AI ngay trên trình duyệt — Cờ Tướng Pikafish và Cờ Úp (Jieqi), cùng giao diện bàn cờ gỗ đẹp mắt.',
-      xiangqi: { enabled: true }, jieqi: { enabled: true }
+      xiangqi: { enabled: false }, jieqi: { enabled: false }
     };
   }
   function getCfg() {
+    // Fail-closed: chỉ mở khi đã xác minh được config từ server.
+    try {
+      if (root.__BCM_CFG_OK__ !== true) return fallbackCfg();
+    } catch (e0) { return fallbackCfg(); }
     if (root.BCMPlayConfig && root.BCMPlayConfig.get) {
       try { return root.BCMPlayConfig.get(); } catch (e) {}
     }
@@ -210,13 +213,29 @@
     refreshAll: function () { instances.forEach(function (api) { api.refresh(); }); }
   };
 
+  function syncFromServer() {
+    if (!(root.BCMPlayConfig && root.BCMPlayConfig.syncLock)) return;
+    root.BCMPlayConfig.syncLock({
+      mode: 'xiangqi',
+      onLocked: function () { try { init(); } catch (e) {} },
+      onUnlocked: function () {
+        try {
+          if (root.__BCM_CFG_OK__ !== true) { root.__BCM_CFG_OK__ = true; location.reload(); return; }
+          init();
+        } catch (e) {}
+      }
+    });
+  }
+
   if (root.addEventListener) {
     root.addEventListener('storage', function (ev) {
       if (ev && ev.key === 'bcm_admin_config_v1') init();
     });
   }
   if (typeof document !== 'undefined') {
-    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
-    else init();
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function(){ init(); syncFromServer(); });
+    else { init(); syncFromServer(); }
+    setInterval(syncFromServer, 30000);
+    document.addEventListener('visibilitychange', function(){ if (!document.hidden) syncFromServer(); });
   }
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -128,31 +128,11 @@
 (function(){
   try {
     var __b = window.BCM_PLAY_CONFIG_BAKED;
-    var __locked = __b && (__b.enabled === false || (__b.xiangqi && __b.xiangqi.enabled === false));
-    var __ok = false;
-    if (__locked && __b.gatePassword) {
-      try { var __u = new URLSearchParams(location.search); if (__u.get('pass') === __b.gatePassword) __ok = true; } catch (e) {}
-    }
-    if (__locked && !__ok) {
+    if (__b && (__b.enabled === false || (__b.xiangqi && __b.xiangqi.enabled === false))) {
       var __ov = document.createElement('div');
       __ov.setAttribute('role','alertdialog');
       __ov.style.cssText = 'position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;padding:24px;background:radial-gradient(1200px 800px at 50% -10%,#3a281c 0%,#1c120c 60%,#120b07 100%);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif';
-      __ov.innerHTML = '<div style="max-width:430px;width:100%;text-align:center;color:#fff8ea;background:rgba(47,33,25,.94);border:1px solid rgba(224,165,38,.45);border-radius:22px;padding:30px 24px;box-shadow:0 30px 80px rgba(0,0,0,.55)"><div style="font-size:46px;line-height:1;margin-bottom:12px">🔒</div><h1 style="margin:0 0 10px;font-size:22px;font-weight:800;color:#f0c45a">Admin đang bảo trì</h1><p style="margin:0 0 14px;font-size:14.5px;line-height:1.65;color:#e7d8bf">Chức năng Cờ Tướng hiện chưa mở. Đổi trình duyệt hay xóa dữ liệu trang cũng không mở được. Vui lòng quay lại sau, nhắn Zalo <a href="https://zalo.me/0339785919" target="_blank" rel="noopener" style="color:#f0c45a;font-weight:700;text-decoration:none;white-space:nowrap">0339 785 919</a>, hoặc nhập mật khẩu quản trị nếu bạn là chủ cửa hàng.</p><div id="bcmGateBox" style="display:none;margin:0 0 16px;text-align:left;background:rgba(20,13,9,.7);border:1px solid rgba(224,165,38,.35);border-radius:14px;padding:14px"><label for="bcmGatePass" style="display:block;font-size:12.5px;font-weight:700;color:#f0c45a;margin-bottom:6px">Mật khẩu quản trị</label><div style="display:flex;gap:8px"><input id="bcmGatePass" type="password" autocomplete="off" placeholder="Nhập mật khẩu" style="flex:1;min-width:0;padding:11px 12px;border-radius:10px;border:1px solid rgba(224,165,38,.45);background:#1b120c;color:#fff8ea;font-size:14px"><button id="bcmGateGo" type="button" style="padding:11px 16px;border-radius:10px;border:0;background:linear-gradient(180deg,#f0c45a,#d99a1f);color:#2a1a0c;font-weight:800;font-size:14px;cursor:pointer">Mở khóa</button></div><div id="bcmGateErr" style="display:none;margin-top:8px;font-size:12.5px;color:#ff9c8a">Mật khẩu không đúng.</div></div><a href="./index.html" style="display:inline-block;padding:12px 22px;border-radius:999px;background:linear-gradient(180deg,#f0c45a,#d99a1f);color:#2a1a0c;font-weight:800;text-decoration:none">← Về cửa hàng Bàn Cờ Mở</a></div>';
-      var __gp = (__b && __b.gatePassword) || '';
-      if (__gp) {
-        document.getElementById('bcmGateBox').style.display = 'block';
-        var __inp = document.getElementById('bcmGatePass');
-        var __err = document.getElementById('bcmGateErr');
-        function __tryGate() {
-          if (__inp.value === __gp) {
-            var __u = new URL(location.href);
-            __u.searchParams.set('pass', __gp);
-            location.replace(__u.pathname + __u.search + __u.hash);
-          } else { __err.style.display = 'block'; __inp.select(); }
-        }
-        document.getElementById('bcmGateGo').addEventListener('click', __tryGate);
-        __inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') __tryGate(); });
-      }
+      __ov.innerHTML = '<div style="max-width:430px;width:100%;text-align:center;color:#fff8ea;background:rgba(47,33,25,.94);border:1px solid rgba(224,165,38,.45);border-radius:22px;padding:30px 24px;box-shadow:0 30px 80px rgba(0,0,0,.55)"><div style="font-size:46px;line-height:1;margin-bottom:12px">🔒</div><h1 style="margin:0 0 10px;font-size:22px;font-weight:800;color:#f0c45a">Admin đang bảo trì</h1><p style="margin:0 0 18px;font-size:14.5px;line-height:1.65;color:#e7d8bf">Admin đang bảo trì — chức năng chơi thử này <strong>hiện chưa mở</strong> trên toàn bộ server. Đổi trình duyệt, xóa dữ liệu, đổi điện thoại, đổi mạng hay IP cũng không mở được, cho tới khi admin mở lại. Vui lòng quay lại sau hoặc nhắn Zalo <a href="https://zalo.me/0339785919" target="_blank" rel="noopener" style="color:#f0c45a;font-weight:700;text-decoration:none;white-space:nowrap">0339 785 919</a> để được mở.</p><a href="./index.html" style="display:inline-block;padding:12px 22px;border-radius:999px;background:linear-gradient(180deg,#f0c45a,#d99a1f);color:#2a1a0c;font-weight:800;text-decoration:none">← Về cửa hàng Bàn Cờ Mở</a></div>';
       (document.body || document.documentElement).appendChild(__ov);
       document.documentElement.style.overflow = 'hidden';
       return;

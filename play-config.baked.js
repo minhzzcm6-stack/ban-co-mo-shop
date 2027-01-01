@@ -5,7 +5,6 @@
    Lưu ý: đây là cấu hình đầy đủ (mức AI, thời gian, gợi ý...) lấy từ mặc định đã tune. */
 window.BCM_PLAY_CONFIG_BAKED = {
   "enabled": false,
-  "gatePassword": "admin123",
   "defaultMode": "xiangqi",
   "title": "Chơi thử Cờ Tướng & Cờ Úp",
   "subtitle": "Đấu với AI ngay trên trình duyệt — Cờ Tướng Pikafish và Cờ Úp (Jieqi), cùng giao diện bàn cờ gỗ đẹp mắt.",

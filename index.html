@@ -4060,6 +4060,22 @@ SOFTWARE.`,Ke='"Noto Serif CJK SC","Noto Serif SC","Noto Sans CJK SC","KaiTi","S
 })();
 </script>
 <script src="play-config.baked.js"></script>
+<script>
+/* Luôn lấy cấu hình khóa mới nhất từ server (tránh cache cũ làm kẹt khóa/mở). */
+(function () {
+  try {
+    var x = new XMLHttpRequest();
+    x.open('GET', 'play-config.baked.js?_=' + Date.now(), false);
+    try { x.setRequestHeader('Cache-Control', 'no-store'); } catch (e) {}
+    x.send(null);
+    if (x.status >= 200 && x.status < 300) {
+      var t = String(x.responseText || '');
+      var i = t.indexOf('{'), j = t.lastIndexOf('}');
+      if (i >= 0 && j > i) window.BCM_PLAY_CONFIG_BAKED = JSON.parse(t.slice(i, j + 1));
+    }
+  } catch (e) { /* dùng bản baked đã nhúng sẵn nếu offline */ }
+})();
+</script>
 <script src="play-config.js"></script>
 <script src="play-embed.js"></script>
 </body>

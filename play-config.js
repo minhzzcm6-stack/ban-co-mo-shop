@@ -201,12 +201,44 @@
     return (h >>> 0).toString(36);
   }
 
+  function fetchFresh() {
+    var url = 'play-config.baked.js?_=' + Date.now();
+    return fetch(url, { cache: 'no-store' }).then(function (r) {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.text();
+    }).then(function (t) {
+      var i = t.indexOf('{'), j = t.lastIndexOf('}');
+      if (i < 0 || j <= i) throw new Error('bad config');
+      var obj = JSON.parse(t.slice(i, j + 1));
+      if (isObj(obj)) root.BCM_PLAY_CONFIG_BAKED = obj;
+      return getLock();
+    }).catch(function () {
+      return getLock();
+    });
+  }
+
+  // Đồng bộ khóa từ server (chống cache cũ). Gọi sau khi trang đã render.
+  // onLocked(): đang mở mà server đã khóa -> khóa lại.
+  // onUnlocked(): đang khóa mà server đã mở -> mở lại (reload).
+  function syncLock(opts) {
+    opts = opts || {};
+    return fetchFresh().then(function (lock) {
+      var mode = opts.mode || 'xiangqi'; // 'xiangqi' | 'jieqi'
+      var locked = !!(lock.master || lock[mode]);
+      if (locked && typeof opts.onLocked === 'function') opts.onLocked(lock);
+      if (!locked && typeof opts.onUnlocked === 'function') opts.onUnlocked(lock);
+      return lock;
+    });
+  }
+
   root.BCMPlayConfig = {
     defaults: function () { return clone(DEFAULTS); },
     normalize: normalize,
     get: get,
     getLock: getLock,
     globalConfig: globalConfig,
-    signature: signature
+    signature: signature,
+    fetchFresh: fetchFresh,
+    syncLock: syncLock
   };
 })(typeof window !== 'undefined' ? window : globalThis);

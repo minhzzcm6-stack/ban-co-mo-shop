@@ -436,6 +436,22 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
 </div>
 
 <script src="play-config.baked.js"></script>
+<script>
+/* Luôn lấy cấu hình khóa mới nhất từ server (tránh cache cũ làm kẹt khóa/mở). */
+(function () {
+  try {
+    var x = new XMLHttpRequest();
+    x.open('GET', 'play-config.baked.js?_=' + Date.now(), false);
+    try { x.setRequestHeader('Cache-Control', 'no-store'); } catch (e) {}
+    x.send(null);
+    if (x.status >= 200 && x.status < 300) {
+      var t = String(x.responseText || '');
+      var i = t.indexOf('{'), j = t.lastIndexOf('}');
+      if (i >= 0 && j > i) window.BCM_PLAY_CONFIG_BAKED = JSON.parse(t.slice(i, j + 1));
+    }
+  } catch (e) { /* dùng bản baked đã nhúng sẵn nếu offline */ }
+})();
+</script>
 <script src="play-config.js"></script>
 <script src="xiangqi-rules.js"></script>
 <script src="engine/opening-book.js"></script>
@@ -1827,12 +1843,27 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
   layout();
   initSettingsUI();
 
+  function __bcmApplyServerLock() {
+    if (!(window.BCMPlayConfig && window.BCMPlayConfig.syncLock)) return Promise.resolve();
+    return window.BCMPlayConfig.syncLock({
+      mode: 'xiangqi',
+      onLocked: function () { showDisabled(); try { engine.terminate(); } catch (e) {} },
+      onUnlocked: function () { if (document.getElementById('bcmHardLock')) location.reload(); }
+    });
+  }
+
   if (PLAY.enabled === false || XCFG.enabled === false) {
     showDisabled();
+    // Nếu cache cũ khiến khóa nhầm, tự mở lại khi server đã mở.
+    __bcmApplyServerLock();
     return;
   }
   newGame();
   engine.start();
+  // Kiểm tra định kỳ để admin khóa/mở từ xa có hiệu lực ngay.
+  __bcmApplyServerLock();
+  setInterval(__bcmApplyServerLock, 30000);
+  document.addEventListener('visibilitychange', function(){ if (!document.hidden) __bcmApplyServerLock(); });
 })();
 </script>
 </body>

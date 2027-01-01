@@ -3,7 +3,7 @@
    enabled=true  => MỞ lại. File là nguồn chân lý cho mọi khách,
    mọi trình duyệt/thiết bị/mạng/IP; không bị localStorage ghi đè. */
 window.BCM_PLAY_CONFIG_BAKED = {
-  "enabled": false,
+  "enabled": true,
   "defaultMode": "xiangqi",
   "title": "Chơi thử Cờ Tướng & Cờ Úp",
   "subtitle": "Đấu với AI ngay trên trình duyệt — Cờ Tướng Pikafish và Cờ Úp (Jieqi), cùng giao diện bàn cờ gỗ đẹp mắt.",
@@ -13,7 +13,7 @@ window.BCM_PLAY_CONFIG_BAKED = {
     300
   ],
   "xiangqi": {
-    "enabled": false,
+    "enabled": true,
     "hintsDefault": true,
     "soundDefault": true,
     "showWdl": true,
@@ -49,7 +49,7 @@ window.BCM_PLAY_CONFIG_BAKED = {
     "defaultTime": 0
   },
   "jieqi": {
-    "enabled": false,
+    "enabled": true,
     "hintsDefault": true,
     "soundDefault": true,
     "maxLevel": 3,

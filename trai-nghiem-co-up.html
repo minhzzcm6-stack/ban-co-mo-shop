@@ -459,7 +459,9 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
   var LEVELS = FALLBACK_LEVELS;
   var PLAY = (window.BCMPlayConfig && window.BCMPlayConfig.get) ? window.BCMPlayConfig.get() : null;
   var JCFG = (PLAY && PLAY.jieqi) || { enabled: true, defaultLevel: 1, defaultTime: 0, hintsDefault: true, soundDefault: true, levels: FALLBACK_LEVELS };
-  if (Array.isArray(JCFG.levels) && JCFG.levels.length) LEVELS = JCFG.levels;
+  var ALL_LEVELS = (Array.isArray(JCFG.levels) && JCFG.levels.length) ? JCFG.levels : FALLBACK_LEVELS;
+  var JQ_MAX = (typeof JCFG.maxLevel === 'number' && isFinite(JCFG.maxLevel)) ? Math.max(0, Math.min(ALL_LEVELS.length - 1, Math.floor(JCFG.maxLevel))) : ALL_LEVELS.length - 1;
+  LEVELS = ALL_LEVELS.slice(0, JQ_MAX + 1);
   var TIME_LIMITS = (PLAY && Array.isArray(PLAY.timeLimits) && PLAY.timeLimits.length) ? PLAY.timeLimits : [0, 600, 300];
   var CFG_SIG = (window.BCMPlayConfig && window.BCMPlayConfig.signature) ? window.BCMPlayConfig.signature(PLAY) : (JSON.stringify(LEVELS) + '|' + JSON.stringify(TIME_LIMITS));
 

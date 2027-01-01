@@ -452,12 +452,14 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
     jieqi: { enabled: true, defaultLevel: 1, defaultTime: 0, hintsDefault: true, soundDefault: true, levels: [] }
   };
   var XCFG = PLAY.xiangqi || {};
-  var LEVELS = (Array.isArray(XCFG.levels) && XCFG.levels.length) ? XCFG.levels : [
+  var ALL_LEVELS = (Array.isArray(XCFG.levels) && XCFG.levels.length) ? XCFG.levels : [
     { label: 'Dễ', go: 'go depth 5', multipv: 5, margin: 200 },
     { label: 'Vừa', go: 'go depth 8', multipv: 3, margin: 60 },
     { label: 'Khó', go: 'go movetime 1000', multipv: 1, margin: 0 },
     { label: 'Rất khó', go: 'go movetime 3000', multipv: 1, margin: 0 }
   ];
+  var XQ_MAX = (typeof XCFG.maxLevel === 'number' && isFinite(XCFG.maxLevel)) ? Math.max(0, Math.min(ALL_LEVELS.length - 1, Math.floor(XCFG.maxLevel))) : ALL_LEVELS.length - 1;
+  var LEVELS = ALL_LEVELS.slice(0, XQ_MAX + 1);
   var TIME_LIMITS = (Array.isArray(PLAY.timeLimits) && PLAY.timeLimits.length) ? PLAY.timeLimits : [0, 600, 300];
   var CFG_SIG = (window.BCMPlayConfig && window.BCMPlayConfig.signature) ? window.BCMPlayConfig.signature(PLAY) : (JSON.stringify(LEVELS) + '|' + JSON.stringify(TIME_LIMITS));
   var OVER = {

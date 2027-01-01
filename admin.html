@@ -3911,10 +3911,11 @@ SOFTWARE.`,Ke='"Noto Serif CJK SC","Noto Serif SC","Noto Sans CJK SC","KaiTi","S
             <div class="admin-field full"><label>Mốc thời gian mỗi bên (giây, cách nhau dấu phẩy; 0 = không giới hạn)</label><input id="pl_timeLimits" placeholder="0,600,300"></div>
           </div>
           <hr class="admin-hr">
-          <div class="admin-note"><strong>Cờ Tướng — Pikafish WASM</strong>. Lệnh UCI dạng <code>go depth 8</code> hoặc <code>go movetime 1000</code>; MultiPV và ngưỡng điểm tạo độ khó mềm cho mức Dễ/Vừa.</div>
+          <div class="admin-note"><strong>Cờ Tướng — Pikafish WASM</strong>. Lệnh UCI dạng <code>go depth 8</code> hoặc <code>go movetime 1000</code>; MultiPV và ngưỡng điểm tạo độ khó mềm cho mức Dễ/Vừa. <strong>Sức mạnh tối đa:</strong> chọn mức cao nhất người chơi được phép dùng; các mức mạnh hơn sẽ bị khóa hoàn toàn trên trang khách.</div>
           <div class="admin-grid">
             <div class="admin-field"><label>Bật Cờ Tướng</label><select id="pl_xq_enabled"><option value="true">Bật</option><option value="false">Tắt</option></select></div>
             <div class="admin-field"><label>Độ khó mặc định</label><select id="pl_xq_defaultLevel"></select></div>
+            <div class="admin-field"><label>Sức mạnh tối đa cho người chơi</label><select id="pl_xq_maxLevel"></select></div>
             <div class="admin-field"><label>Thời gian mặc định</label><select id="pl_xq_defaultTime"></select></div>
             <div class="admin-field"><label>Mũi tên gợi ý bật sẵn</label><select id="pl_xq_hintsDefault"><option value="true">Bật</option><option value="false">Tắt</option></select></div>
             <div class="admin-field"><label>Âm thanh bật sẵn</label><select id="pl_xq_soundDefault"><option value="true">Bật</option><option value="false">Tắt</option></select></div>
@@ -3923,10 +3924,11 @@ SOFTWARE.`,Ke='"Noto Serif CJK SC","Noto Serif SC","Noto Sans CJK SC","KaiTi","S
           </div>
           <div class="admin-play-levels" id="pl_xq_levels"></div>
           <hr class="admin-hr">
-          <div class="admin-note"><strong>Cờ Úp — Jieqi</strong>. Độ sâu tìm kiếm, thời gian mỗi nước (ms), tầng quiescence, số “thế giới” ẩn để máy tính và thời gian cho mỗi thế giới.</div>
+          <div class="admin-note"><strong>Cờ Úp — Jieqi</strong>. Độ sâu tìm kiếm, thời gian mỗi nước (ms), tầng quiescence, số “thế giới” ẩn để máy tính và thời gian cho mỗi thế giới. <strong>Sức mạnh tối đa:</strong> chọn mức cao nhất người chơi được phép dùng; các mức mạnh hơn sẽ bị khóa hoàn toàn trên trang khách.</div>
           <div class="admin-grid">
             <div class="admin-field"><label>Bật Cờ Úp</label><select id="pl_jq_enabled"><option value="true">Bật</option><option value="false">Tắt</option></select></div>
             <div class="admin-field"><label>Độ khó mặc định</label><select id="pl_jq_defaultLevel"></select></div>
+            <div class="admin-field"><label>Sức mạnh tối đa cho người chơi</label><select id="pl_jq_maxLevel"></select></div>
             <div class="admin-field"><label>Thời gian mặc định</label><select id="pl_jq_defaultTime"></select></div>
             <div class="admin-field"><label>Mũi tên gợi ý bật sẵn</label><select id="pl_jq_hintsDefault"><option value="true">Bật</option><option value="false">Tắt</option></select></div>
             <div class="admin-field"><label>Âm thanh bật sẵn</label><select id="pl_jq_soundDefault"><option value="true">Bật</option><option value="false">Tắt</option></select></div>
@@ -3934,6 +3936,7 @@ SOFTWARE.`,Ke='"Noto Serif CJK SC","Noto Serif SC","Noto Sans CJK SC","KaiTi","S
           <div class="admin-play-levels" id="pl_jq_levels"></div>
           <div class="admin-actions">
             <button class="btn btn-primary" id="pl_save" type="button">Lưu cấu hình chơi thử</button>
+            <button class="btn btn-soft" id="pl_downloadBaked" type="button">Tải play-config.baked.js để đưa lên web</button>
             <button class="btn btn-outline" id="pl_reset" type="button">Khôi phục mặc định chơi thử</button>
           </div>
         </div>
@@ -4533,6 +4536,12 @@ SOFTWARE.`,Ke='"Noto Serif CJK SC","Noto Serif SC","Noto Sans CJK SC","KaiTi","S
       var ts=$('pl_'+prefix+'_defaultTime');
       ts.innerHTML=times.map(function(t){ return '<option value="'+t+'">'+esc(timeOptionLabel(t))+'</option>'; }).join('');
       ts.value=String(times.indexOf(Number(v.defaultTime))>=0?Number(v.defaultTime):times[0]);
+      var mx=$('pl_'+prefix+'_maxLevel');
+      if(mx){
+        mx.innerHTML=(v.levels||[]).map(function(l,i){ return '<option value="'+i+'">Tối đa mức '+(i+1)+': '+esc(l.label)+'</option>'; }).join('');
+        var maxIdx=(typeof v.maxLevel==='number' && isFinite(v.maxLevel))?Math.max(0,Math.min((v.levels||[]).length-1,Math.floor(v.maxLevel))):((v.levels||[]).length-1);
+        mx.value=String(maxIdx);
+      }
       renderPlayLevels(prefix==='jq'?'jieqi':'xiangqi', v.levels||[]);
     }
     fillVariant('xq', cfg.xiangqi||{});
@@ -4573,6 +4582,7 @@ SOFTWARE.`,Ke='"Noto Serif CJK SC","Noto Serif SC","Noto Sans CJK SC","KaiTi","S
       xiangqi:{
         enabled:readSelectBool('pl_xq_enabled'),
         defaultLevel:Number($('pl_xq_defaultLevel').value),
+        maxLevel:$('pl_xq_maxLevel')?Number($('pl_xq_maxLevel').value):3,
         defaultTime:Number($('pl_xq_defaultTime').value),
         hintsDefault:readSelectBool('pl_xq_hintsDefault'),
         soundDefault:readSelectBool('pl_xq_soundDefault'),
@@ -4583,6 +4593,7 @@ SOFTWARE.`,Ke='"Noto Serif CJK SC","Noto Serif SC","Noto Sans CJK SC","KaiTi","S
       jieqi:{
         enabled:readSelectBool('pl_jq_enabled'),
         defaultLevel:Number($('pl_jq_defaultLevel').value),
+        maxLevel:$('pl_jq_maxLevel')?Number($('pl_jq_maxLevel').value):3,
         defaultTime:Number($('pl_jq_defaultTime').value),
         hintsDefault:readSelectBool('pl_jq_hintsDefault'),
         soundDefault:readSelectBool('pl_jq_soundDefault'),
@@ -4617,12 +4628,13 @@ SOFTWARE.`,Ke='"Noto Serif CJK SC","Noto Serif SC","Noto Sans CJK SC","KaiTi","S
   }
   function refreshExport(){ $('x_json').value = JSON.stringify(buildExportConfig(), null, 2); }
   $('x_export').addEventListener('click', function(){ refreshExport(); downloadText('ban-co-mo-config.json', $('x_json').value, 'application/json'); });
-  $('x_playBaked').addEventListener('click', function(){
+  function downloadBakedPlay(){
     var api=playCfgApi();
     var cfg=api ? api.normalize(loadCfg().PLAY || api.get()) : (loadCfg().PLAY || {});
     var txt='/* Bàn Cờ Mở — cấu hình chơi thử đã nhúng (do admin xuất từ admin.html).\n   Thay file play-config.baked.js trên hosting bằng file này để áp dụng cho mọi khách. */\nwindow.BCM_PLAY_CONFIG_BAKED = '+JSON.stringify(cfg,null,2)+';\n';
     downloadText('play-config.baked.js', txt, 'application/javascript;charset=utf-8');
-  });
+  }
+  $('x_playBaked').addEventListener('click', downloadBakedPlay);
   if($('pl_save')) $('pl_save').addEventListener('click', function(){
     if(!playCfgApi()){ alert('Thiếu play-config.js, không lưu được.'); return; }
     var cfg=readPlayForm();
@@ -4630,6 +4642,12 @@ SOFTWARE.`,Ke='"Noto Serif CJK SC","Noto Serif SC","Noto Sans CJK SC","KaiTi","S
     refreshPlay();
     refreshEmbeddedPlay();
     alert('Đã lưu cấu hình chơi thử. Cấu hình áp dụng ngay trên trình duyệt này; tải play-config.baked.js ở tab Xuất/Nhập để đưa lên web công khai.');
+  });
+  if($('pl_downloadBaked')) $('pl_downloadBaked').addEventListener('click', function(){
+    savePlayCfg(readPlayForm());
+    refreshPlay();
+    refreshEmbeddedPlay();
+    downloadBakedPlay();
   });
   if($('pl_reset')) $('pl_reset').addEventListener('click', function(){
     if(!confirm('Khôi phục cấu hình chơi thử mặc định?')) return;

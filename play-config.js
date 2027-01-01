@@ -26,6 +26,7 @@
     xiangqi: {
       enabled: true,
       defaultLevel: 1,
+      maxLevel: 3,
       defaultTime: 0,
       hintsDefault: true,
       soundDefault: true,
@@ -36,6 +37,7 @@
     jieqi: {
       enabled: true,
       defaultLevel: 1,
+      maxLevel: 3,
       defaultTime: 0,
       hintsDefault: true,
       soundDefault: true,
@@ -126,26 +128,32 @@
     cfg.timeLimits = normalizeTimes(src.timeLimits);
 
     var xq = isObj(src.xiangqi) ? src.xiangqi : {};
+    var xqLevels = normalizeLevels(xq.levels, 'xiangqi');
+    var xqMax = num(xq.maxLevel, xqLevels.length - 1, 0, xqLevels.length - 1);
     cfg.xiangqi = {
       enabled: bool(xq.enabled, true),
       hintsDefault: bool(xq.hintsDefault, true),
       soundDefault: bool(xq.soundDefault, true),
       showWdl: bool(xq.showWdl, true),
       bookEnabled: bool(xq.bookEnabled, true),
-      levels: normalizeLevels(xq.levels, 'xiangqi')
+      maxLevel: xqMax,
+      levels: xqLevels
     };
-    cfg.xiangqi.defaultLevel = num(xq.defaultLevel, 1, 0, cfg.xiangqi.levels.length - 1);
+    cfg.xiangqi.defaultLevel = num(xq.defaultLevel, Math.min(1, xqMax), 0, xqMax);
     var xqTime = num(xq.defaultTime, 0, 0, 7200);
     cfg.xiangqi.defaultTime = cfg.timeLimits.indexOf(xqTime) >= 0 ? xqTime : cfg.timeLimits[0];
 
     var jq = isObj(src.jieqi) ? src.jieqi : {};
+    var jqLevels = normalizeLevels(jq.levels, 'jieqi');
+    var jqMax = num(jq.maxLevel, jqLevels.length - 1, 0, jqLevels.length - 1);
     cfg.jieqi = {
       enabled: bool(jq.enabled, true),
       hintsDefault: bool(jq.hintsDefault, true),
       soundDefault: bool(jq.soundDefault, true),
-      levels: normalizeLevels(jq.levels, 'jieqi')
+      maxLevel: jqMax,
+      levels: jqLevels
     };
-    cfg.jieqi.defaultLevel = num(jq.defaultLevel, 1, 0, cfg.jieqi.levels.length - 1);
+    cfg.jieqi.defaultLevel = num(jq.defaultLevel, Math.min(1, jqMax), 0, jqMax);
     var jqTime = num(jq.defaultTime, 0, 0, 7200);
     cfg.jieqi.defaultTime = cfg.timeLimits.indexOf(jqTime) >= 0 ? jqTime : cfg.timeLimits[0];
 

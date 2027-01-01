@@ -1071,6 +1071,10 @@ ul, ol, dl, dd { margin: 0; padding: 0; }
 .form-field input:focus, .form-field textarea:focus { border-color: var(--red); box-shadow: 0 0 0 3px rgba(179, 58, 43, 0.12); }
 .form-field input[aria-invalid="true"] { border-color: #a13226; }
 .field-error { font-size: 11px; font-weight: 600; color: #a13226; line-height: 1.4; }
+.hp-field { position: absolute !important; left: -9999px !important; top: auto !important; width: 1px !important; height: 1px !important; overflow: hidden !important; opacity: 0 !important; pointer-events: none !important; }
+.captcha-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.captcha-q { display: inline-flex; align-items: center; min-height: 40px; padding: 8px 12px; border-radius: 10px; background: #f3ead8; border: 1px solid #e5d8c6; font-weight: 700; color: #5a3b1e; letter-spacing: .02em; }
+.captcha-row input { max-width: 140px; }
 .pay-options { display: flex; flex-direction: column; gap: 7px; }
 .pay-option {
   display: flex; align-items: center; gap: 9px; padding: 9px 11px; border-radius: 12px;
@@ -3440,6 +3444,19 @@ ul, ol, dl, dd { margin: 0; padding: 0; }
             <label class="pay-option"><input type="radio" name="payment" value="Thỏa thuận qua Zalo"><span>Thỏa thuận qua Zalo / điện thoại<small>Nhắn Zalo ${esc(PHONE_DISPLAY)} để cửa hàng hướng dẫn thanh toán.</small></span></label>
           </div>
         </div>
+        <div class="form-field hp-field" aria-hidden="true">
+          <label for="coWebsite">Website</label>
+          <input id="coWebsite" name="website" type="text" tabindex="-1" autocomplete="off">
+        </div>
+        <div class="form-field">
+          <label for="coCaptcha">Xác minh chống bot *</label>
+          <div class="captcha-row">
+            <span class="captcha-q" id="captchaQ">...</span>
+            <input id="coCaptcha" name="captcha" type="text" inputmode="numeric" autocomplete="off" placeholder="Nhập kết quả" maxlength="4" required>
+            <button type="button" class="btn btn-soft btn-sm" id="captchaRefresh" aria-label="Đổi phép tính">Đổi</button>
+          </div>
+          <span class="field-error" id="errCaptcha" aria-live="polite"></span>
+        </div>
         <div class="demo-note"><span><strong>Lưu ý:</strong> bấm xác nhận để nhận mã đơn, mã QR và mã chuyển khoản riêng theo thông tin liên hệ của bạn. Thông tin bạn nhập chỉ xử lý trên trình duyệt này, không tự gửi đi đâu.</span></div>
         <button class="btn btn-primary btn-block btn-lg" type="submit">Xác nhận &amp; tạo mã QR chuyển khoản</button>
       </form>`;
@@ -3522,6 +3539,25 @@ ul, ol, dl, dd { margin: 0; padding: 0; }
     else if (state.step === 'success') els.cartBody.innerHTML = successViewHtml();
     else els.cartBody.innerHTML = cartViewHtml();
     if (els.cartBody.scrollTop !== undefined) els.cartBody.scrollTop = 0;
+    if (state.step === 'checkout') {
+      newCaptcha();
+      var rf = document.getElementById('captchaRefresh');
+      if (rf) rf.addEventListener('click', function(){ newCaptcha(); });
+    }
+  }
+
+  /* ---------- Captcha chống bot (cơ bản, chạy tĩnh) ---------- */
+  function newCaptcha() {
+    var a = 2 + Math.floor(Math.random() * 9);
+    var b = 1 + Math.floor(Math.random() * 9);
+    state.captchaA = a; state.captchaB = b; state.captchaAns = a + b;
+    state.checkoutReadyAt = Date.now() + 2500;
+    var q = document.getElementById('captchaQ');
+    if (q) q.textContent = a + ' + ' + b + ' = ?';
+    var inp = document.getElementById('coCaptcha');
+    if (inp) inp.value = '';
+    var err = document.getElementById('errCaptcha');
+    if (err) err.textContent = '';
   }
 
   /* ---------- Checkout ---------- */
@@ -3536,10 +3572,31 @@ ul, ol, dl, dd { margin: 0; padding: 0; }
     const nameEl = document.getElementById('coName');
     const contactEl = document.getElementById('coContact');
     const noteEl = document.getElementById('coNote');
+    const hpEl = document.getElementById('coWebsite');
+    const captchaEl = document.getElementById('coCaptcha');
     const name = nameEl ? String(nameEl.value || '').trim() : '';
     const contact = contactEl ? String(contactEl.value || '').trim() : '';
     const note = noteEl ? String(noteEl.value || '').trim() : '';
+    const hp = hpEl ? String(hpEl.value || '').trim() : '';
+    const captchaVal = captchaEl ? String(captchaEl.value || '').trim() : '';
     let ok = true;
+
+    // Honeypot + thời gian tối thiểu: chặn bot đơn giản
+    if (hp) {
+      showToast('Không gửi được. Vui lòng thử lại.');
+      return false;
+    }
+    if (state.checkoutReadyAt && Date.now() < state.checkoutReadyAt) {
+      setFieldError(captchaEl, document.getElementById('errCaptcha'), 'Vui lòng đợi một chút rồi xác nhận lại.');
+      return false;
+    }
+    if (!captchaVal || Number(captchaVal) !== Number(state.captchaAns)) {
+      setFieldError(captchaEl, document.getElementById('errCaptcha'), 'Kết quả xác minh chưa đúng. Vui lòng thử lại.');
+      newCaptcha();
+      ok = false;
+    } else {
+      setFieldError(captchaEl, document.getElementById('errCaptcha'), '');
+    }
 
     if (name.length < 2) {
       setFieldError(nameEl, document.getElementById('errName'), 'Vui lòng nhập họ tên (ít nhất 2 ký tự).');

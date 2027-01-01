@@ -1,0 +1,1353 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bàn Cờ Mở · Chơi Cờ Úp với engine Jieqi</title>
+<meta name="description" content="Chơi Cờ Úp (Jieqi) với engine mạnh ngay trên trình duyệt, không cần cài đặt. Giao diện bàn cờ gỗ đẹp mắt, có gợi ý nước đi, đồng hồ, đổi quân, hoàn tác và 4 mức độ mạnh.">
+<meta name="theme-color" content="#211611">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23b71c1c'/%3E%3Ctext x='32' y='45' font-size='38' text-anchor='middle' fill='%23f3dda8' font-family='serif' font-weight='700'%3E棋%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=LXGW+WenKai+TC:wght@400;700&family=Montserrat:wght@700&display=swap">
+<style>
+:root{
+  --bg:#211611; --bg-2:#2b1d16; --card:#2e2019;
+  --ink:#fff8ea; --mut:#e5d8c5; --dim:#b3a38f;
+  --stroke:rgba(224,165,38,.24);
+  --cinnabar:#b71c1c; --gold:#e0a526; --gold-soft:#f3dda8;
+  --accent:#f5c95d; --on-accent:#fff8ea; --danger:#ef6b5e; --red-text:#f08a7e;
+  --font-body:"Be Vietnam Pro","Segoe UI",system-ui,-apple-system,"Roboto","Noto Sans",sans-serif;
+  --font-head:"Montserrat","Be Vietnam Pro","Segoe UI",system-ui,sans-serif;
+  --cjk:"LXGW WenKai TC","Kaiti TC","STKaiti","KaiTi","Noto Serif CJK TC","Noto Serif CJK SC",serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%;overflow:hidden;background:linear-gradient(180deg,var(--bg) 0%,var(--bg-2) 100%);}
+body{font-family:var(--font-body);color:var(--ink);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+body::before,body::after{content:"";position:fixed;inset:0;pointer-events:none}
+body::before{background:
+  radial-gradient(closest-side,rgba(224,165,38,.16),transparent) 50% 0/860px 420px no-repeat,
+  radial-gradient(closest-side,rgba(183,28,28,.12),transparent) -220px 70%/760px 520px no-repeat,
+  radial-gradient(closest-side,rgba(224,165,38,.08),transparent) calc(100% + 260px) 20%/840px 580px no-repeat}
+body::after{background-image:
+  linear-gradient(rgba(224,165,38,.05) 1px,transparent 1px),
+  linear-gradient(90deg,rgba(224,165,38,.05) 1px,transparent 1px);
+  background-size:80px 80px;
+  -webkit-mask-image:radial-gradient(at 50% 20%,#000 30%,transparent 75%);
+  mask-image:radial-gradient(at 50% 20%,#000 30%,transparent 75%)}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0}
+a{color:inherit}
+button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+#app{position:absolute;left:0;top:0;transform-origin:0 0}
+.root{position:relative;width:390px;height:844px;overflow:hidden;font-family:var(--font-body);color:var(--ink)}
+
+/* Thương hiệu + Zalo */
+.brand{position:absolute;left:16px;top:14px;display:flex;align-items:center;gap:10px;text-decoration:none;z-index:3}
+.brand-logo{width:28px;height:28px;flex:none;border-radius:7px;display:grid;place-items:center;background:linear-gradient(150deg,#c44736,var(--cinnabar));color:var(--gold-soft);font-family:var(--cjk);font-weight:700;font-size:17px;line-height:1;box-shadow:inset 0 0 0 2px rgba(243,221,168,.35),0 2px 6px rgba(0,0,0,.35)}
+.brand-text{display:flex;flex-direction:column;gap:2px}
+.brand-name{font:700 16px/1 var(--font-head);color:var(--accent);letter-spacing:-.01em;white-space:nowrap}
+.brand-sub{font:500 11px/1 var(--font-body);color:var(--dim);white-space:nowrap}
+.zalo{position:absolute;right:12px;top:17px;z-index:3;display:inline-flex;align-items:center;gap:5px;padding:6px 9px;border-radius:999px;border:1px solid var(--stroke);background:rgba(46,32,25,.82);color:var(--gold-soft);font:600 10.5px/1 var(--font-body);letter-spacing:.01em;text-decoration:none;white-space:nowrap;transition:color .18s,border-color .18s,background .18s}
+.zalo:hover{color:var(--accent);border-color:var(--accent);background:var(--card)}
+
+/* Cột trò chơi */
+.play{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+.col{display:flex;flex-direction:column;align-items:center;gap:8px}
+
+/* Hàng người chơi */
+.prow{display:flex;align-items:center;gap:12px;width:382px;height:50px;flex:none;padding:0 4px}
+.seal{width:34px;height:34px;flex:none;border-radius:8px;display:flex;align-items:center;justify-content:center;font-family:var(--cjk);font-weight:700;font-size:19px;line-height:1}
+.seal.engine{background:#120c09;color:var(--gold-soft);box-shadow:inset 0 0 0 3px #120c09,inset 0 0 0 4px rgba(243,221,168,.4),0 2px 6px rgba(0,0,0,.35)}
+.seal.human{background:var(--cinnabar);color:var(--on-accent);box-shadow:inset 0 0 0 3px var(--cinnabar),inset 0 0 0 4px rgba(255,248,234,.45),0 2px 6px rgba(0,0,0,.35)}
+.pinfo{display:flex;flex-direction:column;gap:4px;min-width:0;flex:1}
+.pline{display:flex;align-items:center;gap:8px;min-width:0}
+.dot{width:6px;height:6px;flex:none;border-radius:50%;background:var(--cinnabar);opacity:0;transition:opacity .2s ease}
+.dot.on{opacity:1}
+.pname{font-size:14px;font-weight:600;line-height:1.2;color:var(--ink);white-space:nowrap}
+.psub{font-size:12px;font-weight:500;line-height:1.2;color:var(--dim);letter-spacing:.04em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.think{display:none;font-size:12px;line-height:1.2;color:var(--dim);white-space:nowrap}
+.think.on{display:inline}
+.caps{display:flex;align-items:center;height:20px;padding-left:14px;gap:2px;overflow:hidden}
+.cap{width:16px;height:16px;flex:none;border-radius:50%;display:inline-grid;place-items:center;font-family:var(--cjk);font-size:12px;font-weight:700;line-height:1;background:rgba(255,248,234,.07);box-shadow:inset 0 0 0 1px rgba(255,248,234,.08)}
+.cap.red{color:#f08a7e}
+.cap.black{color:#e5d8c5}
+.clock{flex:none;min-width:76px;box-sizing:border-box;text-align:center;padding:7px 10px;border-radius:8px;border:1px solid var(--stroke);background:rgba(255,248,234,.045);color:var(--dim);font-size:18px;font-weight:600;letter-spacing:.02em;font-variant-numeric:tabular-nums;box-shadow:none;transition:color .2s ease,border-color .2s ease,background .2s ease}
+.clock.active{color:var(--ink);border-color:var(--accent);background:var(--card);box-shadow:inset 0 -2px 0 var(--gold)}
+
+/* Bàn cờ */
+.board-wrap{position:relative;width:382px;height:417.7px;flex:none;border-radius:8px;box-shadow:0 2px 4px rgba(0,0,0,.18),0 22px 44px -14px rgba(0,0,0,.38),0 50px 90px -30px rgba(0,0,0,.3);touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.board-wrap svg#boardSvg{position:absolute;inset:0;width:100%;height:100%;display:block;will-change:transform}
+.cells{position:absolute;inset:0}
+.cell{position:absolute;width:9.36%;aspect-ratio:1/1;transform:translate(-50%,-50%);background:none;border:0;border-radius:50%;cursor:pointer}
+.cell:disabled{cursor:default}
+.glow{position:absolute;inset:0;border-radius:8px;pointer-events:none;opacity:0;transition:opacity .2s ease;box-shadow:inset 0 0 0 2px rgba(196,65,58,.7),inset 0 0 70px 6px rgba(196,65,58,.45)}
+.glow.on{opacity:1}
+#ripC,#fx circle{transform-origin:0 0}
+.toast{position:absolute;left:50%;top:16px;transform:translateX(-50%);z-index:7;max-width:90%;padding:8px 16px;background:var(--card);border:1px solid var(--stroke);color:var(--ink);font-size:13px;font-weight:500;border-radius:999px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none;opacity:0;transition:opacity .2s ease;box-shadow:0 10px 26px rgba(0,0,0,.28)}
+.toast.on{opacity:1}
+
+/* Hộp kết thúc ván */
+.over{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:8;width:280px;max-width:80%;padding:24px 22px 20px;background:var(--card);border:1px solid var(--stroke);border-radius:16px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.28)}
+.over-title{font-family:var(--cjk);font-size:44px;line-height:1.1;color:var(--accent);letter-spacing:.18em;padding-left:.18em;font-weight:700}
+.over-sub{margin-top:8px;font-size:14px;color:var(--mut);line-height:1.4}
+.over-actions{margin-top:18px;display:flex;gap:8px;justify-content:center}
+.btn-primary{min-height:44px;padding:0 18px;border-radius:8px;border:1px solid var(--cinnabar);background:var(--cinnabar);color:var(--on-accent);font:600 13px/1 var(--font-body);letter-spacing:.04em;transition:filter .15s}
+.btn-primary:hover{filter:brightness(1.1)}
+.btn-outline{min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--stroke);background:transparent;color:var(--ink);font:500 13px/1 var(--font-body);transition:color .15s,border-color .15s}
+.btn-outline:hover{color:var(--accent);border-color:var(--accent)}
+
+/* Màn tải engine */
+.loading{position:absolute;inset:0;z-index:9;display:flex;align-items:center;justify-content:center;border-radius:8px;background:rgba(18,10,7,.46);backdrop-filter:blur(1.5px);-webkit-backdrop-filter:blur(1.5px)}
+.load-card{width:238px;max-width:82%;padding:18px 18px 16px;background:var(--card);border:1px solid var(--stroke);border-radius:16px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.35)}
+.load-title{font-size:14px;font-weight:600;color:var(--ink);line-height:1.35}
+.load-bar{height:6px;margin:14px 0 8px;border-radius:99px;background:rgba(255,248,234,.1);overflow:hidden}
+.load-bar i{display:block;height:100%;width:0%;border-radius:99px;background:linear-gradient(90deg,var(--gold),var(--accent));transition:width .2s ease}
+.load-pct{font-size:12px;font-weight:600;color:var(--accent);font-variant-numeric:tabular-nums}
+.load-sub{margin-top:8px;font-size:11.5px;line-height:1.5;color:var(--dim)}
+.loading .btn-primary{margin-top:14px}
+
+/* Thanh tỷ lệ thắng / hòa / thua */
+.wdl{width:382px;display:flex;align-items:center;gap:10px;padding:0 4px;font:500 12px/1 var(--font-body);color:var(--mut);font-variant-numeric:tabular-nums}
+#wdlWin{min-width:74px;color:var(--accent);white-space:nowrap}
+.wdl-track{flex:1;display:flex;height:6px;border-radius:3px;overflow:hidden;background:rgba(255,248,234,.08)}
+.wdl-track i{display:block;height:100%;width:0%;transition:width .4s ease}
+#wdlBarW{background:var(--accent)}
+#wdlBarD{background:rgba(255,248,234,.35)}
+#wdlBarL{background:var(--cinnabar)}
+#wdlRest{min-width:118px;text-align:right;white-space:nowrap}
+
+/* Hàng nút điều khiển */
+.controls{position:relative;display:flex;justify-content:space-between;width:382px;padding-top:8px;border-top:1px solid var(--stroke)}
+.ctrl{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-width:56px;min-height:52px;padding:4px 3px;border-radius:8px;color:var(--mut);font:500 11.5px/1 var(--font-body);letter-spacing:.01em;white-space:nowrap;transition:color .15s ease}
+.ctrl svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.ctrl:hover:not(:disabled){color:var(--accent)}
+.ctrl:active:not(:disabled){transform:translateY(1px)}
+.ctrl:disabled{opacity:.4;cursor:default}
+.ctrl.on{color:var(--accent)}
+#btnSound.on,#btnSound.off{color:var(--mut)}
+#btnSound.on:hover,#btnSound.off:hover{color:var(--accent)}
+
+/* Bảng cài đặt */
+.settings{position:absolute;right:0;bottom:calc(100% + 10px);width:300px;padding:8px;background:var(--card);border:1px solid var(--stroke);border-radius:14px;box-shadow:0 18px 40px rgba(0,0,0,.32);display:flex;flex-direction:column;gap:2px;z-index:5}
+.hints-row{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;padding:0 10px;border-radius:6px;color:var(--ink);font:500 13px/1.2 var(--font-body);text-align:left}
+.hints-row:hover{color:var(--accent)}
+.switch{position:relative;width:32px;height:18px;flex:none;border-radius:9px;background:rgba(255,248,234,.16);transition:background .16s ease}
+.switch.on{background:var(--cinnabar)}
+.knob{position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:var(--on-accent);box-shadow:0 1px 2px rgba(0,0,0,.35);transition:transform .16s ease}
+.switch.on .knob{transform:translateX(14px)}
+.set-label{padding:8px 10px 4px;font-size:12px;color:var(--dim)}
+.set-row{display:flex;gap:4px;padding:0 6px 6px}
+.opt{flex:1;min-height:34px;padding:0 4px;white-space:nowrap;border-radius:8px;border:1px solid var(--stroke);background:transparent;color:var(--ink);font:500 12px/1 var(--font-body);transition:background .15s,border-color .15s}
+.opt:hover{border-color:var(--accent);color:var(--accent)}
+.opt.active{background:var(--cinnabar);border-color:var(--cinnabar);color:var(--on-accent)}
+.opt.active:hover{color:var(--on-accent);border-color:var(--cinnabar)}
+.set-legal{margin-top:2px;padding:7px 10px 4px;border-top:1px solid var(--stroke);font-size:10.5px;line-height:1.5;color:var(--dim)}
+.set-legal a{color:var(--dim);text-decoration:underline;text-underline-offset:2px}
+.set-legal a:hover{color:var(--accent)}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="root" id="root">
+    <a class="brand" href="index.html" aria-label="Bàn Cờ Mở — về trang cửa hàng">
+      <span class="brand-logo" aria-hidden="true">棋</span>
+      <span class="brand-text">
+        <span class="brand-name">Bàn Cờ Mở</span>
+        <span class="brand-sub">Chơi Cờ Úp với engine Jieqi</span>
+      </span>
+    </a>
+    <a class="zalo" href="https://zalo.me/0339785919" target="_blank" rel="noopener" aria-label="Nhắn Zalo 0339 785 919">Zalo 0339 785 919</a>
+
+    <div class="play">
+      <div class="col">
+        <!-- Đối thủ máy -->
+        <div class="prow">
+          <div class="seal engine" aria-hidden="true">弈</div>
+          <div class="pinfo">
+            <div class="pline">
+              <span class="dot" id="topDot"></span>
+              <span class="pname">Engine Cờ Úp</span>
+              <span class="psub" id="topSub">Quân Đen · Vừa</span>
+              <span class="think" id="topThink">đang nghĩ…</span>
+            </div>
+            <div class="caps" id="topCaps" aria-label="Quân máy đã ăn được"></div>
+          </div>
+          <div class="clock" id="topClock">0:00</div>
+        </div>
+
+        <!-- Bàn cờ -->
+        <div class="board-wrap" id="boardWrap">
+          <svg id="boardSvg" viewBox="0 0 684 748" role="img" aria-label="Bàn cờ úp">
+            <defs>
+              <linearGradient id="gWalnut" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#694533"/><stop offset=".5" stop-color="#4b3023"/><stop offset="1" stop-color="#33201a"/></linearGradient>
+              <linearGradient id="gFrameEdge" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f3cf9f" stop-opacity=".6"/><stop offset=".5" stop-color="#a87a55" stop-opacity=".12"/><stop offset="1" stop-color="#000000" stop-opacity=".6"/></linearGradient>
+              <linearGradient id="gChamfer" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1f120c"/><stop offset=".5" stop-color="#4a3122"/><stop offset="1" stop-color="#93704f"/></linearGradient>
+              <linearGradient id="gWood" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#eed39f"/><stop offset=".5" stop-color="#e1bd85"/><stop offset="1" stop-color="#cfa46b"/></linearGradient>
+              <radialGradient id="gWoodLight" cx=".16" cy=".06" r="1"><stop offset="0" stop-color="#fff7e4" stop-opacity=".36"/><stop offset=".55" stop-color="#fff7e4" stop-opacity="0"/></radialGradient>
+              <radialGradient id="gWoodShade" cx=".9" cy=".98" r=".8"><stop offset="0" stop-color="#5a3414" stop-opacity=".2"/><stop offset="1" stop-color="#5a3414" stop-opacity="0"/></radialGradient>
+              <radialGradient id="gKnot"><stop offset="0" stop-color="#8a5a2c" stop-opacity=".22"/><stop offset=".45" stop-color="#8a5a2c" stop-opacity=".08"/><stop offset="1" stop-color="#8a5a2c" stop-opacity="0"/></radialGradient>
+              <filter id="fWoodGrain" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency="0.0042 0.105" numOctaves="4" seed="11" stitchTiles="stitch"/><feColorMatrix type="matrix" values="0 0 0 0 0.46  0 0 0 0 0.27  0 0 0 0 0.1  1.75 0 0 0 -0.7"/></filter>
+              <filter id="fWoodPore" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency="0.05 1.1" numOctaves="1" seed="5" stitchTiles="stitch"/><feColorMatrix type="matrix" values="0 0 0 0 0.35  0 0 0 0 0.2  0 0 0 0 0.08  3 0 0 0 -1.7"/></filter>
+              <filter id="fWalnutGrain" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency="0.0035 0.08" numOctaves="4" seed="3" stitchTiles="stitch"/><feColorMatrix type="matrix" values="0 0 0 0 0.09  0 0 0 0 0.05  0 0 0 0 0.03  1.6 0 0 0 -0.55"/></filter>
+              <filter id="fBlur5" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="5"/></filter>
+              <filter id="fBlur2" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="2"/></filter>
+              <clipPath id="cWood"><rect x="30" y="30" width="624" height="688" rx="3"/></clipPath>
+              <path id="orn" d="M0 24V0H24M6 24V6H24M12 18V12H18"/>
+              <linearGradient id="gInk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2c3a33" stop-opacity=".9"/><stop offset="1" stop-color="#2c3a33" stop-opacity="0"/></linearGradient>
+
+              <radialGradient id="gTop" cx=".36" cy=".3" r=".78"><stop offset="0" stop-color="#fdf7e8"/><stop offset=".5" stop-color="#f3e6c9"/><stop offset=".86" stop-color="#e6d1a8"/><stop offset="1" stop-color="#d2b788"/></radialGradient>
+              <linearGradient id="gSide" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d1b688"/><stop offset=".6" stop-color="#ad8d5e"/><stop offset="1" stop-color="#8f7048"/></linearGradient>
+              <linearGradient id="gBevel" x1=".15" y1=".1" x2=".85" y2=".9"><stop offset="0" stop-color="#fffdf5" stop-opacity=".95"/><stop offset=".45" stop-color="#fff8e8" stop-opacity=".12"/><stop offset="1" stop-color="#76552f" stop-opacity=".6"/></linearGradient>
+              <radialGradient id="gRecess" cx=".62" cy=".68" r=".85"><stop offset="0" stop-color="#f8eed6"/><stop offset=".7" stop-color="#eedfbe"/><stop offset="1" stop-color="#dfc99c"/></radialGradient>
+              <linearGradient id="gGroove" x1=".15" y1=".1" x2=".85" y2=".9"><stop offset="0" stop-color="#6a4a25" stop-opacity=".65"/><stop offset=".5" stop-color="#9a7448" stop-opacity=".1"/><stop offset="1" stop-color="#fffbf2" stop-opacity=".95"/></linearGradient>
+              <radialGradient id="gSoft"><stop offset="0" stop-color="#190c04" stop-opacity=".62"/><stop offset=".55" stop-color="#190c04" stop-opacity=".3"/><stop offset="1" stop-color="#190c04" stop-opacity="0"/></radialGradient>
+              <radialGradient id="gContact"><stop offset=".8" stop-color="#190c04" stop-opacity=".7"/><stop offset="1" stop-color="#190c04" stop-opacity="0"/></radialGradient>
+              <radialGradient id="gSpec"><stop offset="0" stop-color="#ffffff" stop-opacity=".55"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></radialGradient>
+              <filter id="fIvory" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="4" stitchTiles="stitch"/><feColorMatrix type="matrix" values="0 0 0 0 0.42  0 0 0 0 0.3  0 0 0 0 0.16  1.4 0 0 0 -0.52"/></filter>
+              <filter id="fVein" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency="0.045" numOctaves="3" seed="9" stitchTiles="stitch"/><feColorMatrix type="matrix" values="0 0 0 0 0.6  0 0 0 0 0.48  0 0 0 0 0.3  1.8 0 0 0 -0.78"/></filter>
+              <pattern id="pIvory" patternUnits="userSpaceOnUse" x="-64" y="-64" width="128" height="128"><rect width="128" height="128" filter="url(#fIvory)"/><rect width="128" height="128" filter="url(#fVein)" opacity=".7"/></pattern>
+              <g id="pieceBody">
+                <circle cy="5" r="29" fill="url(#gSide)"/>
+                <circle cy="5" r="28.6" fill="none" stroke="#3a2210" stroke-opacity=".4" stroke-width=".8"/>
+                <circle cy="2.4" r="29" fill="url(#gSide)" opacity=".6"/>
+                <circle r="29" fill="url(#gTop)"/>
+                <circle r="29" fill="url(#pIvory)" opacity=".2"/>
+                <circle r="28.1" fill="none" stroke="url(#gBevel)" stroke-width="1.7"/>
+                <circle r="25.8" fill="none" stroke="#fffaf0" stroke-opacity=".5" stroke-width=".7"/>
+                <circle r="24.6" fill="url(#gRecess)"/>
+                <circle r="24.6" fill="url(#pIvory)" opacity=".14"/>
+                <circle r="24.6" fill="none" stroke="url(#gGroove)" stroke-width="1.5"/>
+              </g>
+              <g id="ringsR" fill="none">
+                <circle r="21.7" stroke="#fffaf0" stroke-opacity=".8" stroke-width=".7" transform="translate(.5 .6)"/>
+                <circle r="21.7" stroke="#8a221d" stroke-opacity=".62" stroke-width=".9"/>
+                <circle r="20.1" stroke="#8a221d" stroke-opacity=".22" stroke-width=".5"/>
+              </g>
+              <g id="ringsB" fill="none">
+                <circle r="21.7" stroke="#fffaf0" stroke-opacity=".8" stroke-width=".7" transform="translate(.5 .6)"/>
+                <circle r="21.7" stroke="#1d3a32" stroke-opacity=".66" stroke-width=".9"/>
+                <circle r="20.1" stroke="#1d3a32" stroke-opacity=".24" stroke-width=".5"/>
+              </g>
+              <radialGradient id="gFlash"><stop offset="0" stop-color="#fff6dc" stop-opacity=".9"/><stop offset=".45" stop-color="#f3d9a0" stop-opacity=".35"/><stop offset="1" stop-color="#f3d9a0" stop-opacity="0"/></radialGradient>
+              <radialGradient id="gSpark"><stop offset="0" stop-color="#fffaf0"/><stop offset=".45" stop-color="#f0d394"/><stop offset="1" stop-color="#e4c994" stop-opacity="0"/></radialGradient>
+              <ellipse id="pieceSpec" cx="-9" cy="-15.5" rx="12" ry="5.5" transform="rotate(-32 -9 -15.5)" fill="url(#gSpec)" opacity=".6"/>
+            </defs>
+
+            <!-- Nền bàn cờ gỗ óc chó -->
+            <g id="boardBg">
+              <rect x="0" y="0" width="684" height="748" rx="14" fill="url(#gWalnut)"/>
+              <rect x="0" y="0" width="684" height="748" rx="14" filter="url(#fWalnutGrain)" opacity=".7"/>
+              <rect x=".75" y=".75" width="682.5" height="746.5" rx="13.3" fill="none" stroke="url(#gFrameEdge)" stroke-width="1.5"/>
+              <rect x="14.5" y="14.5" width="655" height="719" rx="8" fill="none" stroke="#c6a568" stroke-opacity=".75" stroke-width="1.1"/>
+              <rect x="15.6" y="15.6" width="652.8" height="716.8" rx="7" fill="none" stroke="#2a170f" stroke-opacity=".5" stroke-width=".8"/>
+              <rect x="23" y="23" width="638" height="702" rx="6" fill="url(#gChamfer)"/>
+              <rect x="30" y="30" width="624" height="688" rx="3" fill="url(#gWood)"/>
+              <g clip-path="url(#cWood)">
+                <rect x="30" y="30" width="624" height="688" filter="url(#fWoodGrain)" opacity=".5"/>
+                <rect x="30" y="30" width="624" height="688" filter="url(#fWoodPore)" opacity=".35"/>
+                <ellipse cx="150" cy="610" rx="70" ry="26" fill="url(#gKnot)"/>
+                <ellipse cx="548" cy="168" rx="56" ry="18" fill="url(#gKnot)"/>
+                <rect x="30" y="30" width="624" height="688" fill="url(#gWoodLight)"/>
+                <rect x="30" y="30" width="624" height="688" fill="url(#gWoodShade)"/>
+                <rect x="30" y="30" width="624" height="688" fill="none" stroke="#3a210f" stroke-opacity=".55" stroke-width="10" filter="url(#fBlur5)"/>
+              </g>
+              <g fill="none" stroke-width="1.1" stroke-linecap="square">
+                <use href="#orn" transform="translate(44 44)" stroke="#fff3d6" stroke-opacity=".45"/>
+                <use href="#orn" transform="translate(43.4 43.4)" stroke="#8b6a3a" stroke-opacity=".8"/>
+                <use href="#orn" transform="translate(640 44) scale(-1 1)" stroke="#fff3d6" stroke-opacity=".45"/>
+                <use href="#orn" transform="translate(640.6 43.4) scale(-1 1)" stroke="#8b6a3a" stroke-opacity=".8"/>
+                <use href="#orn" transform="translate(44 704) scale(1 -1)" stroke="#fff3d6" stroke-opacity=".45"/>
+                <use href="#orn" transform="translate(43.4 704.6) scale(1 -1)" stroke="#8b6a3a" stroke-opacity=".8"/>
+                <use href="#orn" transform="translate(640 704) scale(-1 -1)" stroke="#fff3d6" stroke-opacity=".45"/>
+                <use href="#orn" transform="translate(640.6 704.6) scale(-1 -1)" stroke="#8b6a3a" stroke-opacity=".8"/>
+              </g>
+              <g filter="url(#fBlur2)" fill="url(#gInk)">
+                <path d="M290 396C298 390 304 382 311 380C316 379 319 374 324 368C329 363 333 364 337 369C341 374 346 371 351 366C355 362 359 363 363 369C368 376 374 378 380 381C386 384 391 390 396 396Z" opacity=".13"/>
+                <path d="M300 400C308 394 316 389 324 387C330 386 334 381 340 378C346 382 352 386 358 386C366 386 374 392 384 400Z" opacity=".09"/>
+              </g>
+              <ellipse cx="342" cy="390" rx="70" ry="6" fill="#fff8ea" opacity=".12" filter="url(#fBlur5)"/>
+              <g transform="translate(.9 .9)" fill="none" stroke="#fff1d2" stroke-opacity=".55">
+                <path d="M86 86H598M86 150H598M86 214H598M86 278H598M86 342H598M86 406H598M86 470H598M86 534H598M86 598H598M86 662H598M86 86V662M598 86V662M150 86V342M150 406V662M214 86V342M214 406V662M278 86V342M278 406V662M342 86V342M342 406V662M406 86V342M406 406V662M470 86V342M470 406V662M534 86V342M534 406V662M278 86L406 214M406 86L278 214M278 534L406 662M406 534L278 662" stroke-width="1.25"/>
+                <path d="M146 200V210H136M146 228V218H136M154 200V210H164M154 228V218H164M530 200V210H520M530 228V218H520M538 200V210H548M538 228V218H548M146 520V530H136M146 548V538H136M154 520V530H164M154 548V538H164M530 520V530H520M530 548V538H520M538 520V530H548M538 548V538H548M90 264V274H100M90 292V282H100M210 264V274H200M210 292V282H200M218 264V274H228M218 292V282H228M338 264V274H328M338 292V282H328M346 264V274H356M346 292V282H356M466 264V274H456M466 292V282H456M474 264V274H484M474 292V282H484M594 264V274H584M594 292V282H584M90 456V466H100M90 484V474H100M210 456V466H200M210 484V474H200M218 456V466H228M218 484V474H228M338 456V466H328M338 484V474H328M346 456V466H356M346 484V474H356M466 456V466H456M466 484V474H456M474 456V466H484M474 484V474H484M594 456V466H584M594 484V474H584" stroke-width="1.2"/>
+                <rect x="79" y="79" width="526" height="590" stroke-width="2.2"/>
+              </g>
+              <g fill="none" stroke="#4a2c17" stroke-opacity=".86">
+                <path d="M86 86H598M86 150H598M86 214H598M86 278H598M86 342H598M86 406H598M86 470H598M86 534H598M86 598H598M86 662H598M86 86V662M598 86V662M150 86V342M150 406V662M214 86V342M214 406V662M278 86V342M278 406V662M342 86V342M342 406V662M406 86V342M406 406V662M470 86V342M470 406V662M534 86V342M534 406V662M278 86L406 214M406 86L278 214M278 534L406 662M406 534L278 662" stroke-width="1.25"/>
+                <path d="M146 200V210H136M146 228V218H136M154 200V210H164M154 228V218H164M530 200V210H520M530 228V218H520M538 200V210H548M538 228V218H548M146 520V530H136M146 548V538H136M154 520V530H164M154 548V538H164M530 520V530H520M530 548V538H520M538 520V530H548M538 548V538H548M90 264V274H100M90 292V282H100M210 264V274H200M210 292V282H200M218 264V274H228M218 292V282H228M338 264V274H328M338 292V282H328M346 264V274H356M346 292V282H356M466 264V274H456M466 292V282H456M474 264V274H484M474 292V282H484M594 264V274H584M594 292V282H584M90 456V466H100M90 484V474H100M210 456V466H200M210 484V474H200M218 456V466H228M218 484V474H228M338 456V466H328M338 484V474H328M346 456V466H356M346 484V474H356M466 456V466H456M466 484V474H456M474 456V466H484M474 484V474H484M594 456V466H584M594 484V474H584" stroke-width="1.2"/>
+                <rect x="79" y="79" width="526" height="590" stroke-width="2.4"/>
+              </g>
+              <g font-family="'LXGW WenKai TC','Kaiti TC',STKaiti,KaiTi,serif" font-size="38" text-anchor="middle" dominant-baseline="central">
+                <g fill="#fff3d8" opacity=".55" transform="translate(1 1.2)"><text x="182" y="374">楚</text><text x="246" y="374">河</text><text x="438" y="374">漢</text><text x="502" y="374">界</text></g>
+                <g fill="#3f2513" opacity=".8"><text x="182" y="374">楚</text><text x="246" y="374">河</text><text x="438" y="374">漢</text><text x="502" y="374">界</text></g>
+              </g>
+            </g>
+
+            <path id="lastPath" d="M0 0" fill="none" stroke="#c6a568" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" opacity=".9"/>
+            <g id="layer"></g>
+            <g id="hints"></g>
+            <g id="arrows" pointer-events="none"></g>
+            <g id="selG" display="none">
+              <circle r="32.4" fill="none" stroke="#e4c994" stroke-width="1.6" stroke-dasharray="204" transform="rotate(-90)">
+                <animate attributeName="stroke-opacity" values=".55;1;.55" dur="1.8s" repeatCount="indefinite"/>
+              </circle>
+              <circle r="34" fill="none" stroke="#fff3d6" stroke-opacity=".25" stroke-width=".7"/>
+            </g>
+            <g id="checkG" display="none">
+              <circle r="31.6" fill="none" stroke="#a52a24" stroke-width="2" opacity=".85"/>
+              <circle r="31.6" fill="none" stroke="#c4413a" stroke-width="2">
+                <animate attributeName="r" values="31.6;40" dur="1.6s" repeatCount="indefinite"/>
+                <animate attributeName="opacity" values=".8;0" dur="1.6s" repeatCount="indefinite"/>
+              </circle>
+            </g>
+            <g id="rip" transform="translate(-200 -200)">
+              <circle id="ripC" r="31" fill="none" stroke="#3a2210" stroke-width="1.4" opacity="0"/>
+            </g>
+            <g id="fx" transform="translate(-200 -200)" pointer-events="none">
+              <circle data-fx="flash" cy="2.5" r="52" fill="url(#gFlash)" opacity="0"/>
+              <circle data-fx="wave" cy="2.5" r="31" fill="none" stroke="#f3dca6" stroke-width="1.2" opacity="0"/>
+              <circle data-drop r="3.2" fill="url(#gSpark)" opacity="0"/>
+              <circle data-drop r="4.4" fill="url(#gSpark)" opacity="0"/>
+              <circle data-drop r="2.6" fill="url(#gSpark)" opacity="0"/>
+              <circle data-drop r="3.2" fill="url(#gSpark)" opacity="0"/>
+              <circle data-drop r="4.4" fill="url(#gSpark)" opacity="0"/>
+              <circle data-drop r="2.6" fill="url(#gSpark)" opacity="0"/>
+              <circle data-drop r="3.2" fill="url(#gSpark)" opacity="0"/>
+              <circle data-drop r="4.4" fill="url(#gSpark)" opacity="0"/>
+            </g>
+          </svg>
+          <div class="cells" id="cells"></div>
+          <div class="glow" id="glow" aria-hidden="true"></div>
+          <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+          <div class="over" id="over" hidden>
+            <div class="over-title" id="overTitle"></div>
+            <div class="over-sub" id="overSub"></div>
+            <div class="over-actions">
+              <button type="button" class="btn-primary" data-act="newGame">Ván mới</button>
+              <button type="button" class="btn-outline" data-act="hideOver">Xem bàn cờ</button>
+            </div>
+          </div>
+
+          <div class="loading" id="loading">
+            <div class="load-card">
+              <div class="load-title" id="loadTitle">Đang tải engine Cờ Úp…</div>
+              <div class="load-bar"><i id="loadBar"></i></div>
+              <div class="load-pct" id="loadPct">0%</div>
+              <div class="load-sub" id="loadSub">Engine Cờ Úp (Jieqi) chạy ngay trong trình duyệt, không cần mạng.</div>
+              <button type="button" class="btn-primary" id="btnRetry" hidden>Thử lại</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Người chơi -->
+        <div class="prow">
+          <div class="seal human" aria-hidden="true">君</div>
+          <div class="pinfo">
+            <div class="pline">
+              <span class="dot" id="botDot"></span>
+              <span class="pname">Bạn</span>
+              <span class="psub" id="botSub">Quân Đỏ</span>
+              <span class="think" id="botThink">đang nghĩ…</span>
+            </div>
+            <div class="caps" id="botCaps" aria-label="Quân bạn đã ăn được"></div>
+          </div>
+          <div class="clock" id="botClock">0:00</div>
+        </div>
+
+        <!-- Tỷ lệ thắng / hòa / thua -->
+        <div class="wdl" id="wdl" aria-label="Tỷ lệ thắng hòa thua">
+          <span id="wdlWin">Tỷ lệ thắng</span>
+          <div class="wdl-track" aria-hidden="true"><i id="wdlBarW"></i><i id="wdlBarD"></i><i id="wdlBarL"></i></div>
+          <span id="wdlRest">chờ máy tính…</span>
+        </div>
+
+        <!-- Điều khiển -->
+        <div class="controls" id="controls">
+          <button type="button" class="ctrl" data-act="undo" id="btnUndo" disabled>
+            <svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>
+            <span>Hoàn tác</span>
+          </button>
+          <button type="button" class="ctrl" data-act="newGame">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 8v8M8 12h8"/></svg>
+            <span>Ván mới</span>
+          </button>
+          <button type="button" class="ctrl" data-act="resign" id="btnResign" disabled>
+            <svg viewBox="0 0 24 24"><path d="M6 21V4"/><path d="M6 5h12l-2.5 3.5L18 12H6"/></svg>
+            <span>Đầu hàng</span>
+          </button>
+          <button type="button" class="ctrl" data-act="sound" id="btnSound">
+            <svg viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path id="soundOn" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/><path id="soundOff" d="M16 9.5l5 5M21 9.5l-5 5" style="display:none"/></svg>
+            <span>Âm thanh</span>
+          </button>
+          <button type="button" class="ctrl" data-act="settings" id="btnSettings" aria-haspopup="true">
+            <svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 12h3M11 12h9M4 17h11M19 17h1"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="17" r="2"/></svg>
+            <span>Cài đặt</span>
+          </button>
+          <button type="button" class="ctrl" data-act="swap">
+            <svg viewBox="0 0 24 24"><path d="M8 20V5"/><path d="M4 8l4-4 4 4"/><path d="M16 4v15"/><path d="M12 16l4 4 4-4"/></svg>
+            <span>Đổi quân</span>
+          </button>
+
+          <div class="settings" id="settings" hidden>
+            <button type="button" class="hints-row" data-act="hints" id="btnHints" aria-pressed="true">
+              <span>Mũi tên gợi ý nước đi</span>
+              <span class="switch" id="hintsTrack"><span class="knob"></span></span>
+            </button>
+            <div class="set-label">Độ mạnh của máy</div>
+            <div class="set-row">
+              <button type="button" class="opt" data-level="0">Dễ</button>
+              <button type="button" class="opt" data-level="1">Vừa</button>
+              <button type="button" class="opt" data-level="2">Khó</button>
+              <button type="button" class="opt" data-level="3">Rất khó</button>
+            </div>
+            <div class="set-label">Thời gian mỗi bên</div>
+            <div class="set-row">
+              <button type="button" class="opt" data-time="0">Không giới hạn</button>
+              <button type="button" class="opt" data-time="600">10 phút</button>
+              <button type="button" class="opt" data-time="300">5 phút</button>
+            </div>
+            <div class="set-legal">Engine Cờ Úp (Jieqi) · MIT · <a href="engine/NOTICE.md" target="_blank" rel="noopener">giấy phép &amp; nguồn</a></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="play-config.baked.js"></script>
+<script src="play-config.js"></script>
+<script src="engine/jieqi-engine.js"></script>
+<script>
+(function () {
+  'use strict';
+  var B = window.BCMJieqi;
+  var $ = function (id) { return document.getElementById(id); };
+  var W = 684, H = 748, GRID = 86, GAP = 64;
+
+  var GLYPH = {
+    K: '帥', A: '仕', B: '相', N: '傌', R: '俥', C: '炮', P: '兵',
+    k: '將', a: '士', b: '象', n: '馬', r: '車', c: '砲', p: '卒'
+  };
+  var NAMES = {
+    K: 'Tướng', A: 'Sĩ', B: 'Tượng', N: 'Mã', R: 'Xe', C: 'Pháo', P: 'Tốt',
+    k: 'Tướng', a: 'Sĩ', b: 'Tượng', n: 'Mã', r: 'Xe', c: 'Pháo', p: 'Tốt'
+  };
+  var PIECE_ORDER = { K: 0, A: 1, B: 2, N: 3, R: 4, C: 5, P: 6 };
+  var PIECE_VALUE = { K: 10000, R: 900, C: 450, N: 400, B: 120, A: 120, P: 100 };
+  var FALLBACK_LEVELS = [
+    { label: 'Dễ', depth: 3, time: 900, quiescence: 2, worlds: 2, jieqiTime: 900 },
+    { label: 'Vừa', depth: 5, time: 2200, quiescence: 3, worlds: 4, jieqiTime: 2200 },
+    { label: 'Khó', depth: 7, time: 5000, quiescence: 4, worlds: 6, jieqiTime: 4500 },
+    { label: 'Rất khó', depth: 9, time: 9000, quiescence: 5, worlds: 10, jieqiTime: 9000 }
+  ];
+  var OVER = {
+    mate: ['絕殺', 'Chiếu bí'],
+    stalemate: ['困斃', 'Hết nước đi'],
+    resign: ['認輸', 'Đầu hàng'],
+    time: ['超時', 'Hết giờ'],
+    material: ['和棋', 'Hai bên hết quân tấn công'],
+    moverule: ['和棋', '60 nước không ăn quân'],
+    repetition: ['和棋', 'Lặp lại thế cờ'],
+    perpetual: ['長將', 'Chiếu liên tục bị xử thua'],
+    chase: ['長捉', 'Truy đuổi liên tục bị xử thua']
+  };
+  var CONFIRM_MS = 3000;
+  var SETTINGS_KEY = 'bcm-play-settings-jieqi';
+  var LEVELS = FALLBACK_LEVELS;
+  var PLAY = (window.BCMPlayConfig && window.BCMPlayConfig.get) ? window.BCMPlayConfig.get() : null;
+  var JCFG = (PLAY && PLAY.jieqi) || { enabled: true, defaultLevel: 1, defaultTime: 0, hintsDefault: true, soundDefault: true, levels: FALLBACK_LEVELS };
+  if (Array.isArray(JCFG.levels) && JCFG.levels.length) LEVELS = JCFG.levels;
+  var TIME_LIMITS = (PLAY && Array.isArray(PLAY.timeLimits) && PLAY.timeLimits.length) ? PLAY.timeLimits : [0, 600, 300];
+  var CFG_SIG = (window.BCMPlayConfig && window.BCMPlayConfig.signature) ? window.BCMPlayConfig.signature(PLAY) : (JSON.stringify(LEVELS) + '|' + JSON.stringify(TIME_LIMITS));
+
+  function opp(side) { return side === 'r' ? 'b' : 'r'; }
+  function xqColor(c) { return c === 'red' ? 'r' : 'b'; }
+
+  /* ---------------- Cài đặt đã lưu ---------------- */
+  function defaultLevelFromCfg() {
+    var n = Number(JCFG.defaultLevel);
+    return (n >= 0 && n < LEVELS.length) ? Math.floor(n) : Math.min(1, LEVELS.length - 1);
+  }
+  function defaultTimeFromCfg() {
+    var n = Number(JCFG.defaultTime);
+    return TIME_LIMITS.indexOf(n) >= 0 ? n : TIME_LIMITS[0];
+  }
+  function loadPrefs() {
+    var s = {};
+    try { s = JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}') || {}; } catch (e) {}
+    var level = (typeof s.level === 'number' && s.level >= 0 && s.level < LEVELS.length) ? Math.floor(s.level) : defaultLevelFromCfg();
+    var timeLimit = TIME_LIMITS.indexOf(s.timeLimit) >= 0 ? s.timeLimit : defaultTimeFromCfg();
+    if (s.cfgSig && s.cfgSig !== CFG_SIG) {
+      level = defaultLevelFromCfg();
+      timeLimit = defaultTimeFromCfg();
+    }
+    return {
+      human: s.human === 'b' ? 'b' : 'r',
+      sound: typeof s.sound === 'boolean' ? s.sound : (JCFG.soundDefault !== false),
+      arrow: typeof s.arrow === 'boolean' ? s.arrow : (JCFG.hintsDefault !== false),
+      level: level,
+      timeLimit: timeLimit,
+      cfgSig: CFG_SIG
+    };
+  }
+  var prefs = loadPrefs();
+  function savePrefs() {
+    prefs.cfgSig = CFG_SIG;
+    try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(prefs)); } catch (e) {}
+  }
+
+  /* ---------------- Trạng thái ván / game engine ---------------- */
+  var game = null;
+  var ready = false;
+  var state = null;
+  var squareEl = [];
+  var overTimer = null, checkTimer = null, toastTimer = null;
+  var hintSeq = 0, hintPending = false;
+  var armed = null;
+  var hintsCache = '', arrowsCache = '', labelsSig = '';
+
+  /* ---------------- Chuẩn bị bàn cờ / quân ---------------- */
+  function typeCode(t) {
+    if (!t || !B) return 'P';
+    var T = B.types;
+    if (t === T.GENERAL) return 'K';
+    if (t === T.ADVISOR) return 'A';
+    if (t === T.ELEPHANT) return 'B';
+    if (t === T.HORSE) return 'N';
+    if (t === T.CHARIOT) return 'R';
+    if (t === T.CANNON) return 'C';
+    if (t === T.SOLDIER) return 'P';
+    return 'P';
+  }
+  function pieceChar(piece) {
+    var code = typeCode(piece.hidden ? piece.moveAs : piece.type);
+    return xqColor(piece.color) === 'r' ? code : code.toLowerCase();
+  }
+  function viewPos(r, c) {
+    if (!state.flipped) return [GRID + c * GAP, GRID + r * GAP];
+    return [GRID + (8 - c) * GAP, GRID + (9 - r) * GAP];
+  }
+  function buildCells() {
+    var host = $('cells');
+    host.innerHTML = '';
+    for (var vr = 0; vr < 10; vr++) {
+      for (var vc = 0; vc < 9; vc++) {
+        var r = state.flipped ? 9 - vr : vr;
+        var c = state.flipped ? 8 - vc : vc;
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'cell';
+        b.dataset.r = r;
+        b.dataset.c = c;
+        b.style.left = ((GRID + vc * GAP) / W * 100) + '%';
+        b.style.top = ((GRID + vr * GAP) / H * 100) + '%';
+        host.appendChild(b);
+      }
+    }
+    labelsSig = '';
+  }
+  function updateCellLabels() {
+    if (!state || !state.board) return;
+    var sig = (state.board.map(function (p) { return p ? pieceChar(p) + (p.hidden ? '?' : '') : '.'; }).join('')) + (state.flipped ? 'b' : 'r');
+    if (labelsSig === sig) return;
+    labelsSig = sig;
+    var cells = $('cells').children;
+    for (var i = 0; i < cells.length; i++) {
+      var el = cells[i];
+      var r = Number(el.dataset.r), c = Number(el.dataset.c);
+      var p = state.board[r * 9 + c];
+      var label = 'Cột ' + (c + 1) + ', hàng ' + (10 - r);
+      if (p) {
+        var code = typeCode(p.hidden ? p.moveAs : p.type);
+        var name = NAMES[xqColor(p.color) === 'r' ? code : code.toLowerCase()];
+        label += ', ' + (p.hidden ? 'quân úp đi như ' : '') + name + ' ' + (xqColor(p.color) === 'r' ? 'Đỏ' : 'Đen');
+      }
+      el.setAttribute('aria-label', label);
+    }
+  }
+  function makePieceEl(piece, x, y) {
+    var g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+    var char = pieceChar(piece);
+    g.setAttribute('data-piece', char);
+    if (piece.hidden) g.setAttribute('data-hidden', '1');
+    g.style.transform = 'translate(' + x + 'px,' + y + 'px)';
+    var red = xqColor(piece.color) === 'r';
+    var glyph = GLYPH[char];
+    var hiddenMark = piece.hidden
+      ? '<circle r="17.2" fill="none" stroke="#6b4a2a" stroke-opacity=".5" stroke-width="1.5" stroke-dasharray="4.5 4.5"/>' +
+        '<circle cx="18" cy="-18" r="5.7" fill="' + (red ? '#a52a24' : '#252522') + '" stroke="#fff7e6" stroke-width="1.3"/>'
+      : '';
+    g.innerHTML =
+      '<ellipse data-s cx="3" cy="6.5" rx="36" ry="34" fill="url(#gSoft)"/>' +
+      '<ellipse data-c cx="1" cy="5.8" rx="30.8" ry="30.4" fill="url(#gContact)"/>' +
+      '<g data-l>' +
+        '<use href="#pieceBody"/>' +
+        '<use href="#rings' + (red ? 'R' : 'B') + '"/>' +
+        hiddenMark +
+        '<g font-family="\'LXGW WenKai TC\',\'Kaiti TC\',STKaiti,KaiTi,serif" font-size="31" font-weight="700">' +
+          '<text x=".7" y="1.9" text-anchor="middle" dominant-baseline="central" fill="#fff9ea" opacity=".9">' + glyph + '</text>' +
+          '<text x="-.6" y=".4" text-anchor="middle" dominant-baseline="central" fill="' + (red ? '#4d0f0b' : '#000000') + '" opacity=".55">' + glyph + '</text>' +
+          '<text x="0" y="1.1" text-anchor="middle" dominant-baseline="central" fill="' + (red ? '#a52a24' : '#252522') + '">' + glyph + '</text>' +
+        '</g>' +
+        '<use href="#pieceSpec"/>' +
+      '</g>';
+    return g;
+  }
+  function syncPieces() {
+    var layer = $('layer');
+    layer.innerHTML = '';
+    squareEl = new Array(90).fill(null);
+    if (!state || !state.board) return;
+    for (var idx = 0; idx < 90; idx++) {
+      var p = state.board[idx];
+      if (!p) continue;
+      var r = Math.floor(idx / 9), c = idx % 9;
+      var xy = viewPos(r, c);
+      var el = makePieceEl(p, xy[0], xy[1]);
+      layer.appendChild(el);
+      squareEl[idx] = el;
+    }
+  }
+
+  /* ---------------- Hiệu ứng / âm thanh ---------------- */
+  function playRipple(x, y) {
+    $('rip').setAttribute('transform', 'translate(' + x + ' ' + y + ')');
+    var c = $('ripC');
+    if (!c || !c.animate) return;
+    try {
+      c.animate([{ transform: 'scale(1)', opacity: 0.55 }, { transform: 'scale(1.5)', opacity: 0 }], { duration: 340, easing: 'ease-out' });
+    } catch (e) {}
+  }
+  function playCaptureFx(x, y) {
+    var fx = $('fx');
+    fx.setAttribute('transform', 'translate(' + x + ' ' + y + ')');
+    var flash = fx.querySelector('[data-fx="flash"]');
+    var wave = fx.querySelector('[data-fx="wave"]');
+    try {
+      if (flash && flash.animate) flash.animate([
+        { opacity: 0, transform: 'scale(.5)' }, { opacity: 0.95, transform: 'scale(1)', offset: 0.35 }, { opacity: 0, transform: 'scale(1.15)' }
+      ], { duration: 420, easing: 'ease-out' });
+      if (wave && wave.animate) wave.animate([
+        { opacity: 0.85, transform: 'scale(1)' }, { opacity: 0, transform: 'scale(1.9)' }
+      ], { duration: 460, easing: 'ease-out' });
+    } catch (e) {}
+    var drops = fx.querySelectorAll('[data-drop]');
+    for (var i = 0; i < drops.length; i++) {
+      (function (d, i) {
+        if (!d.animate) return;
+        var ang = (Math.PI * 2 * i / drops.length) + (i % 2 ? 0.2 : -0.1);
+        var dist = 24 + (i % 3) * 9;
+        var dx = Math.cos(ang) * dist, dy = Math.sin(ang) * dist;
+        try {
+          d.animate([{ transform: 'translate(0px,0px) scale(1)', opacity: 1 }, { transform: 'translate(' + dx + 'px,' + dy + 'px) scale(.3)', opacity: 0 }], { duration: 420 + (i % 3) * 60, easing: 'cubic-bezier(.2,.7,.3,1)' });
+        } catch (e) {}
+      })(drops[i], i);
+    }
+  }
+
+  var audioCtx = null;
+  function ensureAudio() {
+    if (!state || !state.sound) return null;
+    try {
+      if (!audioCtx) {
+        var AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
+        audioCtx = new AC();
+      }
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      return audioCtx;
+    } catch (e) { return null; }
+  }
+  function tone(f0, f1, dur, type, vol, delay) {
+    if (!state || !state.sound) return;
+    var ctx = ensureAudio();
+    if (!ctx) return;
+    try {
+      var t = ctx.currentTime + (delay || 0);
+      var o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = type || 'triangle';
+      o.frequency.setValueAtTime(f0, t);
+      o.frequency.exponentialRampToValueAtTime(Math.max(40, f1), t + dur);
+      g.gain.setValueAtTime(vol || 0.1, t);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(g); g.connect(ctx.destination);
+      o.start(t); o.stop(t + dur + 0.03);
+    } catch (e) {}
+  }
+  function woodNoise(dur, vol, freq) {
+    if (!state || !state.sound) return;
+    var ctx = ensureAudio();
+    if (!ctx) return;
+    try {
+      var len = Math.floor(ctx.sampleRate * dur);
+      var buf = ctx.createBuffer(1, Math.max(1, len), ctx.sampleRate);
+      var data = buf.getChannelData(0);
+      for (var i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2);
+      var src = ctx.createBufferSource(); src.buffer = buf;
+      var flt = ctx.createBiquadFilter(); flt.type = 'bandpass'; flt.frequency.value = freq || 900; flt.Q.value = 1.1;
+      var g = ctx.createGain(); g.gain.value = vol || 0.15;
+      src.connect(flt); flt.connect(g); g.connect(ctx.destination);
+      src.start();
+    } catch (e) {}
+  }
+  var sfx = {
+    pick: function () { tone(560, 460, 0.045, 'triangle', 0.07); },
+    move: function () { woodNoise(0.055, 0.16, 1100); tone(240, 160, 0.06, 'triangle', 0.09); },
+    capture: function () { woodNoise(0.085, 0.28, 760); tone(190, 70, 0.14, 'triangle', 0.16); },
+    check: function () { tone(760, 760, 0.08, 'square', 0.045); tone(1010, 1010, 0.12, 'square', 0.045, 0.1); },
+    win: function () { [523, 659, 784, 1046].forEach(function (f, i) { tone(f, f, 0.17, 'triangle', 0.1, i * 0.11); }); },
+    lose: function () { [392, 330, 262, 196].forEach(function (f, i) { tone(f, f * 0.94, 0.2, 'triangle', 0.1, i * 0.13); }); },
+    draw: function () { tone(440, 440, 0.16, 'triangle', 0.09); tone(440, 440, 0.2, 'triangle', 0.08, 0.17); },
+    result: function (over) {
+      if (!over) return;
+      if (!over.winner) sfx.draw();
+      else if (over.winner === state.human) sfx.win();
+      else sfx.lose();
+    }
+  };
+
+  /* ---------------- Render ---------------- */
+  function fmtClock(sec) {
+    sec = Math.max(0, Math.floor(sec));
+    var m = Math.floor(sec / 60), s = sec % 60;
+    return m + ':' + (s < 10 ? '0' : '') + s;
+  }
+  function engineSide() { return opp(state.human); }
+  function renderClocks() {
+    var eng = engineSide();
+    $('topClock').textContent = fmtClock(state.clock[eng]);
+    $('botClock').textContent = fmtClock(state.clock[state.human]);
+    $('topClock').classList.toggle('active', !state.over && state.turn === eng);
+    $('botClock').classList.toggle('active', !state.over && state.turn === state.human);
+  }
+  function renderToastDom() {
+    var t = $('toast');
+    t.textContent = state.toast || '';
+    t.classList.toggle('on', !!state.toast);
+  }
+  function computeWdl() {
+    if (!game) return null;
+    var score = 0;
+    var pieces = game.board.getAllPieces();
+    for (var i = 0; i < pieces.length; i++) {
+      var p = pieces[i];
+      var v = PIECE_VALUE[typeCode(p.type)] || 100;
+      score += xqColor(p.color) === 'r' ? v : -v;
+    }
+    if (state.human === 'b') score = -score;
+    var cp = Math.max(-2000, Math.min(2000, score));
+    var e = 1 / (1 + Math.pow(10, -cp / 400));
+    var draw = 0.93 * Math.exp(-Math.pow(cp / 300, 2));
+    var rest = 1 - draw;
+    return { w: Math.round(rest * e * 1000), d: Math.round(draw * 1000), l: Math.round(rest * (1 - e) * 1000) };
+  }
+  function renderCaptured() {
+    if (!game) return;
+    var init = {}, cur = {};
+    game.initialBoard.getAllPieces().forEach(function (p) { var k = typeCode(p.type) + ':' + xqColor(p.color); init[k] = (init[k] || 0) + 1; });
+    game.board.getAllPieces().forEach(function (p) { var k = typeCode(p.type) + ':' + xqColor(p.color); cur[k] = (cur[k] || 0) + 1; });
+    var lost = { r: [], b: [] };
+    Object.keys(init).forEach(function (k) {
+      var parts = k.split(':'), n = (init[k] || 0) - (cur[k] || 0);
+      for (var i = 0; i < n; i++) lost[parts[1]].push(parts[0]);
+    });
+    function chips(list) {
+      return list.sort(function (a, b) { return PIECE_ORDER[a] - PIECE_ORDER[b]; }).map(function (code) {
+        return '<span class="cap red">' + GLYPH[code] + '</span>';
+      }).join('');
+    }
+    // lost[state.human] = quân máy đã ăn của người; lost[engineSide()] = quân người ăn của máy
+    $('topCaps').innerHTML = chips(lost[state.human]);
+    $('botCaps').innerHTML = chips(lost[engineSide()]);
+  }
+  function renderChrome() {
+    var eng = engineSide();
+    var lv = LEVELS[state.level] || LEVELS[0];
+    $('topSub').textContent = 'Quân ' + (eng === 'r' ? 'Đỏ' : 'Đen') + ' · ' + lv.label;
+    $('botSub').textContent = 'Quân ' + (state.human === 'r' ? 'Đỏ' : 'Đen');
+    $('topDot').classList.toggle('on', !state.over && state.turn === eng);
+    $('botDot').classList.toggle('on', !state.over && state.turn === state.human);
+
+    var think = $('topThink');
+    think.textContent = 'đang nghĩ…';
+    think.classList.toggle('on', ready && !!state.thinking);
+    $('botThink').classList.remove('on');
+    renderClocks();
+
+    if (ready) {
+      var wdl = computeWdl();
+      if (wdl) {
+        var tot = (wdl.w + wdl.d + wdl.l) || 1000;
+        $('wdlWin').textContent = 'Thắng ' + Math.round(wdl.w / tot * 100) + '%';
+        $('wdlRest').textContent = 'Hòa ' + Math.round(wdl.d / tot * 100) + '% · Thua ' + Math.round(wdl.l / tot * 100) + '%';
+        $('wdlBarW').style.width = (wdl.w / tot * 100) + '%';
+        $('wdlBarD').style.width = (wdl.d / tot * 100) + '%';
+        $('wdlBarL').style.width = (wdl.l / tot * 100) + '%';
+      }
+    } else {
+      $('wdlWin').textContent = 'Tỷ lệ thắng';
+      $('wdlRest').textContent = 'chờ máy tính…';
+      $('wdlBarW').style.width = '0%';
+      $('wdlBarD').style.width = '0%';
+      $('wdlBarL').style.width = '0%';
+    }
+
+    $('btnUndo').disabled = !canUndoNow();
+    $('btnResign').disabled = !state.started || !!state.over;
+    $('btnSound').classList.toggle('on', state.sound);
+    $('soundOn').style.display = state.sound ? '' : 'none';
+    $('soundOff').style.display = state.sound ? 'none' : '';
+    $('btnSettings').classList.toggle('on', state.settings);
+    $('settings').hidden = !state.settings;
+    $('hintsTrack').classList.toggle('on', state.arrow);
+    $('btnHints').setAttribute('aria-pressed', state.arrow ? 'true' : 'false');
+
+    var lvBtns = document.querySelectorAll('[data-level]');
+    for (var i = 0; i < lvBtns.length; i++) lvBtns[i].classList.toggle('active', Number(lvBtns[i].dataset.level) === state.level);
+    var tmBtns = document.querySelectorAll('[data-time]');
+    for (var j = 0; j < tmBtns.length; j++) tmBtns[j].classList.toggle('active', Number(tmBtns[j].dataset.time) === state.timeLimit);
+
+    if (state.over && !state.overHidden) {
+      var info = OVER[state.over.reason] || ['和棋', ''];
+      var sub = info[1];
+      if (state.over.winner) sub += ' · ' + (state.over.winner === state.human ? 'Bạn thắng' : 'Máy thắng');
+      $('overTitle').textContent = info[0];
+      $('overSub').textContent = sub;
+      $('over').hidden = false;
+    } else {
+      $('over').hidden = true;
+    }
+  }
+  function arrowMarkup(a, b, color) {
+    var dx = b[0] - a[0], dy = b[1] - a[1];
+    var len = Math.hypot(dx, dy);
+    if (!len) return '';
+    var ux = dx / len, uy = dy / len;
+    var sx = a[0] + ux * 15, sy = a[1] + uy * 15;
+    var lx = b[0] - ux * 24, ly = b[1] - uy * 24;
+    var bx = b[0] - ux * 27, by = b[1] - uy * 27;
+    var px = -uy, py = ux;
+    var p1x = bx + px * 14, p1y = by + py * 14;
+    var p2x = bx - px * 14, p2y = by - py * 14;
+    return '<line x1="' + sx + '" y1="' + sy + '" x2="' + lx + '" y2="' + ly + '" stroke="' + color + '" stroke-width="9" stroke-linecap="round"/>' +
+      '<polygon points="' + b[0] + ',' + b[1] + ' ' + p1x + ',' + p1y + ' ' + p2x + ',' + p2y + '" fill="' + color + '"/>';
+  }
+  function renderBoardOverlays() {
+    var lp = $('lastPath');
+    if (state.last && state.last.from && state.last.to) {
+      var a = viewPos(state.last.from.row, state.last.from.col);
+      var b = viewPos(state.last.to.row, state.last.to.col);
+      lp.setAttribute('d', 'M' + a[0] + ' ' + a[1] + 'L' + b[0] + ' ' + b[1]);
+    } else {
+      lp.setAttribute('d', 'M0 0');
+    }
+
+    var selG = $('selG');
+    if (state.sel != null && !state.over) {
+      var sp = viewPos(Math.floor(state.sel / 9), state.sel % 9);
+      selG.setAttribute('transform', 'translate(' + sp[0] + ' ' + sp[1] + ')');
+      selG.removeAttribute('display');
+    } else {
+      selG.setAttribute('display', 'none');
+    }
+
+    var hints = '';
+    var targets = state.targets || [];
+    for (var i = 0; i < targets.length; i++) {
+      var m = targets[i];
+      var xy = viewPos(m.to.row, m.to.col);
+      if (state.board[m.to.row * 9 + m.to.col]) {
+        hints += '<g transform="translate(' + xy[0] + ' ' + xy[1] + ')">' +
+          '<circle cy="2.5" r="31.6" fill="none" stroke="#3f7a68" stroke-width="2"/>' +
+          '<circle cy="2.5" r="33.4" fill="none" stroke="#dff0e7" stroke-opacity=".35" stroke-width=".7"/></g>';
+      } else {
+        hints += '<g transform="translate(' + xy[0] + ' ' + xy[1] + ')">' +
+          '<circle r="9.5" fill="#285449" opacity=".2"/>' +
+          '<circle r="5.6" fill="#2f6455" opacity=".85"/>' +
+          '<circle r="5.6" fill="none" stroke="#dcefe5" stroke-opacity=".5" stroke-width=".8"/></g>';
+      }
+    }
+    if (hints !== hintsCache) { $('hints').innerHTML = hints; hintsCache = hints; }
+
+    var arrows = '';
+    if (state.arrow && state.suggest && !state.over && state.turn === state.human && !state.thinking) {
+      var sa = viewPos(state.suggest.from.row, state.suggest.from.col);
+      var sb = viewPos(state.suggest.to.row, state.suggest.to.col);
+      arrows = arrowMarkup(sa, sb, 'rgba(255,193,7,.75)');
+    }
+    if (arrows !== arrowsCache) { $('arrows').innerHTML = arrows; arrowsCache = arrows; }
+
+    var checkColor = null;
+    if (game && state.board && (!state.over || state.over.reason === 'mate')) {
+      var cp = xqColor(game.board.currentPlayer);
+      if (game.board.isInCheck(game.board.currentPlayer)) checkColor = cp;
+    }
+    var checkG = $('checkG');
+    if (checkColor !== null) {
+      var pieces = game.board.getAllPieces();
+      var king = null, T = B.types;
+      for (var k = 0; k < pieces.length; k++) if (pieces[k].type === T.GENERAL && xqColor(pieces[k].color) === checkColor) { king = pieces[k]; break; }
+      if (king) {
+        var kxy = viewPos(king.position.row, king.position.col);
+        checkG.setAttribute('transform', 'translate(' + kxy[0] + ' ' + kxy[1] + ')');
+        checkG.removeAttribute('display');
+        $('glow').classList.add('on');
+      } else {
+        checkG.setAttribute('display', 'none');
+        $('glow').classList.remove('on');
+      }
+    } else {
+      checkG.setAttribute('display', 'none');
+      $('glow').classList.remove('on');
+    }
+
+    renderCaptured();
+  }
+  function render() {
+    if (!state) return;
+    syncPieces();
+    renderChrome();
+    renderBoardOverlays();
+    updateCellLabels();
+    renderToastDom();
+  }
+
+  /* ---------------- Thông báo, xác nhận ---------------- */
+  function toast(msg, ms) {
+    if (!state) return;
+    state.toast = msg;
+    renderToastDom();
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () {
+      if (!state) return;
+      state.toast = '';
+      renderToastDom();
+    }, ms || 2200);
+  }
+  function confirmed(key, msg) {
+    if (!state || !state.started || state.over) return true;
+    if (armed && armed.key === key && Date.now() - armed.at < CONFIRM_MS) {
+      armed = null;
+      clearTimeout(toastTimer);
+      state.toast = '';
+      renderToastDom();
+      return true;
+    }
+    armed = { key: key, at: Date.now() };
+    toast(msg, CONFIRM_MS);
+    return false;
+  }
+
+  /* ---------------- Xử lý ván ---------------- */
+  function canUndoNow() {
+    if (!game) return false;
+    if (state && state.over && (state.over.reason === 'time' || state.over.reason === 'resign')) return false;
+    return typeof game.canUndo === 'function' && game.canUndo();
+  }
+  function cancelGameSearch() {
+    hintSeq++;
+    hintPending = false;
+    clearTimeout(overTimer);
+    clearTimeout(checkTimer);
+    if (game) {
+      game.generation++;
+      game.thinking = false;
+    }
+  }
+  function scheduleOverReveal() {
+    clearTimeout(overTimer);
+    var thisOver = state.over;
+    overTimer = setTimeout(function () {
+      if (!state || state.over !== thisOver || !state.over) return;
+      state.overHidden = false;
+      sfx.result(state.over);
+      render();
+    }, 1900);
+  }
+  function resultToOver(r) {
+    if (r.draw) return { winner: null, reason: r.type === 'perpetualCheck' || r.type === 'perpetualChase' ? 'perpetual' : 'repetition' };
+    var winner = xqColor(r.winner);
+    var reason = r.type === 'checkmate' ? 'mate' : r.type === 'stalemate' ? 'stalemate' : r.type === 'perpetualChase' ? 'chase' : 'perpetual';
+    return { winner: winner, reason: reason };
+  }
+  function syncFromGame() {
+    if (!ready || !state || !game) return;
+    var prevHist = state.histLen;
+    var g = game;
+    var board = new Array(90).fill(null);
+    g.board.getAllPieces().forEach(function (p) { board[p.position.row * 9 + p.position.col] = p; });
+    state.board = board;
+    state.turn = xqColor(g.board.currentPlayer);
+    state.thinking = !!g.thinking;
+    var lm = g.lastMove || null;
+    state.last = (lm && lm.from && lm.to) ? lm : null;
+    state.histLen = g.moveHistory.length;
+    state.started = state.histLen > 0;
+    var moved = typeof prevHist === 'number' && state.histLen > prevHist && lm && lm.from && lm.to;
+    if (moved) {
+      var dest = viewPos(lm.to.row, lm.to.col);
+      if (lm.capturedPiece) { playCaptureFx(dest[0], dest[1]); sfx.capture(); }
+      else { playRipple(dest[0], dest[1]); sfx.move(); }
+      if (!g.result && g.board.isInCheck(g.board.currentPlayer)) {
+        clearTimeout(checkTimer);
+        checkTimer = setTimeout(function () {
+          if (!state || state.over) return;
+          toast(state.turn === state.human ? 'Bạn bị chiếu tướng' : 'Chiếu tướng!');
+          sfx.check();
+        }, 420);
+      }
+    }
+    if (g.result && !state.over) {
+      state.over = resultToOver(g.result);
+      state.overHidden = true;
+      state.thinking = false;
+      scheduleOverReveal();
+    }
+    render();
+    if (!state.over && state.turn === state.human && !state.thinking) requestHint();
+  }
+  function newGame(overrides) {
+    if (!game) return;
+    clearTimeout(overTimer); clearTimeout(checkTimer); clearTimeout(toastTimer);
+    armed = null;
+    cancelGameSearch();
+    var p = { human: prefs.human, sound: prefs.sound, arrow: prefs.arrow, level: prefs.level, timeLimit: prefs.timeLimit };
+    if (overrides) for (var k in overrides) if (Object.prototype.hasOwnProperty.call(overrides, k)) p[k] = overrides[k];
+    prefs = p;
+    savePrefs();
+    var humanColor = p.human === 'b' ? 'black' : 'red';
+    if (game.humanColor !== humanColor) game.humanColor = humanColor;
+    game.levelConfig = Object.assign({ id: 'lvl' + p.level }, LEVELS[p.level]);
+    state = {
+      board: null, turn: 'r', human: p.human, flipped: p.human === 'b',
+      sel: null, targets: [], last: null, histLen: 0, started: false,
+      over: null, overHidden: false,
+      clock: { r: p.timeLimit, b: p.timeLimit }, clockLimit: p.timeLimit,
+      sound: p.sound, arrow: p.arrow, level: p.level, timeLimit: p.timeLimit,
+      suggest: null, wdl: null, settings: false, thinking: false, toast: ''
+    };
+    hintsCache = ''; arrowsCache = ''; labelsSig = '';
+    buildCells();
+    game.newGame();
+    if (!game.thinking && state.turn === state.human) requestHint();
+  }
+
+  /* ---------------- Gợi ý nước đi ---------------- */
+  function cancelHint() {
+    hintSeq++;
+    hintPending = false;
+    state && (state.suggest = state.suggest || null);
+  }
+  function requestHint() {
+    if (!state || !ready || !state.arrow || state.over || !game) return;
+    if (state.turn !== state.human || state.thinking || !game.isHumanTurn()) return;
+    cancelHint();
+    var seq = ++hintSeq;
+    var lv = LEVELS[state.level] || LEVELS[0];
+    var hintCfg = Object.assign({ id: 'hint' }, lv, {
+      depth: Math.min(4, lv.depth || 4),
+      time: 700,
+      jieqiTime: 800,
+      worlds: Math.min(3, lv.worlds || 1),
+      quiescence: 2
+    });
+    hintPending = true;
+    Promise.resolve().then(function () {
+      if (seq !== hintSeq || !state || state.over) return null;
+      return game._findAIMove(hintCfg);
+    }).then(function (mv) {
+      if (seq !== hintSeq) return;
+      hintPending = false;
+      if (!state || !state.arrow || state.over || state.thinking || state.turn !== state.human) return;
+      if (!mv || !mv.from || !mv.to) return;
+      state.suggest = { from: { row: mv.from.row, col: mv.from.col }, to: { row: mv.to.row, col: mv.to.col } };
+      render();
+    }).catch(function () {
+      if (seq === hintSeq) hintPending = false;
+    });
+  }
+
+  /* ---------------- Thao tác người dùng ---------------- */
+  function clickSquare(r, c) {
+    if (!state || !ready || state.over || state.thinking || state.turn !== state.human || !game || !game.isHumanTurn()) {
+      if (state) { state.settings = false; render(); }
+      return;
+    }
+    state.settings = false;
+    if (state.sel != null) {
+      for (var i = 0; i < state.targets.length; i++) {
+        var m = state.targets[i];
+        if (m.to.row === r && m.to.col === c) {
+          cancelHint();
+          var fromR = m.from.row, fromC = m.from.col;
+          state.sel = null;
+          state.targets = [];
+          state.suggest = null;
+          var moved = game.playerMove({ row: fromR, col: fromC }, { row: r, col: c });
+          if (!moved) { render(); return; }
+          return;
+        }
+      }
+    }
+    var idx = r * 9 + c;
+    var p = state.board[idx];
+    if (p && p.color === game.humanColor) {
+      if (state.sel === idx) {
+        state.sel = null;
+        state.targets = [];
+      } else {
+        state.sel = idx;
+        state.targets = game.movesFrom({ row: r, col: c });
+        sfx.pick();
+      }
+    } else {
+      state.sel = null;
+      state.targets = [];
+    }
+    render();
+  }
+  function undo() {
+    if (!state || !canUndoNow()) return;
+    cancelHint();
+    clearTimeout(overTimer);
+    armed = null;
+    state.over = null;
+    state.overHidden = false;
+    state.thinking = false;
+    state.sel = null;
+    state.targets = [];
+    state.suggest = null;
+    state.settings = false;
+    state.toast = '';
+    clearTimeout(toastTimer);
+    hintsCache = ''; arrowsCache = ''; labelsSig = '';
+    if (!game.undo()) { render(); return; }
+    requestHint();
+  }
+  function resign() {
+    if (!state || state.over) return;
+    if (!state.started) { toast('Ván chưa bắt đầu'); return; }
+    if (!confirmed('resign', 'Bấm Đầu hàng lần nữa để xác nhận')) return;
+    cancelGameSearch();
+    state.over = { winner: engineSide(), reason: 'resign' };
+    state.overHidden = false;
+    state.thinking = false;
+    state.sel = null;
+    state.targets = [];
+    state.suggest = null;
+    state.settings = false;
+    state.toast = '';
+    clearTimeout(toastTimer);
+    sfx.result(state.over);
+    render();
+  }
+  function newGameAction() {
+    if (!confirmed('new', 'Bấm Ván mới lần nữa: ván này sẽ bị huỷ')) return;
+    newGame();
+  }
+  function swapSides() {
+    if (!confirmed('swap', 'Bấm Đổi quân lần nữa: ván này sẽ bị huỷ')) return;
+    var human = opp(state.human);
+    newGame({ human: human });
+    toast(human === 'r' ? 'Bạn cầm Đỏ, đi trước' : 'Bạn cầm Đen, máy đi trước');
+  }
+  function setLevel(level) {
+    if (!state || level === state.level) return;
+    if (level < 0 || level >= LEVELS.length) return;
+    state.level = level;
+    prefs.level = level;
+    savePrefs();
+    if (game) game.levelConfig = Object.assign({ id: 'lvl' + level }, LEVELS[level]);
+    cancelHint();
+    state.suggest = null;
+    sfx.pick();
+    render();
+    if (state.turn === state.human && !state.thinking && !state.over) requestHint();
+  }
+  function setTimeLimit(limit) {
+    if (!state) return;
+    if (limit === state.timeLimit && limit === state.clockLimit) return;
+    prefs.timeLimit = limit;
+    state.timeLimit = limit;
+    savePrefs();
+    var humanMoved = game && game.moveHistory.some(function (m) { return xqColor(m.piece.color) === state.human; });
+    if (!humanMoved && !state.over) {
+      state.clockLimit = limit;
+      state.clock = { r: limit, b: limit };
+      render();
+    } else {
+      render();
+      toast('Thời gian mới áp dụng từ ván sau');
+    }
+    sfx.pick();
+  }
+  function toggleHints() {
+    if (!state) return;
+    state.arrow = !state.arrow;
+    prefs.arrow = state.arrow;
+    savePrefs();
+    cancelHint();
+    state.suggest = null;
+    render();
+    if (state.arrow) requestHint();
+    sfx.pick();
+  }
+  function toggleSound() {
+    if (!state) return;
+    state.sound = !state.sound;
+    prefs.sound = state.sound;
+    savePrefs();
+    render();
+    if (state.sound) { ensureAudio(); sfx.pick(); }
+  }
+  function hideOver() {
+    if (!state) return;
+    state.overHidden = true;
+    render();
+  }
+
+  var ACTIONS = {
+    undo: undo,
+    resign: resign,
+    swap: swapSides,
+    newGame: newGameAction,
+    sound: toggleSound,
+    settings: function () { if (!state) return; state.settings = !state.settings; render(); },
+    hints: toggleHints,
+    hideOver: hideOver
+  };
+  $('app').addEventListener('click', function (e) {
+    var t = e.target;
+    if (!t || !t.closest) return;
+    var cell = t.closest('.cell');
+    if (cell) { clickSquare(Number(cell.dataset.r), Number(cell.dataset.c)); return; }
+    var lv = t.closest('[data-level]');
+    if (lv) { setLevel(Number(lv.dataset.level)); return; }
+    var tm = t.closest('[data-time]');
+    if (tm) { setTimeLimit(Number(tm.dataset.time)); return; }
+    var act = t.closest('[data-act]');
+    if (act && ACTIONS[act.dataset.act]) { ACTIONS[act.dataset.act](); return; }
+  });
+  document.addEventListener('click', function (e) {
+    if (!state || !state.settings) return;
+    var t = e.target;
+    if (t && t.closest && (t.closest('#settings') || t.closest('[data-act="settings"]'))) return;
+    state.settings = false;
+    render();
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && state && state.settings) {
+      state.settings = false;
+      render();
+    }
+  });
+  document.addEventListener('pointerdown', function () { ensureAudio(); }, { once: true });
+  $('btnRetry').addEventListener('click', function () { location.reload(); });
+
+  /* ---------------- Đồng hồ ---------------- */
+  setInterval(function () {
+    if (!state || !state.started || state.over) return;
+    var t = state.turn;
+    if (!state.clockLimit) {
+      state.clock[t] = state.clock[t] + 1;
+      renderClocks();
+      return;
+    }
+    var v = state.clock[t] - 1;
+    if (v > 0) {
+      state.clock[t] = v;
+      renderClocks();
+      return;
+    }
+    state.clock[t] = 0;
+    cancelGameSearch();
+    armed = null;
+    state.over = { winner: opp(t), reason: 'time' };
+    state.overHidden = false;
+    state.thinking = false;
+    state.sel = null;
+    state.targets = [];
+    state.suggest = null;
+    state.settings = false;
+    state.toast = '';
+    clearTimeout(toastTimer);
+    sfx.result(state.over);
+    render();
+  }, 1000);
+
+  /* ---------------- Khởi động ---------------- */
+  function escHtml(text) {
+    return String(text == null ? '' : text).replace(/[&<>"']/g, function (ch) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch];
+    });
+  }
+  function timeLimitLabel(sec) {
+    if (!sec) return 'Không giới hạn';
+    if (sec % 60 === 0) return (sec / 60) + ' phút';
+    var m = Math.floor(sec / 60), s = sec % 60;
+    return (m ? m + ' phút ' : '') + s + ' giây';
+  }
+  function initSettingsUI() {
+    var lvRow = document.querySelector('.set-row [data-level]');
+    if (lvRow && lvRow.parentNode) {
+      lvRow.parentNode.innerHTML = LEVELS.map(function (lv, i) {
+        return '<button type="button" class="opt" data-level="' + i + '">' + escHtml(lv.label) + '</button>';
+      }).join('');
+    }
+    var tmRow = document.querySelector('.set-row [data-time]');
+    if (tmRow && tmRow.parentNode) {
+      tmRow.parentNode.innerHTML = TIME_LIMITS.map(function (sec) {
+        return '<button type="button" class="opt" data-time="' + sec + '">' + timeLimitLabel(sec) + '</button>';
+      }).join('');
+    }
+  }
+  function showDisabled() {
+    $('loadTitle').textContent = 'Cờ Úp đang tạm đóng';
+    $('loadSub').textContent = 'Bản chơi thử Cờ Úp chưa được bật. Bạn quay lại sau hoặc nhắn Zalo 0339 785 919 nhé.';
+    $('loadBar').parentNode.style.display = 'none';
+    $('loadPct').style.display = 'none';
+    $('btnRetry').hidden = true;
+    $('loading').hidden = false;
+  }
+  function showEngineError() {
+    $('loadTitle').textContent = 'Không chạy được engine Cờ Úp';
+    $('loadSub').textContent = 'Không tải được engine cờ úp. Hãy kiểm tra mạng rồi thử lại.';
+    $('loadBar').parentNode.style.display = 'none';
+    $('loadPct').style.display = 'none';
+    $('btnRetry').hidden = false;
+    $('loading').hidden = false;
+  }
+  function layout() {
+    var host = $('app');
+    var vw = window.innerWidth, vh = window.innerHeight;
+    var scale = Math.min(vw / 390, vh / 844);
+    host.style.transform = 'translate(' + ((vw - 390 * scale) / 2) + 'px,' + ((vh - 844 * scale) / 2) + 'px) scale(' + scale + ')';
+  }
+  window.addEventListener('resize', layout);
+  window.addEventListener('orientationchange', layout);
+  layout();
+  initSettingsUI();
+
+  if ((PLAY && PLAY.enabled === false) || JCFG.enabled === false) {
+    showDisabled();
+    return;
+  }
+  if (!B || !B.Game) {
+    showEngineError();
+    return;
+  }
+  game = new B.Game({ mode: B.modes.JIEQI, level: LEVELS[prefs.level] || LEVELS[0], humanColor: prefs.human === 'b' ? 'black' : 'red' });
+  game.onUpdate = function () { syncFromGame(); };
+  $('loadBar').style.width = '100%';
+  $('loadPct').textContent = '100%';
+  ready = true;
+  newGame();
+  setTimeout(function () { if (ready) $('loading').hidden = true; }, 280);
+})();
+</script>
+
+</body>
+</html>

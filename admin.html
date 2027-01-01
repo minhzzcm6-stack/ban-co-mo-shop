@@ -881,6 +881,51 @@ ul, ol, dl, dd { margin: 0; padding: 0; }
 }
 
 
+.play-embed { display: flex; flex-direction: column; align-items: center; gap: 14px; }
+.play-embed-tabs {
+  display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; padding: 5px;
+  background: #efe2cd; border: 1px solid var(--line-strong); border-radius: 999px;
+}
+.play-embed-tab {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+  min-width: 132px; padding: 8px 18px; border: 0; border-radius: 999px; background: transparent;
+  color: #6b5335; font: inherit; line-height: 1.25; cursor: pointer; transition: background 0.2s, color 0.2s, box-shadow 0.2s;
+}
+.play-embed-tab strong { font-size: 13.5px; font-weight: 800; }
+.play-embed-tab small { font-size: 10px; font-weight: 600; opacity: 0.78; }
+.play-embed-tab:hover { background: rgba(255, 253, 248, 0.7); }
+.play-embed-tab.is-active {
+  background: var(--red); color: #fff8ea; box-shadow: 0 8px 18px rgba(179, 58, 43, 0.26);
+}
+.play-embed-tab.is-active small { opacity: 0.88; }
+.play-embed-stage { width: 100%; display: flex; flex-direction: column; align-items: center; }
+.play-embed-frame {
+  position: relative; width: min(100%, 400px); aspect-ratio: 390 / 844; overflow: hidden;
+  border-radius: 28px; background: #211611;
+  box-shadow: 0 24px 52px rgba(38, 21, 8, 0.28), 0 0 0 1px rgba(224, 165, 38, 0.22);
+}
+.play-embed-iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #211611; }
+.play-embed-loading {
+  position: absolute; inset: 0; z-index: 2; display: flex; align-items: center; justify-content: center;
+  padding: 24px; text-align: center; color: #f3dda8; font-size: 13px; font-weight: 600;
+  background: linear-gradient(180deg, #2b1d16 0%, #211611 100%);
+}
+.play-embed-notice {
+  width: min(100%, 400px); padding: 18px 20px; border-radius: 18px; text-align: center;
+  background: #fff5e4; border: 1px dashed var(--line-strong); color: var(--ink-soft); font-size: 13px; line-height: 1.6;
+}
+.play-embed-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.play-embed-link {
+  display: inline-flex; align-items: center; padding: 7px 14px; border-radius: 999px;
+  border: 1px solid var(--line-strong); background: #f7efe2; color: var(--ink-soft);
+  font-size: 12px; font-weight: 700; text-decoration: none; transition: background 0.2s, border-color 0.2s;
+}
+.play-embed-link:hover { background: #efe2cd; border-color: #c2a88a; }
+@media (max-width: 520px) {
+  .play-embed-tab { min-width: 116px; padding: 8px 14px; }
+  .play-embed-frame { border-radius: 22px; }
+}
+
 /* ---------- Product modal ---------- */
 .modal { position: fixed; inset: 0; z-index: 100; display: flex; align-items: center; justify-content: center; padding: 20px; }
 .modal-backdrop { position: absolute; inset: 0; background: rgba(17, 11, 8, 0.72); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); }
@@ -1377,6 +1422,15 @@ ul, ol, dl, dd { margin: 0; padding: 0; }
   .status-dot { flex-shrink: 0; }
 }
 .bank-row dt, .transfer-row dt, .bank-info label { white-space: nowrap; }
+
+/* ---------- Admin: cấu hình chơi thử ---------- */
+.admin-play-levels { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; margin-top: 8px; }
+.admin-play-level { border: 1px solid var(--line, #e5d8c6); border-radius: 14px; padding: 10px 12px; background: #fffdf8; }
+.admin-play-level h5 { margin: 0 0 8px; font-size: 13px; color: #7a2e22; font-weight: 800; }
+.admin-play-level .admin-grid { gap: 8px; }
+.admin-play-level .admin-field label { font-size: 11.5px; }
+.admin-play-sub { font-size: 12px; line-height: 1.6; color: #6b5848; margin: 4px 0 10px; }
+
 </style>
 </head>
 <body>
@@ -1550,41 +1604,22 @@ ul, ol, dl, dd { margin: 0; padding: 0; }
     <div class="container">
       <div class="section-head center">
         <span class="kicker">Chơi thử miễn phí</span>
-        <h2 id="playTitle">Chơi thử <em>Cờ ngửa</em> &amp; <em>Cờ úp</em></h2>
-        <p>Chơi ngay trên trình duyệt, không cần cài đặt hay mạng: hai biến thể trong một bàn cờ — cờ tướng chuẩn và cờ úp (Jieqi). Engine mã nguồn mở <a class="inline-link" href="https://github.com/yingwang/chinese_chess" target="_blank" rel="noopener noreferrer">yingwang/chinese_chess</a> (giấy phép MIT) được đóng gói ngay trong trang, hoàn toàn miễn phí.</p>
+        <h2 id="playTitle">Chơi thử <em>Cờ Tướng</em> &amp; <em>Cờ Úp</em></h2>
+        <p id="playSub">Đấu với AI ngay trên trình duyệt — Cờ Tướng Pikafish và Cờ Úp (Jieqi), cùng giao diện bàn cờ gỗ đẹp mắt. Không cần cài đặt, không cần mạng.</p>
       </div>
       <div class="play-panel">
-        <div id="gameRoot" data-bcm-game data-initial-mode="ngua" data-initial-level="medium"></div>
-        <div class="bcm-extras" id="bcmExtras" style="margin-top:14px;display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;background:#fffaf2;border:1px solid #e5d8c6;border-radius:14px;padding:12px 14px">
-          <div style="display:flex;flex-direction:column;gap:6px;min-width:180px">
-            <label style="font-size:12px;font-weight:700;color:#6b5848">Chế độ</label>
-            <select id="bcmPlayMode" style="padding:10px 12px;border:1px solid #dccfb8;border-radius:10px;background:#fff">
-              <option value="ai">Đấu với máy (AI)</option>
-              <option value="hotseat">2 người cùng máy (đánh luân phiên)</option>
-            </select>
-          </div>
-          <div style="display:flex;flex-direction:column;gap:6px;min-width:260px;flex:1">
-            <label style="font-size:12px;font-weight:700;color:#6b5848">Cờ thế (bài tập)</label>
-            <div style="display:flex;gap:8px;flex-wrap:wrap">
-              <select id="bcmPuzzle" style="padding:10px 12px;border:1px solid #dccfb8;border-radius:10px;background:#fff;min-width:220px;flex:1">
-                <option value="">-- Chọn thế cờ --</option>
-                <option value="4k4/9/9/9/9/9/4R4/9/4A4/4K4 w - - 0 1">Xe chiếu bí (dễ)</option>
-                <option value="3ak4/4a4/9/9/9/9/9/4C4/4A4/3AK3R w - - 0 1">Xe + Pháo cuối ván (vừa)</option>
-                <option value="2baka3/9/1c2b4/p1p1p1p1p/9/9/P1P1P1P1P/1C5C1/9/RNBAKABNR w - - 0 1">Thế khai cuộc pháo đầu</option>
-                <option value="r1bakab1r/9/1cn4c1/p1p1p1p1p/9/9/P1P1P1P1P/1C2C1N2/9/RNBAKAB1R w - - 0 1">Mã nhảy khai cuộc</option>
-                <option value="3k4r/9/9/9/9/9/9/9/4K4/9 w - - 0 1">Tướng đuổi xe (cờ thế)</option>
-                <option value="4k4/4a4/4b4/9/9/9/9/4B4/4A4/4K4 w - - 0 1">Thế tối giản (luyện đi quân)</option>
-              </select>
-              <button class="btn btn-soft btn-sm" id="bcmLoadPuzzle" type="button">Nạp thế cờ</button>
-              <button class="btn btn-outline btn-sm" id="bcmResetBoard" type="button">Ván mới chuẩn</button>
-            </div>
-          </div>
-          <div style="font-size:12px;color:#6b5848;flex-basis:100%">Mẹo: chọn <strong>2 người cùng máy</strong> để hai người chơi luân phiên trên một điện thoại/máy. Cờ thế dùng cho cờ ngửa (chuẩn).</div>
-        </div>
+        <div id="playEmbed" data-play-embed></div>
+        <noscript>
+          <p style="text-align:center;font-size:13px;line-height:1.7">Bật JavaScript để chơi thử ngay trên trình duyệt, hoặc mở trang chơi riêng: <a class="inline-link" href="./trai-nghiem.html">Cờ Tướng</a> · <a class="inline-link" href="./trai-nghiem-co-up.html">Cờ Úp</a>.</p>
+        </noscript>
         <div class="play-foot">
-          <p class="play-foot-note">Bản chơi thử đã được nâng cấp engine (tìm kiếm sâu hơn, đánh đúng luật cờ tướng &amp; cờ úp), đủ mạnh để luyện tập. Cần engine NNUE chuyên sâu, giao diện đầy đủ hay bản cài Android? <button class="play-foot-link" type="button" data-scroll="#catalog">Xem kho phần mềm</button> hoặc <button class="play-foot-link" type="button" data-scroll="#combos">chọn combo tiết kiệm</button>.</p>
-
-          <p class="play-standalone-note" data-demo-link-note hidden>Bạn đang mở cửa hàng từ tệp tải về nên các trang chơi thử riêng có thể không mở được — bản chơi thử ngay bên trên vẫn hoạt động đầy đủ, không cần mạng.</p>
+          <p class="play-foot-note">Bản chơi thử chạy hoàn toàn trong trình duyệt bằng engine mã nguồn mở, có 4 mức độ mạnh, gợi ý nước đi, đồng hồ, hoàn tác, đổi quân và bàn cờ gỗ. Cần bản cài Android hay gói đầy đủ? <button class="play-foot-link" type="button" data-scroll="#catalog">Xem kho phần mềm</button> hoặc <button class="play-foot-link" type="button" data-scroll="#combos">chọn combo tiết kiệm</button>.</p>
+          <div class="play-standalone">
+            <span class="play-standalone-label">Trang chơi riêng:</span>
+            <a class="play-link" href="./trai-nghiem.html">Cờ Tướng · Pikafish</a>
+            <a class="play-link" href="./trai-nghiem-co-up.html">Cờ Úp · Jieqi</a>
+          </div>
+          <p class="play-standalone-note" data-demo-link-note hidden>Bạn đang mở cửa hàng từ tệp tải về nên các trang chơi thử riêng có thể không mở được — hãy dùng bản web trực tuyến để chơi đầy đủ.</p>
         </div>
       </div>
     </div>
@@ -3727,6 +3762,7 @@ SOFTWARE.`,Ke='"Noto Serif CJK SC","Noto Serif SC","Noto Sans CJK SC","KaiTi","S
         <button class="admin-tab" data-admin-tab="discounts" type="button">Mã giảm giá</button>
         <button class="admin-tab" data-admin-tab="orders" type="button">Đơn hàng</button>
         <button class="admin-tab" data-admin-tab="license" type="button">Bản quyền</button>
+        <button class="admin-tab" data-admin-tab="play" type="button">Chơi thử</button>
         <button class="admin-tab" data-admin-tab="export" type="button">Xuất/Nhập</button>
       </div>
       <div class="admin-body">
@@ -3865,10 +3901,48 @@ SOFTWARE.`,Ke='"Noto Serif CJK SC","Noto Serif SC","Noto Sans CJK SC","KaiTi","S
           </div>
         </div>
 
+        <div class="admin-section" data-admin-section="play">
+          <div class="admin-note">Chỉnh cấu hình mục <strong>Chơi thử</strong> (Cờ Tướng &amp; Cờ Úp) hiển thị ở cửa hàng và hai trang chơi riêng. Bấm <strong>Lưu cấu hình chơi thử</strong> để áp dụng ngay trên trình duyệt này. Để áp dụng cho <strong>mọi khách trên web công khai</strong>, sang tab <strong>Xuất/Nhập</strong> tải file <code>play-config.baked.js</code> rồi thay file cùng tên trên hosting (cùng thư mục với <code>index.html</code>).</div>
+          <div class="admin-grid">
+            <div class="admin-field"><label>Bật mục chơi thử</label><select id="pl_enabled"><option value="true">Bật</option><option value="false">Tắt</option></select></div>
+            <div class="admin-field"><label>Biến thể mở mặc định</label><select id="pl_defaultMode"><option value="xiangqi">Cờ Tướng</option><option value="jieqi">Cờ Úp</option></select></div>
+            <div class="admin-field full"><label>Tiêu đề mục chơi thử</label><input id="pl_title" maxlength="90"></div>
+            <div class="admin-field full"><label>Mô tả ngắn dưới tiêu đề</label><textarea id="pl_subtitle" maxlength="420"></textarea></div>
+            <div class="admin-field full"><label>Mốc thời gian mỗi bên (giây, cách nhau dấu phẩy; 0 = không giới hạn)</label><input id="pl_timeLimits" placeholder="0,600,300"></div>
+          </div>
+          <hr class="admin-hr">
+          <div class="admin-note"><strong>Cờ Tướng — Pikafish WASM</strong>. Lệnh UCI dạng <code>go depth 8</code> hoặc <code>go movetime 1000</code>; MultiPV và ngưỡng điểm tạo độ khó mềm cho mức Dễ/Vừa.</div>
+          <div class="admin-grid">
+            <div class="admin-field"><label>Bật Cờ Tướng</label><select id="pl_xq_enabled"><option value="true">Bật</option><option value="false">Tắt</option></select></div>
+            <div class="admin-field"><label>Độ khó mặc định</label><select id="pl_xq_defaultLevel"></select></div>
+            <div class="admin-field"><label>Thời gian mặc định</label><select id="pl_xq_defaultTime"></select></div>
+            <div class="admin-field"><label>Mũi tên gợi ý bật sẵn</label><select id="pl_xq_hintsDefault"><option value="true">Bật</option><option value="false">Tắt</option></select></div>
+            <div class="admin-field"><label>Âm thanh bật sẵn</label><select id="pl_xq_soundDefault"><option value="true">Bật</option><option value="false">Tắt</option></select></div>
+            <div class="admin-field"><label>Hiện tỷ lệ thắng/hòa/thua</label><select id="pl_xq_showWdl"><option value="true">Bật</option><option value="false">Tắt</option></select></div>
+            <div class="admin-field"><label>Dùng sách khai cuộc</label><select id="pl_xq_bookEnabled"><option value="true">Bật</option><option value="false">Tắt</option></select></div>
+          </div>
+          <div class="admin-play-levels" id="pl_xq_levels"></div>
+          <hr class="admin-hr">
+          <div class="admin-note"><strong>Cờ Úp — Jieqi</strong>. Độ sâu tìm kiếm, thời gian mỗi nước (ms), tầng quiescence, số “thế giới” ẩn để máy tính và thời gian cho mỗi thế giới.</div>
+          <div class="admin-grid">
+            <div class="admin-field"><label>Bật Cờ Úp</label><select id="pl_jq_enabled"><option value="true">Bật</option><option value="false">Tắt</option></select></div>
+            <div class="admin-field"><label>Độ khó mặc định</label><select id="pl_jq_defaultLevel"></select></div>
+            <div class="admin-field"><label>Thời gian mặc định</label><select id="pl_jq_defaultTime"></select></div>
+            <div class="admin-field"><label>Mũi tên gợi ý bật sẵn</label><select id="pl_jq_hintsDefault"><option value="true">Bật</option><option value="false">Tắt</option></select></div>
+            <div class="admin-field"><label>Âm thanh bật sẵn</label><select id="pl_jq_soundDefault"><option value="true">Bật</option><option value="false">Tắt</option></select></div>
+          </div>
+          <div class="admin-play-levels" id="pl_jq_levels"></div>
+          <div class="admin-actions">
+            <button class="btn btn-primary" id="pl_save" type="button">Lưu cấu hình chơi thử</button>
+            <button class="btn btn-outline" id="pl_reset" type="button">Khôi phục mặc định chơi thử</button>
+          </div>
+        </div>
+
         <div class="admin-section" data-admin-section="export">
-          <div class="admin-note">Đây là cách "đăng lên web thật" cho trang tĩnh: sau khi chỉnh sửa, tải file HTML đã nhúng cấu hình, rồi đăng file đó lên hosting (GitHub Pages / Netlify / Vercel / hosting bất kỳ). Link <strong>#admin</strong> vẫn hoạt động trên bản đã đăng.</div>
+          <div class="admin-note">Đây là cách "đăng lên web thật" cho trang tĩnh: sau khi chỉnh sửa, tải file HTML đã nhúng cấu hình, rồi đăng file đó lên hosting (GitHub Pages / Netlify / Vercel / hosting bất kỳ). Link <strong>#admin</strong> vẫn hoạt động trên bản đã đăng. Riêng cấu hình <strong>Chơi thử</strong> dùng chung cho cửa hàng và hai trang chơi riêng: tải thêm file <code>play-config.baked.js</code> và thay file cùng tên trên hosting để mọi khách nhận cấu hình mới.</div>
           <div class="admin-actions" style="margin-top:0">
             <button class="btn btn-primary" id="x_download" type="button">Tải HTML đã cập nhật</button>
+            <button class="btn btn-outline" id="x_playBaked" type="button">Tải play-config.baked.js</button>
             <button class="btn btn-outline" id="x_export" type="button">Xuất cấu hình JSON</button>
             <button class="btn btn-outline" id="x_import" type="button">Nhập cấu hình JSON</button>
             <input type="file" id="x_importFile" accept="application/json" style="display:none">
@@ -3882,6 +3956,9 @@ SOFTWARE.`,Ke='"Noto Serif CJK SC","Noto Serif SC","Noto Sans CJK SC","KaiTi","S
   </div>
 </div>
 
+<script src="play-config.baked.js"></script>
+<script src="play-config.js"></script>
+<script src="play-embed.js"></script>
 <script>
 (function(){
   var KEY='bcm_admin_config_v1';
@@ -3960,6 +4037,7 @@ SOFTWARE.`,Ke='"Noto Serif CJK SC","Noto Serif SC","Noto Sans CJK SC","KaiTi","S
       var tab=btn.getAttribute('data-admin-tab');
       document.querySelectorAll('[data-admin-section]').forEach(function(s){ s.classList.toggle('active', s.getAttribute('data-admin-section')===tab); });
       if(tab==='orders') renderOrders();
+      if(tab==='play') refreshPlay();
       if(tab==='export') refreshExport();
       if(tab==='license') refreshLicenseLink();
     });
@@ -4392,6 +4470,132 @@ SOFTWARE.`,Ke='"Noto Serif CJK SC","Noto Serif SC","Noto Sans CJK SC","KaiTi","S
     var b=document.getElementById('o_copyUnlockManual'); if(b) b.addEventListener('click', function(){ copyText(unlock); });
   });
 
+  // Cấu hình chơi thử (PLAY)
+  function playCfgApi(){ return window.BCMPlayConfig || null; }
+  function getPlayCfg(){
+    var api=playCfgApi();
+    var raw=loadCfg().PLAY;
+    if(raw==null && api) raw=api.get();
+    return api ? api.normalize(raw||{}) : (raw||{});
+  }
+  function setSelectBool(id,val){ var el=$(id); if(el) el.value = val ? 'true' : 'false'; }
+  function readSelectBool(id){ return $(id).value === 'true'; }
+  function timeOptionLabel(sec){
+    sec=Number(sec)||0;
+    if(sec===0) return 'Không giới hạn';
+    if(sec%60===0) return (sec/60)+' phút';
+    return sec+' giây';
+  }
+  function renderPlayLevels(type, levels){
+    var box=$(type==='jieqi' ? 'pl_jq_levels' : 'pl_xq_levels');
+    if(!box) return;
+    var html='';
+    levels.forEach(function(l,i){
+      if(type==='jieqi'){
+        html+='<div class="admin-play-level"><h5>Mức '+(i+1)+'</h5><div class="admin-grid">'
+          +'<div class="admin-field"><label>Tên hiển thị</label><input id="pl_jq_'+i+'_label" value="'+esc(l.label)+'"></div>'
+          +'<div class="admin-field"><label>Độ sâu (depth)</label><input id="pl_jq_'+i+'_depth" type="number" min="1" max="12" value="'+esc(l.depth)+'"></div>'
+          +'<div class="admin-field"><label>Thời gian (ms)</label><input id="pl_jq_'+i+'_time" type="number" min="100" max="30000" value="'+esc(l.time)+'"></div>'
+          +'<div class="admin-field"><label>Quiescence</label><input id="pl_jq_'+i+'_quiescence" type="number" min="0" max="8" value="'+esc(l.quiescence)+'"></div>'
+          +'<div class="admin-field"><label>Số thế giới ẩn</label><input id="pl_jq_'+i+'_worlds" type="number" min="1" max="30" value="'+esc(l.worlds)+'"></div>'
+          +'<div class="admin-field"><label>Thời gian mỗi thế giới (ms)</label><input id="pl_jq_'+i+'_jieqiTime" type="number" min="100" max="30000" value="'+esc(l.jieqiTime)+'"></div>'
+          +'</div></div>';
+      } else {
+        html+='<div class="admin-play-level"><h5>Mức '+(i+1)+'</h5><div class="admin-grid">'
+          +'<div class="admin-field"><label>Tên hiển thị</label><input id="pl_xq_'+i+'_label" value="'+esc(l.label)+'"></div>'
+          +'<div class="admin-field"><label>Lệnh UCI (go ...)</label><input id="pl_xq_'+i+'_go" value="'+esc(l.go)+'" placeholder="go depth 8"></div>'
+          +'<div class="admin-field"><label>MultiPV (1–12)</label><input id="pl_xq_'+i+'_multipv" type="number" min="1" max="12" value="'+esc(l.multipv)+'"></div>'
+          +'<div class="admin-field"><label>Ngưỡng điểm (centipawn)</label><input id="pl_xq_'+i+'_margin" type="number" min="0" max="3000" value="'+esc(l.margin)+'"></div>'
+          +'</div></div>';
+      }
+    });
+    box.innerHTML=html;
+  }
+  function refreshPlay(){
+    if(!$('pl_enabled') || !playCfgApi()) return;
+    var cfg=getPlayCfg();
+    var times=cfg.timeLimits||[0,600,300];
+    $('pl_enabled').value=cfg.enabled===false?'false':'true';
+    $('pl_defaultMode').value=cfg.defaultMode==='jieqi'?'jieqi':'xiangqi';
+    $('pl_title').value=cfg.title||'';
+    $('pl_subtitle').value=cfg.subtitle||'';
+    $('pl_timeLimits').value=times.join(',');
+
+    function fillVariant(prefix, v){
+      setSelectBool('pl_'+prefix+'_enabled', v.enabled!==false);
+      setSelectBool('pl_'+prefix+'_hintsDefault', v.hintsDefault!==false);
+      setSelectBool('pl_'+prefix+'_soundDefault', v.soundDefault!==false);
+      if(prefix==='xq') setSelectBool('pl_xq_showWdl', v.showWdl!==false);
+      if(prefix==='xq') setSelectBool('pl_xq_bookEnabled', v.bookEnabled!==false);
+      var lv=$('pl_'+prefix+'_defaultLevel');
+      lv.innerHTML=(v.levels||[]).map(function(l,i){ return '<option value="'+i+'">'+(i+1)+'. '+esc(l.label)+'</option>'; }).join('');
+      lv.value=String(Math.max(0,Math.min((v.levels||[]).length-1, Number(v.defaultLevel)||0)));
+      var ts=$('pl_'+prefix+'_defaultTime');
+      ts.innerHTML=times.map(function(t){ return '<option value="'+t+'">'+esc(timeOptionLabel(t))+'</option>'; }).join('');
+      ts.value=String(times.indexOf(Number(v.defaultTime))>=0?Number(v.defaultTime):times[0]);
+      renderPlayLevels(prefix==='jq'?'jieqi':'xiangqi', v.levels||[]);
+    }
+    fillVariant('xq', cfg.xiangqi||{});
+    fillVariant('jq', cfg.jieqi||{});
+  }
+  function readPlayForm(){
+    var api=playCfgApi();
+    var times=($('pl_timeLimits').value||'').split(/[,\s;]+/).map(Number).filter(function(n){ return isFinite(n); });
+    function readLevels(prefix, type){
+      var out=[];
+      for(var i=0;i<4;i++){
+        if(type==='jieqi'){
+          out.push({
+            label:$('pl_jq_'+i+'_label').value,
+            depth:Number($('pl_jq_'+i+'_depth').value),
+            time:Number($('pl_jq_'+i+'_time').value),
+            quiescence:Number($('pl_jq_'+i+'_quiescence').value),
+            worlds:Number($('pl_jq_'+i+'_worlds').value),
+            jieqiTime:Number($('pl_jq_'+i+'_jieqiTime').value)
+          });
+        } else {
+          out.push({
+            label:$('pl_xq_'+i+'_label').value,
+            go:$('pl_xq_'+i+'_go').value,
+            multipv:Number($('pl_xq_'+i+'_multipv').value),
+            margin:Number($('pl_xq_'+i+'_margin').value)
+          });
+        }
+      }
+      return out;
+    }
+    var raw={
+      enabled:readSelectBool('pl_enabled'),
+      defaultMode:$('pl_defaultMode').value,
+      title:$('pl_title').value,
+      subtitle:$('pl_subtitle').value,
+      timeLimits:times,
+      xiangqi:{
+        enabled:readSelectBool('pl_xq_enabled'),
+        defaultLevel:Number($('pl_xq_defaultLevel').value),
+        defaultTime:Number($('pl_xq_defaultTime').value),
+        hintsDefault:readSelectBool('pl_xq_hintsDefault'),
+        soundDefault:readSelectBool('pl_xq_soundDefault'),
+        showWdl:readSelectBool('pl_xq_showWdl'),
+        bookEnabled:readSelectBool('pl_xq_bookEnabled'),
+        levels:readLevels('xq','xiangqi')
+      },
+      jieqi:{
+        enabled:readSelectBool('pl_jq_enabled'),
+        defaultLevel:Number($('pl_jq_defaultLevel').value),
+        defaultTime:Number($('pl_jq_defaultTime').value),
+        hintsDefault:readSelectBool('pl_jq_hintsDefault'),
+        soundDefault:readSelectBool('pl_jq_soundDefault'),
+        levels:readLevels('jq','jieqi')
+      }
+    };
+    return api ? api.normalize(raw) : raw;
+  }
+  function savePlayCfg(cfg){
+    var c=loadCfg(); c.PLAY=cfg; saveCfg(c);
+  }
+  function refreshEmbeddedPlay(){ if(window.BCMPlayEmbed) { try{ window.BCMPlayEmbed.refreshAll(); }catch(e){} } }
+
   // Export/Import
   function buildExportConfig(){
     var c=loadCfg();
@@ -4408,10 +4612,33 @@ SOFTWARE.`,Ke='"Noto Serif CJK SC","Noto Serif SC","Noto Sans CJK SC","KaiTi","S
     c.DISCOUNTS = getDiscounts();
     c.SITE = c.SITE || {};
     c.ADMIN_PASS = getPass();
+    c.PLAY = playCfgApi() ? playCfgApi().normalize(c.PLAY || playCfgApi().get()) : (c.PLAY || {});
     return c;
   }
   function refreshExport(){ $('x_json').value = JSON.stringify(buildExportConfig(), null, 2); }
   $('x_export').addEventListener('click', function(){ refreshExport(); downloadText('ban-co-mo-config.json', $('x_json').value, 'application/json'); });
+  $('x_playBaked').addEventListener('click', function(){
+    var api=playCfgApi();
+    var cfg=api ? api.normalize(loadCfg().PLAY || api.get()) : (loadCfg().PLAY || {});
+    var txt='/* Bàn Cờ Mở — cấu hình chơi thử đã nhúng (do admin xuất từ admin.html).\n   Thay file play-config.baked.js trên hosting bằng file này để áp dụng cho mọi khách. */\nwindow.BCM_PLAY_CONFIG_BAKED = '+JSON.stringify(cfg,null,2)+';\n';
+    downloadText('play-config.baked.js', txt, 'application/javascript;charset=utf-8');
+  });
+  if($('pl_save')) $('pl_save').addEventListener('click', function(){
+    if(!playCfgApi()){ alert('Thiếu play-config.js, không lưu được.'); return; }
+    var cfg=readPlayForm();
+    savePlayCfg(cfg);
+    refreshPlay();
+    refreshEmbeddedPlay();
+    alert('Đã lưu cấu hình chơi thử. Cấu hình áp dụng ngay trên trình duyệt này; tải play-config.baked.js ở tab Xuất/Nhập để đưa lên web công khai.');
+  });
+  if($('pl_reset')) $('pl_reset').addEventListener('click', function(){
+    if(!confirm('Khôi phục cấu hình chơi thử mặc định?')) return;
+    if(!playCfgApi()){ alert('Thiếu play-config.js, không khôi phục được.'); return; }
+    savePlayCfg(playCfgApi().defaults());
+    refreshPlay();
+    refreshEmbeddedPlay();
+    toast('Đã khôi phục cấu hình chơi thử mặc định.');
+  });
   $('x_copy').addEventListener('click', function(){ refreshExport(); copyText($('x_json').value); });
   $('x_import').addEventListener('click', function(){ $('x_importFile').click(); });
   $('x_importFile').addEventListener('change', function(e){
@@ -4483,7 +4710,7 @@ SOFTWARE.`,Ke='"Noto Serif CJK SC","Noto Serif SC","Noto Sans CJK SC","KaiTi","S
     }
   }
 
-  function refreshAll(){ refreshSettings(); renderProducts(); renderDiscounts(); renderOrders(); refreshExport(); }
+  function refreshAll(){ refreshSettings(); refreshPlay(); renderProducts(); renderDiscounts(); renderOrders(); refreshExport(); }
 
   // expose for footer link
   window.BCM_ADMIN_OPEN = openAdmin;

@@ -243,7 +243,11 @@
   }
 
   function positionKey(board, redToMove) {
-    return board.join('') + (redToMove ? ' r' : ' b');
+    // Phải giữ cả ô trống ('.'): nếu bỏ ô trống, hai thế cờ khác nhau trong cùng
+    // một hàng sẽ cho cùng một chuỗi và bị nhận nhầm là lặp thế (báo Hòa oan).
+    var out = '';
+    for (var i = 0; i < board.length; i++) out += board[i] || '.';
+    return out + (redToMove ? ' r' : ' b');
   }
 
   return {

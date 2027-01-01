@@ -1,0 +1,181 @@
+/* Bàn Cờ Mở — cấu hình chơi thử dùng chung cho shop, Cờ Tướng và Cờ Úp.
+   Thứ tự ưu tiên: mặc định -> play-config.baked.js -> localStorage (admin đang chỉnh trên máy). */
+(function (root) {
+  'use strict';
+
+  var DEFAULT_XQ_LEVELS = [
+    { label: 'Dễ', go: 'go depth 5', multipv: 5, margin: 200 },
+    { label: 'Vừa', go: 'go depth 8', multipv: 3, margin: 60 },
+    { label: 'Khó', go: 'go movetime 1000', multipv: 1, margin: 0 },
+    { label: 'Rất khó', go: 'go movetime 3000', multipv: 1, margin: 0 }
+  ];
+
+  var DEFAULT_JQ_LEVELS = [
+    { label: 'Dễ', depth: 3, time: 900, quiescence: 2, worlds: 2, jieqiTime: 900 },
+    { label: 'Vừa', depth: 5, time: 2200, quiescence: 3, worlds: 4, jieqiTime: 2200 },
+    { label: 'Khó', depth: 7, time: 5000, quiescence: 4, worlds: 6, jieqiTime: 4500 },
+    { label: 'Rất khó', depth: 9, time: 9000, quiescence: 5, worlds: 10, jieqiTime: 9000 }
+  ];
+
+  var DEFAULTS = {
+    enabled: true,
+    defaultMode: 'xiangqi',
+    title: 'Chơi thử Cờ Tướng & Cờ Úp',
+    subtitle: 'Đấu với AI ngay trên trình duyệt — Cờ Tướng Pikafish và Cờ Úp (Jieqi), cùng giao diện bàn cờ gỗ đẹp mắt.',
+    timeLimits: [0, 600, 300],
+    xiangqi: {
+      enabled: true,
+      defaultLevel: 1,
+      defaultTime: 0,
+      hintsDefault: true,
+      soundDefault: true,
+      showWdl: true,
+      bookEnabled: true,
+      levels: DEFAULT_XQ_LEVELS
+    },
+    jieqi: {
+      enabled: true,
+      defaultLevel: 1,
+      defaultTime: 0,
+      hintsDefault: true,
+      soundDefault: true,
+      levels: DEFAULT_JQ_LEVELS
+    }
+  };
+
+  function clone(v) { return JSON.parse(JSON.stringify(v)); }
+  function isObj(v) { return !!v && typeof v === 'object' && !Array.isArray(v); }
+  function str(v, def, max) {
+    v = (v == null ? '' : String(v)).trim();
+    if (!v) return def;
+    return v.length > (max || 160) ? v.slice(0, max || 160) : v;
+  }
+  function num(v, def, min, max) {
+    v = Number(v);
+    if (!isFinite(v)) return def;
+    v = Math.round(v);
+    if (v < min) return min;
+    if (v > max) return max;
+    return v;
+  }
+  function bool(v, def) {
+    return v === true ? true : v === false ? false : def;
+  }
+  function merge(base, over) {
+    var out = Array.isArray(base) ? base.slice() : Object.assign({}, base);
+    if (!isObj(over)) return out;
+    Object.keys(over).forEach(function (k) {
+      if (isObj(over[k]) && isObj(out[k])) out[k] = merge(out[k], over[k]);
+      else out[k] = over[k];
+    });
+    return out;
+  }
+  function normalizeTimes(arr) {
+    var src = Array.isArray(arr) ? arr : DEFAULTS.timeLimits;
+    var out = [];
+    for (var i = 0; i < src.length && out.length < 4; i++) {
+      var n = Number(src[i]);
+      if (!isFinite(n)) continue;
+      n = Math.max(0, Math.min(7200, Math.round(n)));
+      if (out.indexOf(n) < 0) out.push(n);
+    }
+    if (!out.length) out = DEFAULTS.timeLimits.slice();
+    return out;
+  }
+  function normalizeXQLevel(l, i) {
+    var d = DEFAULT_XQ_LEVELS[i] || DEFAULT_XQ_LEVELS[DEFAULT_XQ_LEVELS.length - 1];
+    l = isObj(l) ? l : {};
+    var go = str(l.go, d.go, 80);
+    if (go.indexOf('go ') !== 0) go = d.go;
+    return {
+      label: str(l.label, d.label, 24),
+      go: go,
+      multipv: num(l.multipv, d.multipv, 1, 12),
+      margin: num(l.margin, d.margin, 0, 3000)
+    };
+  }
+  function normalizeJQLevel(l, i) {
+    var d = DEFAULT_JQ_LEVELS[i] || DEFAULT_JQ_LEVELS[DEFAULT_JQ_LEVELS.length - 1];
+    l = isObj(l) ? l : {};
+    return {
+      label: str(l.label, d.label, 24),
+      depth: num(l.depth, d.depth, 1, 12),
+      time: num(l.time, d.time, 100, 30000),
+      quiescence: num(l.quiescence, d.quiescence, 0, 8),
+      worlds: num(l.worlds, d.worlds, 1, 30),
+      jieqiTime: num(l.jieqiTime, d.jieqiTime, 100, 30000)
+    };
+  }
+  function normalizeLevels(levels, type) {
+    var base = type === 'jieqi' ? DEFAULT_JQ_LEVELS : DEFAULT_XQ_LEVELS;
+    var src = Array.isArray(levels) ? levels : [];
+    var out = [];
+    for (var i = 0; i < 4; i++) {
+      out.push(type === 'jieqi' ? normalizeJQLevel(src[i], i) : normalizeXQLevel(src[i], i));
+    }
+    return out.length ? out : clone(base);
+  }
+  function normalize(raw) {
+    var src = isObj(raw) ? raw : {};
+    var cfg = merge(clone(DEFAULTS), src);
+    cfg.enabled = bool(src.enabled, true);
+    cfg.defaultMode = src.defaultMode === 'jieqi' ? 'jieqi' : 'xiangqi';
+    if (src.defaultMode !== 'jieqi' && src.defaultMode !== 'xiangqi') cfg.defaultMode = 'xiangqi';
+    cfg.title = str(src.title, DEFAULTS.title, 90);
+    cfg.subtitle = str(src.subtitle, DEFAULTS.subtitle, 420);
+    cfg.timeLimits = normalizeTimes(src.timeLimits);
+
+    var xq = isObj(src.xiangqi) ? src.xiangqi : {};
+    cfg.xiangqi = {
+      enabled: bool(xq.enabled, true),
+      hintsDefault: bool(xq.hintsDefault, true),
+      soundDefault: bool(xq.soundDefault, true),
+      showWdl: bool(xq.showWdl, true),
+      bookEnabled: bool(xq.bookEnabled, true),
+      levels: normalizeLevels(xq.levels, 'xiangqi')
+    };
+    cfg.xiangqi.defaultLevel = num(xq.defaultLevel, 1, 0, cfg.xiangqi.levels.length - 1);
+    var xqTime = num(xq.defaultTime, 0, 0, 7200);
+    cfg.xiangqi.defaultTime = cfg.timeLimits.indexOf(xqTime) >= 0 ? xqTime : cfg.timeLimits[0];
+
+    var jq = isObj(src.jieqi) ? src.jieqi : {};
+    cfg.jieqi = {
+      enabled: bool(jq.enabled, true),
+      hintsDefault: bool(jq.hintsDefault, true),
+      soundDefault: bool(jq.soundDefault, true),
+      levels: normalizeLevels(jq.levels, 'jieqi')
+    };
+    cfg.jieqi.defaultLevel = num(jq.defaultLevel, 1, 0, cfg.jieqi.levels.length - 1);
+    var jqTime = num(jq.defaultTime, 0, 0, 7200);
+    cfg.jieqi.defaultTime = cfg.timeLimits.indexOf(jqTime) >= 0 ? jqTime : cfg.timeLimits[0];
+
+    return cfg;
+  }
+  function get() {
+    var raw = null;
+    try {
+      if (isObj(root.BCM_PLAY_CONFIG_BAKED)) raw = merge(raw || {}, root.BCM_PLAY_CONFIG_BAKED);
+    } catch (e) {}
+    try {
+      var admin = JSON.parse(root.localStorage && root.localStorage.getItem('bcm_admin_config_v1') || 'null');
+      if (admin && isObj(admin.PLAY)) raw = merge(raw || {}, admin.PLAY);
+    } catch (e2) {}
+    return normalize(raw);
+  }
+  function signature(cfg) {
+    var text = JSON.stringify(cfg);
+    var h = 2166136261;
+    for (var i = 0; i < text.length; i++) {
+      h ^= text.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return (h >>> 0).toString(36);
+  }
+
+  root.BCMPlayConfig = {
+    defaults: function () { return clone(DEFAULTS); },
+    normalize: normalize,
+    get: get,
+    signature: signature
+  };
+})(typeof window !== 'undefined' ? window : globalThis);

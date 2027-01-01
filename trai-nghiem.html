@@ -358,7 +358,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
         </div>
 
         <!-- Tỷ lệ thắng / hòa / thua -->
-        <div class="wdl" aria-label="Tỷ lệ thắng hòa thua">
+        <div class="wdl" id="wdl" aria-label="Tỷ lệ thắng hòa thua">
           <span id="wdlWin">Tỷ lệ thắng</span>
           <div class="wdl-track" aria-hidden="true"><i id="wdlBarW"></i><i id="wdlBarD"></i><i id="wdlBarL"></i></div>
           <span id="wdlRest">chờ Pikafish tính…</span>
@@ -417,6 +417,8 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
   </div>
 </div>
 
+<script src="play-config.baked.js"></script>
+<script src="play-config.js"></script>
 <script src="xiangqi-rules.js"></script>
 <script src="engine/opening-book.js"></script>
 <script>
@@ -436,13 +438,28 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
   };
   var PIECE_ORDER = { K: 0, A: 1, B: 2, N: 3, R: 4, C: 5, P: 6, k: 0, a: 1, b: 2, n: 3, r: 4, c: 5, p: 6 };
 
-  var LEVELS = [
+  var PLAY = (window.BCMPlayConfig && window.BCMPlayConfig.get) ? window.BCMPlayConfig.get() : {
+    enabled: true, defaultMode: 'xiangqi', title: 'Chơi thử miễn phí', subtitle: '', timeLimits: [0, 600, 300],
+    xiangqi: {
+      enabled: true, defaultLevel: 1, defaultTime: 0, hintsDefault: true, soundDefault: true, showWdl: true, bookEnabled: true,
+      levels: [
+        { label: 'Dễ', go: 'go depth 5', multipv: 5, margin: 200 },
+        { label: 'Vừa', go: 'go depth 8', multipv: 3, margin: 60 },
+        { label: 'Khó', go: 'go movetime 1000', multipv: 1, margin: 0 },
+        { label: 'Rất khó', go: 'go movetime 3000', multipv: 1, margin: 0 }
+      ]
+    },
+    jieqi: { enabled: true, defaultLevel: 1, defaultTime: 0, hintsDefault: true, soundDefault: true, levels: [] }
+  };
+  var XCFG = PLAY.xiangqi || {};
+  var LEVELS = (Array.isArray(XCFG.levels) && XCFG.levels.length) ? XCFG.levels : [
     { label: 'Dễ', go: 'go depth 5', multipv: 5, margin: 200 },
     { label: 'Vừa', go: 'go depth 8', multipv: 3, margin: 60 },
     { label: 'Khó', go: 'go movetime 1000', multipv: 1, margin: 0 },
     { label: 'Rất khó', go: 'go movetime 3000', multipv: 1, margin: 0 }
   ];
-  var TIME_LIMITS = [0, 600, 300];
+  var TIME_LIMITS = (Array.isArray(PLAY.timeLimits) && PLAY.timeLimits.length) ? PLAY.timeLimits : [0, 600, 300];
+  var CFG_SIG = (window.BCMPlayConfig && window.BCMPlayConfig.signature) ? window.BCMPlayConfig.signature(PLAY) : (JSON.stringify(LEVELS) + '|' + JSON.stringify(TIME_LIMITS));
   var OVER = {
     mate: ['絕殺', 'Chiếu bí'],
     stalemate: ['困斃', 'Hết nước đi'],
@@ -462,19 +479,35 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
   function opp(side) { return side === 'r' ? 'b' : 'r'; }
 
   /* ---------------- Cài đặt đã lưu ---------------- */
+  function defaultLevelFromCfg() {
+    var n = Number(XCFG.defaultLevel);
+    return (n >= 0 && n < LEVELS.length) ? Math.floor(n) : Math.min(1, LEVELS.length - 1);
+  }
+  function defaultTimeFromCfg() {
+    var n = Number(XCFG.defaultTime);
+    return TIME_LIMITS.indexOf(n) >= 0 ? n : TIME_LIMITS[0];
+  }
   function loadPrefs() {
     var s = {};
     try { s = JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}') || {}; } catch (e) {}
+    var level = (typeof s.level === 'number' && s.level >= 0 && s.level < LEVELS.length) ? Math.floor(s.level) : defaultLevelFromCfg();
+    var timeLimit = TIME_LIMITS.indexOf(s.timeLimit) >= 0 ? s.timeLimit : defaultTimeFromCfg();
+    if (s.cfgSig && s.cfgSig !== CFG_SIG) {
+      level = defaultLevelFromCfg();
+      timeLimit = defaultTimeFromCfg();
+    }
     return {
       human: s.human === 'b' ? 'b' : 'r',
-      sound: s.sound !== false,
-      arrow: s.arrow !== false,
-      level: (typeof s.level === 'number' && s.level >= 0 && s.level < LEVELS.length) ? Math.floor(s.level) : 1,
-      timeLimit: TIME_LIMITS.indexOf(s.timeLimit) >= 0 ? s.timeLimit : 0
+      sound: typeof s.sound === 'boolean' ? s.sound : (XCFG.soundDefault !== false),
+      arrow: typeof s.arrow === 'boolean' ? s.arrow : (XCFG.hintsDefault !== false),
+      level: level,
+      timeLimit: timeLimit,
+      cfgSig: CFG_SIG
     };
   }
   var prefs = loadPrefs();
   function savePrefs() {
+    prefs.cfgSig = CFG_SIG;
     try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(prefs)); } catch (e) {}
   }
 
@@ -944,6 +977,8 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
   }
   function renderChrome() {
     var eng = engineSide();
+    var wdlEl = $('wdl');
+    if (wdlEl) wdlEl.style.display = XCFG.showWdl === false ? 'none' : '';
     $('topSub').textContent = 'Quân ' + (eng === 'r' ? 'Đỏ' : 'Đen') + ' · ' + LEVELS[state.level].label;
     $('botSub').textContent = 'Quân ' + (state.human === 'r' ? 'Đỏ' : 'Đen');
     $('topDot').classList.toggle('on', !state.over && state.turn === eng);
@@ -1409,7 +1444,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
     var startedAt = Date.now();
 
     // Sách khai cuộc cho quân Đen (khi bật gợi ý để tỷ lệ thắng được cập nhật sau đó)
-    if (state.arrow && state.level !== 0 && side === 'b' && window.XQ_BOOK) {
+    if (XCFG.bookEnabled !== false && state.level !== 0 && side === 'b' && window.XQ_BOOK) {
       var entry = window.XQ_BOOK[state.uci.join(' ')];
       if (entry && entry.length) {
         var bookMove = pickBookMove(entry);
@@ -1697,6 +1732,39 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
   }, 1000);
 
   /* ---------------- Khởi động ---------------- */
+  function escHtml(text) {
+    return String(text == null ? '' : text).replace(/[&<>"']/g, function (ch) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch];
+    });
+  }
+  function timeLimitLabel(sec) {
+    if (!sec) return 'Không giới hạn';
+    if (sec % 60 === 0) return (sec / 60) + ' phút';
+    var m = Math.floor(sec / 60), s = sec % 60;
+    return (m ? m + ' phút ' : '') + s + ' giây';
+  }
+  function initSettingsUI() {
+    var lvRow = document.querySelector('.set-row [data-level]');
+    if (lvRow && lvRow.parentNode) {
+      lvRow.parentNode.innerHTML = LEVELS.map(function (lv, i) {
+        return '<button type="button" class="opt" data-level="' + i + '">' + escHtml(lv.label) + '</button>';
+      }).join('');
+    }
+    var tmRow = document.querySelector('.set-row [data-time]');
+    if (tmRow && tmRow.parentNode) {
+      tmRow.parentNode.innerHTML = TIME_LIMITS.map(function (sec) {
+        return '<button type="button" class="opt" data-time="' + sec + '">' + escHtml(timeLimitLabel(sec)) + '</button>';
+      }).join('');
+    }
+  }
+  function showDisabled() {
+    $('loadTitle').textContent = 'Cờ Tướng đang tạm đóng';
+    $('loadSub').textContent = 'Bản chơi thử Cờ Tướng chưa được bật. Bạn quay lại sau hoặc nhắn Zalo 0339 785 919 nhé.';
+    $('loadBar').parentNode.style.display = 'none';
+    $('loadPct').style.display = 'none';
+    $('btnRetry').hidden = true;
+    $('loading').hidden = false;
+  }
   function onEngineReady() {
     engineReady = true;
     engineFailed = false;
@@ -1715,7 +1783,12 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
   window.addEventListener('resize', layout);
   window.addEventListener('orientationchange', layout);
   layout();
+  initSettingsUI();
 
+  if (PLAY.enabled === false || XCFG.enabled === false) {
+    showDisabled();
+    return;
+  }
   newGame();
   engine.start();
 })();

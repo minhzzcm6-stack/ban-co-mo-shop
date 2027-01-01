@@ -12,6 +12,15 @@
 - Các file `engine-worker.js` và phần giao diện `trai-nghiem.html`, `xiangqi-rules.js`
   do Bàn Cờ Mở tự viết, không phải mã nguồn của chaphet.space.
 
+# Engine Cờ Úp trong `engine/`
+
+- **Jieqi engine** `jieqi-engine.js` (Cờ Úp / Jieqi): đóng gói lại từ engine mã nguồn mở
+  [yingwang/chinese_chess](https://github.com/yingwang/chinese_chess) (giấy phép **MIT**),
+  bổ sung phần tìm kiếm nhiều thế giới ẩn và tối ưu độ mạnh cho Bàn Cờ Mở.
+- Giao diện `trai-nghiem-co-up.html`, cấu hình `play-config.js`, `play-embed.js` và
+  hai trang chơi thử do Bàn Cờ Mở tự viết, không sao chép mã nguồn hay tài nguyên
+  từ chaphet.space.
+
 Nguồn tham khảo công khai:
 - Pikafish: https://github.com/official-pikafish/Pikafish
 - Fairy-Stockfish NNUE: https://github.com/fairy-stockfish/Fairy-Stockfish-NNUE/releases/tag/xiangqi-c07e94a5c7cb

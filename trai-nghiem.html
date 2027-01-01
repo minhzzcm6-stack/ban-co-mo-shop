@@ -359,7 +359,7 @@ h1,h2,h3,p{margin:0}
         </ol>
       </div>
       <p class="legal">
-        Engine <strong>KuihuaFish</strong> (bản sửa từ Pikafish 2026-09-06) phát hành theo GPL-3.0; mạng neural Xiangqi theo CC0.
+        Engine <strong>KuihuaFish</strong> (bản sửa từ Pikafish 2026-09-06) phát hành theo GPL-3.0; mạng neural Xiangqi theo CC0; sách khai cuộc tự sinh bằng engine.
         Mã nguồn &amp; giấy phép: <a href="engine/licenses/GPL-3.0.md">GPL-3.0</a> ·
         <a href="engine/licenses/ENGINE-SOURCE.md">nguồn engine</a> ·
         <a href="engine/licenses/NNUE-LICENSE.md">giấy phép NNUE</a>.
@@ -369,6 +369,7 @@ h1,h2,h3,p{margin:0}
 </div>
 
 <script src="xiangqi-rules.js"></script>
+<script src="engine/opening-book.js"></script>
 <script>
 (function () {
   'use strict';
@@ -383,10 +384,10 @@ h1,h2,h3,p{margin:0}
   };
   var PIECE_ORDER = { K: 0, A: 1, B: 2, N: 3, R: 4, C: 5, P: 6, k: 0, a: 1, b: 2, n: 3, r: 4, c: 5, p: 6 };
   var LEVELS = [
-    { id: 'easy',  label: 'Dễ',     depth: 4, movetime: null, multipv: 5, margin: 190 },
-    { id: 'med',   label: 'Vừa',    depth: 8, movetime: null, multipv: 3, margin: 70 },
-    { id: 'hard',  label: 'Khó',    depth: null, movetime: 1200, multipv: 1, margin: 0 },
-    { id: 'vhard', label: 'Rất khó', depth: null, movetime: 3000, multipv: 1, margin: 0 }
+    { id: 'easy',  label: 'Dễ',     depth: 5, movetime: null, multipv: 5, margin: 180 },
+    { id: 'med',   label: 'Vừa',    depth: null, movetime: 1200, multipv: 1, margin: 0 },
+    { id: 'hard',  label: 'Khó',    depth: null, movetime: 2500, multipv: 1, margin: 0 },
+    { id: 'vhard', label: 'Rất khó', depth: null, movetime: 5000, multipv: 1, margin: 0 }
   ];
   var ZALO = 'https://zalo.me/0339785919';
 
@@ -928,12 +929,47 @@ h1,h2,h3,p{margin:0}
     return pool[Math.floor(Math.random() * pool.length)].move;
   }
 
+  function pickBookMove(entry) {
+    // entry: [[uci, weight], ...]
+    var total = 0;
+    var valid = [];
+    for (var i = 0; i < entry.length; i++) {
+      var uci = entry[i][0], w = Math.max(1, entry[i][1] || 1);
+      var parsed = XQ.uciToMove(uci);
+      var legal = XQ.legalMovesFrom(board, parsed.fr, parsed.fc);
+      var mv = legal.filter(function (m) { return XQ.sameMove(m, parsed); })[0];
+      if (mv) { valid.push({ mv: mv, w: w }); total += w; }
+    }
+    if (!valid.length) return null;
+    var r = Math.random() * total;
+    for (var j = 0; j < valid.length; j++) {
+      r -= valid[j].w;
+      if (r <= 0) return valid[j].mv;
+    }
+    return valid[valid.length - 1].mv;
+  }
+
   function scheduleEngine() {
     engineThinking = true;
     updateStatus();
     var myGen = generation;
     var level = LEVELS.filter(function (l) { return l.id === levelId; })[0] || LEVELS[1];
     var stmRed = false; // máy luôn cầm Đen trong bản này
+
+    // Sách khai cuộc (opening book): trả lời ngay nếu thế cờ còn trong sách.
+    var bookEntry = (levelId !== 'easy' && window.XQ_BOOK) ? window.XQ_BOOK[historyUci.join(' ')] : null;
+    if (bookEntry && bookEntry.length) {
+      var bookMove = pickBookMove(bookEntry);
+      if (bookMove) {
+        setTimeout(function () {
+          if (myGen !== generation || !engineThinking || gameOver) return;
+          engineThinking = false;
+          commitMove(bookMove);
+          afterMove();
+        }, 260 + Math.round(Math.random() * 220));
+        return;
+      }
+    }
 
     engine.search(historyUci.slice(), {
       depth: level.depth,
@@ -1063,7 +1099,7 @@ h1,h2,h3,p{margin:0}
       hintPending = true;
       $('btnHint').disabled = true;
       setStatus('Đang tìm nước hay…');
-      engine.search(historyUci.slice(), { depth: 11, multipv: 1 }).then(function (res) {
+      engine.search(historyUci.slice(), { movetime: 1000, multipv: 1 }).then(function (res) {
         hintPending = false;
         $('btnHint').disabled = false;
         if (!res || !res.move || turn !== 'r' || gameOver) { updateStatus(); return; }

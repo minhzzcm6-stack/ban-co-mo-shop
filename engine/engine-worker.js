@@ -93,7 +93,7 @@ async function init() {
     try { engine.FS.unlink(NET_NAME); } catch (e) {}
 
     engine.postMessage('uci');
-    engine.postMessage('setoption name Hash value 32');
+    engine.postMessage('setoption name Hash value 64');
     post({ type: 'ready', simd: SIMD, build: BUILD });
 
     while (pending.length) send(pending.shift());

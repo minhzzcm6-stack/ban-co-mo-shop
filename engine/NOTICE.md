@@ -6,6 +6,9 @@
   - Bản WASM + file glue `kuihuafish*.js/.wasm` được phân phối theo GPL-3.0; không có bảo hành.
 - **Mạng neural** `xiangqi-net.data` (giải nén thành `xiangqi-c07e94a5c7cb.nnue`):
   - Do nhóm Pikafish huấn luyện, phát hành **CC0 1.0**; xem `licenses/NNUE-LICENSE.md`.
+- **Sách khai cuộc** `opening-book.js`: do Bàn Cờ Mở tự sinh bằng chính engine
+  KuihuaFish ở độ sâu 15–18 (184 thế cờ, chỉ giữ nước trong ngưỡng điểm), không chép
+  từ sách có bản quyền.
 - Các file `engine-worker.js` và phần giao diện `trai-nghiem.html`, `xiangqi-rules.js`
   do Bàn Cờ Mở tự viết, không phải mã nguồn của chaphet.space.
 

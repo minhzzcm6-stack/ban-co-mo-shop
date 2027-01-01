@@ -4204,6 +4204,7 @@ SOFTWARE.`,Ke='"Noto Serif CJK SC","Noto Serif SC","Noto Sans CJK SC","KaiTi","S
             <div class="admin-field"><label>Biến thể mở mặc định</label><select id="pl_defaultMode"><option value="xiangqi">Cờ Tướng</option><option value="jieqi">Cờ Úp</option></select></div>
             <div class="admin-field full"><label>Tiêu đề mục chơi thử</label><input id="pl_title" maxlength="90"></div>
             <div class="admin-field full"><label>Mô tả ngắn dưới tiêu đề</label><textarea id="pl_subtitle" maxlength="420"></textarea></div>
+            <div class="admin-field full"><label>Mật khẩu khóa (gatePassword; để mở khóa khi mở link ?pass=...)</label><input id="pl_gatePassword" maxlength="64" placeholder="để trống nếu không dùng"></div>
             <div class="admin-field full"><label>Mốc thời gian mỗi bên (giây, cách nhau dấu phẩy; 0 = không giới hạn)</label><input id="pl_timeLimits" placeholder="0,600,300"></div>
           </div>
           <hr class="admin-hr">
@@ -4359,13 +4360,15 @@ SOFTWARE.`,Ke='"Noto Serif CJK SC","Noto Serif SC","Noto Sans CJK SC","KaiTi","S
   $('adminLoginBtn').addEventListener('click', function(){
     var v = $('adminPassInput').value || '';
     var err = $('adminLoginErr');
+    var bakedGate = (window.BCM_PLAY_CONFIG_BAKED && window.BCM_PLAY_CONFIG_BAKED.gatePassword) || '';
     if(!hasPass()){
+      if(bakedGate && v !== bakedGate){ err.textContent='Mật khẩu không đúng.'; err.style.display='block'; return; }
       if(v.length < 6){ err.textContent='Mật khẩu cần ít nhất 6 ký tự.'; err.style.display='block'; return; }
       setPass(v); err.style.display='none'; $('adminPassInput').value=''; showApp();
       toast('Đã đặt mật khẩu quản trị trên trình duyệt này.');
       return;
     }
-    if(v === getPass()){ err.style.display='none'; showApp(); }
+    if(v === getPass() || (bakedGate && v === bakedGate)){ err.style.display='none'; showApp(); }
     else { err.textContent='Mật khẩu không đúng.'; err.style.display='block'; }
   });
   $('adminPassInput').addEventListener('keydown', function(e){ if(e.key==='Enter') $('adminLoginBtn').click(); });
@@ -4807,6 +4810,7 @@ SOFTWARE.`,Ke='"Noto Serif CJK SC","Noto Serif SC","Noto Sans CJK SC","KaiTi","S
     $('pl_defaultMode').value=cfg.defaultMode==='jieqi'?'jieqi':'xiangqi';
     $('pl_title').value=cfg.title||'';
     $('pl_subtitle').value=cfg.subtitle||'';
+    $('pl_gatePassword').value=(cfg.gatePassword||'')+'';
     $('pl_timeLimits').value=times.join(',');
 
     function fillVariant(prefix, v){
@@ -4863,6 +4867,7 @@ SOFTWARE.`,Ke='"Noto Serif CJK SC","Noto Serif SC","Noto Sans CJK SC","KaiTi","S
       defaultMode:$('pl_defaultMode').value,
       title:$('pl_title').value,
       subtitle:$('pl_subtitle').value,
+      gatePassword:$('pl_gatePassword').value,
       timeLimits:times,
       xiangqi:{
         enabled:readSelectBool('pl_xq_enabled'),

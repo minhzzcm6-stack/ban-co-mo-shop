@@ -19,6 +19,7 @@
 
   var DEFAULTS = {
     enabled: true,
+    gatePassword: '',
     defaultMode: 'xiangqi',
     title: 'Chơi thử Cờ Tướng & Cờ Úp',
     subtitle: 'Đấu với AI ngay trên trình duyệt — Cờ Tướng Pikafish và Cờ Úp (Jieqi), cùng giao diện bàn cờ gỗ đẹp mắt.',
@@ -125,6 +126,7 @@
     if (src.defaultMode !== 'jieqi' && src.defaultMode !== 'xiangqi') cfg.defaultMode = 'xiangqi';
     cfg.title = str(src.title, DEFAULTS.title, 90);
     cfg.subtitle = str(src.subtitle, DEFAULTS.subtitle, 420);
+    cfg.gatePassword = str(src.gatePassword, DEFAULTS.gatePassword, 64);
     cfg.timeLimits = normalizeTimes(src.timeLimits);
 
     var xq = isObj(src.xiangqi) ? src.xiangqi : {};
@@ -189,6 +191,18 @@
     if (lock.master) cfg.enabled = false;
     if (lock.xiangqi && cfg.xiangqi) cfg.xiangqi.enabled = false;
     if (lock.jieqi && cfg.jieqi) cfg.jieqi.enabled = false;
+    // Mật khóa (gatePassword): khi URL có ?pass=<đúng> thì mở khóa tuyệt đối.
+    var gp = cfg.gatePassword || '';
+    if (gp) {
+      try {
+        var __pass = new URLSearchParams(location.search).get('pass');
+        if (__pass === gp) {
+          cfg.enabled = true;
+          if (cfg.xiangqi) cfg.xiangqi.enabled = true;
+          if (cfg.jieqi) cfg.jieqi.enabled = true;
+        }
+      } catch (e) {}
+    }
     return cfg;
   }
   function signature(cfg) {

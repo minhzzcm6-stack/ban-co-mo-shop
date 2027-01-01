@@ -1789,11 +1789,37 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
     card.style.cssText = 'max-width:430px;width:100%;text-align:center;color:#fff8ea;background:rgba(47,33,25,.94);border:1px solid rgba(224,165,38,.45);border-radius:22px;padding:30px 24px;box-shadow:0 30px 80px rgba(0,0,0,.55);';
     card.innerHTML =
       '<div style="font-size:46px;line-height:1;margin-bottom:12px">🔒</div>' +
-      '<h1 style="margin:0 0 10px;font-size:22px;font-weight:800;color:#f0c45a">Đang tạm khóa ' + name + '</h1>' +
-      '<p style="margin:0 0 18px;font-size:14.5px;line-height:1.65;color:#e7d8bf">Chủ cửa hàng đã tạm khóa phần chơi thử này trên <strong>mọi trình duyệt và thiết bị</strong>. Đổi trình duyệt hay xóa dữ liệu trang cũng không mở được. Vui lòng quay lại sau hoặc nhắn Zalo <a href="https://zalo.me/0339785919" target="_blank" rel="noopener" style="color:#f0c45a;font-weight:700;text-decoration:none;white-space:nowrap">0339 785 919</a> để được mở.</p>' +
+      '<h1 style="margin:0 0 10px;font-size:22px;font-weight:800;color:#f0c45a">Admin đang bảo trì</h1>' +
+      '<p style="margin:0 0 14px;font-size:14.5px;line-height:1.65;color:#e7d8bf">Chức năng ' + name + ' hiện chưa mở. Đổi trình duyệt hay xóa dữ liệu trang cũng không mở được. Vui lòng quay lại sau, nhắn Zalo <a href="https://zalo.me/0339785919" target="_blank" rel="noopener" style="color:#f0c45a;font-weight:700;text-decoration:none;white-space:nowrap">0339 785 919</a>, hoặc nhập mật khẩu quản trị nếu bạn là chủ cửa hàng.</p>' +
+      '<div id="bcmGateBox" style="display:none;margin:0 0 16px;text-align:left;background:rgba(20,13,9,.7);border:1px solid rgba(224,165,38,.35);border-radius:14px;padding:14px">' +
+      '<label for="bcmGatePass" style="display:block;font-size:12.5px;font-weight:700;color:#f0c45a;margin-bottom:6px">Mật khẩu quản trị</label>' +
+      '<div style="display:flex;gap:8px"><input id="bcmGatePass" type="password" autocomplete="off" placeholder="Nhập mật khẩu" style="flex:1;min-width:0;padding:11px 12px;border-radius:10px;border:1px solid rgba(224,165,38,.45);background:#1b120c;color:#fff8ea;font-size:14px">' +
+      '<button id="bcmGateGo" type="button" style="padding:11px 16px;border-radius:10px;border:0;background:linear-gradient(180deg,#f0c45a,#d99a1f);color:#2a1a0c;font-weight:800;font-size:14px;cursor:pointer">Mở khóa</button></div>' +
+      '<div id="bcmGateErr" style="display:none;margin-top:8px;font-size:12.5px;color:#ff9c8a">Mật khẩu không đúng.</div></div>' +
       '<a href="./index.html" style="display:inline-block;padding:12px 22px;border-radius:999px;background:linear-gradient(180deg,#f0c45a,#d99a1f);color:#2a1a0c;font-weight:800;text-decoration:none">← Về cửa hàng Bàn Cờ Mở</a>';
     ov.appendChild(card);
     document.body.appendChild(ov);
+    var __gp = (window.BCM_PLAY_CONFIG_BAKED && window.BCM_PLAY_CONFIG_BAKED.gatePassword)
+      || (typeof PLAY !== 'undefined' && PLAY && PLAY.gatePassword) || '';
+    if (__gp) {
+      var __box = document.getElementById('bcmGateBox');
+      if (__box) __box.style.display = 'block';
+      var __inp = document.getElementById('bcmGatePass');
+      var __err = document.getElementById('bcmGateErr');
+      function __tryGate() {
+        if (__inp && __inp.value === __gp) {
+          var __u = new URL(location.href);
+          __u.searchParams.set('pass', __gp);
+          location.replace(__u.pathname + __u.search + __u.hash);
+        } else {
+          if (__err) __err.style.display = 'block';
+          if (__inp) __inp.select();
+        }
+      }
+      var __go = document.getElementById('bcmGateGo');
+      if (__go) __go.addEventListener('click', __tryGate);
+      if (__inp) __inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') __tryGate(); });
+    }
     try { document.documentElement.style.overflow = 'hidden'; } catch (e) {}
   }
   function showDisabled() {

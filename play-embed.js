@@ -80,6 +80,21 @@
       return b;
     }
 
+    function frameSrc(file) {
+      // Nếu trang hiện tại mở với ?pass=<đúng> thì nhúng cùng pass vào iframe.
+      try {
+        var gp = (root.BCMPlayConfig && root.BCMPlayConfig.get) ? (root.BCMPlayConfig.get().gatePassword || '') : '';
+        if (gp) {
+          var u = new URLSearchParams(location.search);
+          if (u.get('pass') === gp) {
+            var sep = (file.indexOf('?') >= 0) ? '&' : '?';
+            file += sep + 'pass=' + encodeURIComponent(gp);
+          }
+        }
+      } catch (e) {}
+      return file;
+    }
+
     function ensureFrame(mode) {
       if (state.frames[mode]) return state.frames[mode];
       var info = VARIANTS[mode];
@@ -88,7 +103,7 @@
       f.setAttribute('title', info.name + ' — Bàn Cờ Mở');
       f.setAttribute('loading', 'lazy');
       f.setAttribute('allow', 'fullscreen; clipboard-write');
-      f.src = info.file;
+      f.src = frameSrc(info.file);
       f.hidden = true;
       f.addEventListener('load', function () {
         f.dataset.loaded = '1';
@@ -104,7 +119,7 @@
       state.modes.forEach(function (mode) {
         var info = VARIANTS[mode];
         var a = el('a', 'play-embed-link', 'Mở ' + info.name + ' toàn màn hình ↗');
-        a.href = info.file;
+        a.href = frameSrc(info.file);
         a.target = '_blank';
         a.rel = 'noopener';
         links.appendChild(a);
@@ -159,7 +174,27 @@
         state.active = null;
         frame.hidden = true;
         notice.hidden = false;
-        notice.textContent = 'Mục chơi thử đang tạm đóng. Bạn quay lại sau hoặc nhắn Zalo 0339 785 919 nhé.';
+        notice.innerHTML = '<strong>Admin đang bảo trì</strong> — chức năng chơi thử hiện chưa mở. Đổi trình duyệt hay xóa dữ liệu cũng không mở được. Nhắn Zalo <a href="https://zalo.me/0339785919" target="_blank" rel="noopener">0339 785 919</a>.';
+        var gp = (root.BCM_PLAY_CONFIG_BAKED && root.BCM_PLAY_CONFIG_BAKED.gatePassword) || '';
+        if (gp) {
+          var box = document.createElement('span');
+          box.style.cssText = 'display:inline-flex;gap:6px;margin-top:8px;flex-wrap:wrap';
+          var inp = document.createElement('input');
+          inp.type = 'password'; inp.placeholder = 'Mật khẩu quản trị'; inp.setAttribute('aria-label', 'Mật khẩu quản trị');
+          inp.style.cssText = 'padding:6px 10px;border-radius:8px;border:1px solid #c2a88a;font-size:13px';
+          var btn = document.createElement('button');
+          btn.type = 'button'; btn.textContent = 'Mở khóa'; btn.className = 'play-link';
+          function go() {
+            if (inp.value === gp) {
+              var u = new URL(location.href);
+              u.searchParams.set('pass', gp);
+              location.replace(u.pathname + u.search + u.hash);
+            } else { inp.select(); }
+          }
+          btn.addEventListener('click', go);
+          inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') go(); });
+          box.appendChild(inp); box.appendChild(btn); notice.appendChild(box);
+        }
         links.textContent = '';
         return;
       }

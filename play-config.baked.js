@@ -1,10 +1,8 @@
-/* Bàn Cờ Mở — cấu hình chơi thử TOÀN CỤC đã deploy (do Buddy/admin xuất).
-   File này là nguồn chân lý cho MỌI khách: enabled=false => KHÓA toàn bộ chơi thử,
-   không bị localStorage của từng trình duyệt ghi đè. Để mở lại, đặt enabled=true
-   (và xiangqi.enabled / jieqi.enabled = true) rồi deploy file này.
-   Lưu ý: đây là cấu hình đầy đủ (mức AI, thời gian, gợi ý...) lấy từ mặc định đã tune. */
+/* Bàn Cờ Mở — cấu hình chơi thử TOÀN CỤC đã deploy.
+   enabled=true => MỞ cả hai trang chơi thử; false => KHÓA.
+   File là nguồn chân lý cho mọi khách, mọi trình duyệt/thiết bị/mạng/IP. */
 window.BCM_PLAY_CONFIG_BAKED = {
-  "enabled": false,
+  "enabled": true,
   "defaultMode": "xiangqi",
   "title": "Chơi thử Cờ Tướng & Cờ Úp",
   "subtitle": "Đấu với AI ngay trên trình duyệt — Cờ Tướng Pikafish và Cờ Úp (Jieqi), cùng giao diện bàn cờ gỗ đẹp mắt.",
@@ -14,7 +12,7 @@ window.BCM_PLAY_CONFIG_BAKED = {
     300
   ],
   "xiangqi": {
-    "enabled": false,
+    "enabled": true,
     "hintsDefault": true,
     "soundDefault": true,
     "showWdl": true,
@@ -50,7 +48,7 @@ window.BCM_PLAY_CONFIG_BAKED = {
     "defaultTime": 0
   },
   "jieqi": {
-    "enabled": false,
+    "enabled": true,
     "hintsDefault": true,
     "soundDefault": true,
     "maxLevel": 3,

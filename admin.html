@@ -1495,6 +1495,81 @@ ul, ol, dl, dd { margin: 0; padding: 0; }
 .admin-play-level .admin-field label { font-size: 11.5px; }
 .admin-play-sub { font-size: 12px; line-height: 1.6; color: #6b5848; margin: 4px 0 10px; }
 
+
+/* ===== QA round 2: BUG-09/10/12/14/15/17/18 polish ===== */
+.product-cover { height: 210px; }
+.product-cover .cover-photo {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 38px 14px 32px;
+  box-sizing: border-box;
+  object-fit: contain;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.product-cover.has-photo { background: linear-gradient(145deg, #2c2119 0%, #17100c 100%); }
+.product-cover.has-photo .cover-glyph { display: none; }
+.product-cover.has-photo::after { display: none; }
+.product-cover.has-photo .cover-cat {
+  background: rgba(24, 16, 11, .82);
+  border-color: rgba(255, 255, 255, .24);
+  box-shadow: 0 5px 14px rgba(0, 0, 0, .28);
+}
+.product-cover.has-photo .license-badge,
+.product-cover.has-photo .product-badge { box-shadow: 0 5px 14px rgba(0, 0, 0, .30); }
+.modal-shot {
+  margin: 16px 0 0; padding: 10px; border: 1px solid var(--line);
+  border-radius: 16px; background: #211711;
+}
+.modal-shot img {
+  display: block; width: 100%; height: auto; max-height: 440px;
+  object-fit: contain; border-radius: 10px; background: #17100c;
+}
+.modal-shot figcaption { margin-top: 8px; font-size: 11.5px; line-height: 1.5; color: #d8c6ac; text-align: center; }
+.modal-hero.has-photo .modal-glyph { opacity: .08; }
+
+@media (min-width: 861px) {
+  .play-panel {
+    max-width: 520px; display: block;
+    padding: 22px 22px 18px;
+  }
+  .play-panel > .play-embed,
+  .play-panel > #playEmbed { grid-column: auto; grid-row: auto; }
+  .play-panel > .play-foot {
+    grid-column: auto; grid-row: auto; align-self: auto;
+    margin-top: 18px; padding-top: 15px; border-top: 1px dashed var(--line-strong);
+    align-items: center; text-align: center;
+  }
+  .play-panel > noscript { grid-column: auto; }
+  .play-embed-frame { width: min(100%, 400px); }
+}
+
+.drawer-body.is-cart { padding: 0; gap: 0; overflow: hidden; }
+.cart-layout { display: flex; flex-direction: column; height: 100%; min-height: 0; }
+.cart-scroll {
+  flex: 1 1 auto; min-height: 0; overflow-y: auto;
+  padding: 17px 21px 18px; display: flex; flex-direction: column; gap: 13px;
+  -webkit-overflow-scrolling: touch;
+}
+.cart-foot {
+  flex: 0 0 auto; max-height: 50%; overflow-y: auto;
+  padding: 12px 21px 16px; background: #fbf6ec;
+  border-top: 1px solid var(--line);
+  box-shadow: 0 -10px 22px rgba(60, 40, 20, .08);
+}
+.cart-foot .cart-summary { margin: 0 0 10px; }
+.cart-foot .drawer-actions { position: static; bottom: auto; margin: 0; padding: 0; }
+.cart-foot .demo-note { margin-top: 10px; }
+.qty button:disabled { opacity: .32; cursor: not-allowed; background: transparent; }
+.nowrap { white-space: nowrap; }
+@media (max-width: 440px) {
+  .product-cover { height: 218px; }
+  .cart-scroll { padding: 15px 16px 16px; }
+  .cart-foot { padding: 11px 16px 14px; max-height: 54%; }
+}
+
 </style>
 </head>
 <body>
@@ -1533,7 +1608,7 @@ ul, ol, dl, dd { margin: 0; padding: 0; }
   </div>
   <nav class="mobile-nav" id="mobileNav" aria-label="Menu di động" hidden>
     <a href="#catalog" data-scroll="#catalog">Kho phần mềm</a>
-    <a href="#choi-thu" data-scroll="#choi-thu">Chơi thử Cờ ngửa &amp; Cờ úp</a>
+    <a href="#choi-thu" data-scroll="#choi-thu">Chơi thử Cờ Tướng &amp; Cờ Úp</a>
     <a href="#combos" data-scroll="#combos">Combo tiết kiệm</a>
     <a href="#how" data-scroll="#how">Cách nhận hàng</a>
     <a href="#licenses" data-scroll="#licenses">Giấy phép &amp; nguồn</a>
@@ -1548,9 +1623,9 @@ ul, ol, dl, dd { margin: 0; padding: 0; }
       <div class="hero-copy">
         <span class="eyebrow"><span class="eyebrow-line" aria-hidden="true"></span>Kho phần mềm cờ tướng mã nguồn mở</span>
         <h1 id="heroTitle">Tinh hoa cờ tướng,<br><em>mở</em> cho mọi người.</h1>
-        <p class="hero-lead">Tuyển chọn 22 phần mềm cờ tướng và cờ úp — engine, giao diện, ứng dụng Android, thư viện lập trình. Mã nguồn công khai, giấy phép rõ ràng, kèm gói cài đặt và hướng dẫn tiếng Việt. Chơi thử Cờ ngửa &amp; Cờ úp ngay trên trình duyệt.</p>
+        <p class="hero-lead">Tuyển chọn 22 phần mềm cờ tướng và cờ úp — engine, giao diện, ứng dụng Android, thư viện lập trình. Mã nguồn công khai, giấy phép rõ ràng, kèm gói cài đặt và hướng dẫn tiếng Việt. Chơi thử Cờ Tướng &amp; Cờ Úp ngay trên trình duyệt.</p>
         <div class="hero-cta">
-          <button class="btn btn-primary btn-lg" type="button" data-scroll="#choi-thu">Chơi thử Cờ ngửa &amp; Cờ úp <span aria-hidden="true">→</span></button>
+          <button class="btn btn-primary btn-lg" type="button" data-scroll="#choi-thu">Chơi thử Cờ Tướng &amp; Cờ Úp <span aria-hidden="true">→</span></button>
           <button class="btn btn-ghost-light btn-lg" type="button" data-scroll="#catalog">Khám phá kho phần mềm</button>
         </div>
         <p class="hero-cta-note">Miễn phí, không cần cài đặt — hoặc <button class="hero-inline-btn" type="button" data-scroll="#combos">xem combo tiết kiệm</button>.</p>
@@ -1562,7 +1637,7 @@ ul, ol, dl, dd { margin: 0; padding: 0; }
         </ul>
         <dl class="hero-stats">
           <div><dt>22</dt><dd>phần mềm tuyển chọn</dd></div>
-          <div><dt>5.265</dt><dd>sao GitHub</dd></div>
+          <div><dt id="heroStarCount">5.691</dt><dd>sao GitHub</dd></div>
           <div><dt>100%</dt><dd>mã nguồn mở</dd></div>
         </dl>
       </div>
@@ -1624,12 +1699,12 @@ ul, ol, dl, dd { margin: 0; padding: 0; }
           <p>22 dự án được chọn lọc theo giấy phép, chất lượng mã nguồn và cộng đồng. Bấm <strong>Chi tiết</strong> để xem tính năng, nguồn và license.</p>
         </div>
         <div class="catalog-tools">
-          <label class="search-box">
+          <label class="search-box" for="searchInput">
             <span class="sr-only">Tìm phần mềm</span>
             <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.2 4.2"/></svg>
             <input id="searchInput" type="search" placeholder="Tìm theo tên, tính năng..." autocomplete="off" enterkeyhint="search">
           </label>
-          <label class="sort-box">
+          <label class="sort-box" for="sortSelect">
             <span class="sr-only">Sắp xếp</span>
             <select id="sortSelect" aria-label="Sắp xếp sản phẩm">
               <option value="featured">Nổi bật</option>
@@ -1721,7 +1796,7 @@ ul, ol, dl, dd { margin: 0; padding: 0; }
       <div class="pay-callout" id="payment">
         <div class="pay-callout-head">
           <span class="pay-badge">Thanh toán</span>
-          <p><strong>Chuyển khoản: NAM Á BANK — STK 0868 908 309.</strong> Sau khi xác nhận đơn, web tự tạo <strong>mã QR VietQR + mã chuyển khoản riêng</strong> theo số điện thoại của bạn (dạng <strong>BCM……</strong>). Trang web là trang tĩnh nên đơn không tự gửi đi: sau khi chuyển khoản, hãy nhắn Zalo <a class="inline-link" href="https://zalo.me/0339785919" target="_blank" rel="noopener noreferrer">0339 785 919</a> hoặc gọi <a class="inline-link" href="tel:0339785919">0339 785 919</a> kèm mã chuyển khoản để cửa hàng xác nhận và bàn giao.</p>
+          <p><strong>Chuyển khoản: NAM Á BANK — STK 0868 908 309.</strong> Sau khi xác nhận đơn, web tự tạo <strong>mã QR VietQR + mã chuyển khoản riêng</strong> theo thông tin liên hệ của bạn (dạng <strong>BCM...</strong>); trang web là trang tĩnh nên đơn không tự gửi đi: sau khi chuyển khoản, hãy nhắn Zalo <a class="inline-link" href="https://zalo.me/0339785919" target="_blank" rel="noopener noreferrer">0339 785 919</a> hoặc gọi <a class="inline-link" href="tel:0339785919">0339 785 919</a> kèm mã chuyển khoản để cửa hàng xác nhận và bàn giao.</p>
         </div>
         <div class="pay-actions">
           <button type="button" class="btn btn-soft btn-sm" data-copy-text="0868908309" data-copy-label="số tài khoản">Sao chép STK</button>
@@ -1780,35 +1855,35 @@ ul, ol, dl, dd { margin: 0; padding: 0; }
       </div>
       <div class="faq-list">
         <details class="faq-item" open>
-          <summary>Phần mềm gốc miễn phí trên GitHub, vì sao vẫn có giá?<span class="faq-plus" aria-hidden="true"></span></summary>
+          <summary aria-expanded="true">Phần mềm gốc miễn phí trên GitHub, vì sao vẫn có giá?<span class="faq-plus" aria-hidden="true"></span></summary>
           <div class="faq-body"><p>Giá bạn thấy là <strong>phí dịch vụ</strong>: đóng gói bản cài, kiểm tra trên thiết bị, hướng dẫn cài đặt tiếng Việt và hỗ trợ 1-1. Bạn luôn có thể tự tải mã nguồn miễn phí từ liên kết GitHub của từng sản phẩm. Bàn Cờ Mở không tuyên bố sở hữu độc quyền phần mềm của tác giả.</p></div>
         </details>
         <details class="faq-item">
-          <summary>Bản chơi thử Cờ ngửa &amp; Cờ úp có phải bản đầy đủ không?<span class="faq-plus" aria-hidden="true"></span></summary>
-          <div class="faq-body"><p><strong>Không.</strong> Bản chơi thử ngay trên trang là <strong>miễn phí</strong>, chạy hoàn toàn trong trình duyệt (kể cả khi không có mạng) nhờ engine mã nguồn mở <strong>yingwang/chinese_chess</strong> (MIT) được đóng gói lại. Engine trong bản chơi thử đã được nâng cấp (tìm kiếm sâu, đánh đúng luật cờ tướng và cờ úp Jieqi) để chơi mượt trên điện thoại; vẫn nhẹ hơn các engine NNUE hàng đầu trong kho như Pikafish nhưng đủ mạnh để luyện tập nghiêm túc. Khi cần chơi nghiêm túc, phân tích sâu, giao diện đầy đủ hoặc bản cài Android, bạn chọn gói dịch vụ tương ứng trong kho.</p></div>
+          <summary aria-expanded="false">Bản chơi thử Cờ Tướng &amp; Cờ Úp có phải bản đầy đủ không?<span class="faq-plus" aria-hidden="true"></span></summary>
+          <div class="faq-body"><p><strong>Không.</strong> Bản chơi thử ngay trên trang là <strong>miễn phí</strong>, chạy hoàn toàn trong trình duyệt (kể cả khi không có mạng). Bản <strong>Cờ Tướng (Cờ ngửa)</strong> dùng engine <strong>KuihuaFish</strong> — bản sửa từ <strong>Pikafish</strong> — phát hành theo giấy phép <strong>GPL-3.0-or-later</strong>; bản <strong>Cờ Úp (Jieqi)</strong> dùng engine Jieqi được đóng gói từ <strong>yingwang/chinese_chess</strong> theo giấy phép <strong>MIT</strong>, bổ sung tìm kiếm nhiều thế giới ẩn và tối ưu cho trình duyệt. Đây là bản chơi luyện tập trực tiếp, không phải bản đầy đủ mọi tính năng phân tích của các bản GUI/engine NNUE độc lập. Khi cần phân tích sâu, giao diện đầy đủ hoặc bản cài Android, bạn chọn gói dịch vụ tương ứng trong kho.</p></div>
         </details>
         <details class="faq-item">
-          <summary>Tôi có được dùng thương mại hoặc bán lại không?<span class="faq-plus" aria-hidden="true"></span></summary>
+          <summary aria-expanded="false">Tôi có được dùng thương mại hoặc bán lại không?<span class="faq-plus" aria-hidden="true"></span></summary>
           <div class="faq-body"><p>Tùy giấy phép của từng dự án. Với <strong>MIT</strong>, bạn gần như tự do sử dụng, sửa và phân phối lại, chỉ cần giữ thông báo bản quyền. Với <strong>GPL / LGPL / AGPL</strong>, việc dùng và bán đều được phép nhưng phải tuân thủ điều kiện chia sẻ mã nguồn, giữ giấy phép gốc và không áp thêm hạn chế. Mỗi sản phẩm trên trang đều ghi rõ giấy phép và link văn bản gốc.</p></div>
         </details>
         <details class="faq-item">
-          <summary>Tôi nhận được gì sau khi đặt hàng?<span class="faq-plus" aria-hidden="true"></span></summary>
+          <summary aria-expanded="false">Tôi nhận được gì sau khi đặt hàng?<span class="faq-plus" aria-hidden="true"></span></summary>
           <div class="faq-body"><p>Sau khi cửa hàng xác nhận thanh toán qua Zalo: bộ cài đặt cho nền tảng bạn chọn, hướng dẫn cài đặt và sử dụng bằng tiếng Việt, liên kết mã nguồn cùng văn bản giấy phép gốc, và hỗ trợ cài đặt 1-1. Với phần mềm cần tự biên dịch, gói sẽ ghi rõ yêu cầu và hỗ trợ biên dịch cơ bản.</p></div>
         </details>
         <details class="faq-item">
-          <summary>Tôi thanh toán và xác nhận đơn hàng thế nào?<span class="faq-plus" aria-hidden="true"></span></summary>
+          <summary aria-expanded="false">Tôi thanh toán và xác nhận đơn hàng thế nào?<span class="faq-plus" aria-hidden="true"></span></summary>
           <div class="faq-body"><p>Bấm đặt hàng trên web để nhận <strong>mã đơn</strong>, <strong>mã chuyển khoản riêng</strong> và <strong>mã QR VietQR</strong> kèm số tiền cần trả. Quét QR hoặc chuyển khoản tới <strong>NAM Á BANK — số tài khoản 0868 908 309</strong> đúng số tiền và nội dung là mã chuyển khoản riêng. Tiếp theo, nhắn Zalo <strong>0339 785 919</strong> (hoặc gọi cùng số) kèm mã chuyển khoản để cửa hàng kiểm tra giao dịch, xác nhận và bàn giao. Lưu ý: đây là trang tĩnh, đơn hàng không tự động gửi đi và chưa có cổng thanh toán tự động.</p></div>
         </details>
         <details class="faq-item">
-          <summary>Tôi dùng điện thoại Android có chạy được không?<span class="faq-plus" aria-hidden="true"></span></summary>
-          <div class="faq-body"><p>Có. <strong>ChessFish</strong>, <strong>ChineseChess4Android</strong> và <strong>Chinese Chess (Ying Wang)</strong> là ứng dụng Android; <strong>JieqiBox</strong> và một số engine có bản Android. Các giao diện desktop như XMuli ChineseChess hay CCBridge Arena cần máy tính. Website này được tối ưu để xem và đặt hàng ngay trên điện thoại.</p></div>
+          <summary aria-expanded="false">Tôi dùng điện thoại Android có chạy được không?<span class="faq-plus" aria-hidden="true"></span></summary>
+          <div class="faq-body"><p>Có. <strong>ChessFish</strong>, <strong>ChineseChess4Android</strong>, <strong>Chinese Chess (Ying Wang)</strong> và <strong>Cờ Tướng NodeXQ Android</strong> là ứng dụng Android; <strong>JieqiBox</strong> và một số engine cũng có bản Android. Các giao diện desktop như <strong>ChineseChess (XMuli)</strong> hay CCBridge Arena cần máy tính. Website này được tối ưu để xem và đặt hàng ngay trên điện thoại.</p></div>
         </details>
         <details class="faq-item">
-          <summary>Vì sao một số phần mềm cờ tướng khác trên GitHub không có trong kho?<span class="faq-plus" aria-hidden="true"></span></summary>
+          <summary aria-expanded="false">Vì sao một số phần mềm cờ tướng khác trên GitHub không có trong kho?<span class="faq-plus" aria-hidden="true"></span></summary>
           <div class="faq-body"><p>Chúng tôi chỉ đưa vào giỏ hàng những dự án có giấy phép cho phép phân phối thương mại và điều khoản rõ ràng. Một số kho có giấy phép chưa xác định hoặc ghi thêm điều khoản hạn chế thương mại nên không được bán ở đây; bạn vẫn có thể tự tải và dùng theo điều khoản của tác giả.</p></div>
         </details>
         <details class="faq-item">
-          <summary>Chính sách hỗ trợ và hoàn phí thế nào?<span class="faq-plus" aria-hidden="true"></span></summary>
+          <summary aria-expanded="false">Chính sách hỗ trợ và hoàn phí thế nào?<span class="faq-plus" aria-hidden="true"></span></summary>
           <div class="faq-body"><p>Bạn chỉ trả phí dịch vụ (đóng gói, cài đặt, hướng dẫn, hỗ trợ); phần mềm gốc vốn miễn phí nên không có phí bản quyền. Trước khi chuyển khoản, bạn có thể nhắn Zalo <strong>0339 785 919</strong> để hỏi rõ thời gian bàn giao, cách hỗ trợ và điều kiện hoàn phí dịch vụ nếu không cài đặt được do lỗi từ phía cửa hàng.</p></div>
         </details>
       </div>
@@ -1829,7 +1904,7 @@ ul, ol, dl, dd { margin: 0; padding: 0; }
     <div class="footer-col">
       <h4>Khám phá</h4>
       <a href="#catalog" data-scroll="#catalog">Kho phần mềm</a>
-      <a href="#choi-thu" data-scroll="#choi-thu">Chơi thử Cờ ngửa &amp; Cờ úp</a>
+      <a href="#choi-thu" data-scroll="#choi-thu">Chơi thử Cờ Tướng &amp; Cờ Úp</a>
       <a href="#combos" data-scroll="#combos">Combo tiết kiệm</a>
       <a href="#how" data-scroll="#how">Cách nhận hàng</a>
     </div>
@@ -1935,13 +2010,13 @@ ul, ol, dl, dd { margin: 0; padding: 0; }
       category: 'engine',
       badge: 'Mạnh nhất',
       repo: 'official-pikafish/Pikafish',
-      stars: 2348,
+      stars: 2357,
       license: 'GPL-3.0',
       language: 'C++',
       platforms: ['Windows', 'Linux', 'macOS', 'Android'],
       price: 79000,
       tagline: 'Engine UCI cờ tướng mạnh bậc nhất',
-      desc: 'Engine cờ tướng mã nguồn mở nổi tiếng nhất hiện nay, phát triển từ Stockfish với mạng NNUE. Phân tích thế cờ sâu và tính nước đi tối ưu; không kèm giao diện nên cần ghép với GUI như XMuli ChineseChess hoặc CCBridge Arena.',
+      desc: 'Engine cờ tướng mã nguồn mở nổi tiếng nhất hiện nay, phát triển từ Stockfish với mạng NNUE. Phân tích thế cờ sâu và tính nước đi tối ưu; không kèm giao diện nên cần ghép với GUI như ChineseChess (XMuli) hoặc CCBridge Arena.',
       tags: ['UCI', 'NNUE', 'Đa nền tảng'],
       features: [
         'Giao thức UCI chuẩn, ghép được với hầu hết GUI cờ tướng',
@@ -1964,7 +2039,7 @@ ul, ol, dl, dd { margin: 0; padding: 0; }
       category: 'engine',
       badge: 'Đa biến thể',
       repo: 'fairy-stockfish/Fairy-Stockfish',
-      stars: 965,
+      stars: 969,
       license: 'GPL-3.0',
       language: 'C++',
       platforms: ['Windows', 'Linux', 'macOS', 'Android'],
@@ -2167,7 +2242,7 @@ ul, ol, dl, dd { margin: 0; padding: 0; }
       category: 'android',
       badge: 'Học cờ trên điện thoại',
       repo: 'zfdang/chinese-chess-fish-android',
-      stars: 84,
+      stars: 85,
       license: 'MIT',
       language: 'C++ / Android',
       platforms: ['Android 8+ (ARM64)'],
@@ -2230,8 +2305,8 @@ ul, ol, dl, dd { margin: 0; padding: 0; }
       language: 'Java / Kotlin',
       platforms: ['Android'],
       price: 69000,
-      tagline: 'Cờ tướng Android với Pikafish và giao diện mực – ngọc',
-      desc: 'Ứng dụng Android hiện đại: đánh với Pikafish chạy ngay trên máy qua 8 mức từ mới chơi đến trên trình độ con người, đánh giá lại từng ván, 30 bài tập tàn cuộc cổ điển và hai tông màu mực – ngọc.',
+      tagline: 'Cờ tướng Android với Pikafish và giao diện mực\u00A0– ngọc',
+      desc: 'Ứng dụng Android hiện đại: đánh với Pikafish chạy ngay trên máy qua 8 mức từ mới chơi đến trên trình độ con người, đánh giá lại từng ván, 30 bài tập tàn cuộc cổ điển và hai tông màu mực\u00A0– ngọc.',
       tags: ['Pikafish', '8 mức độ', 'Có tiếng Anh'],
       features: [
         '8 mức độ, từ người mới đến vượt trình độ con người',
@@ -2283,7 +2358,7 @@ ul, ol, dl, dd { margin: 0; padding: 0; }
       category: 'jieqi',
       badge: 'Engine cờ úp',
       repo: 'lxsgx23/AB-JChess',
-      stars: 48,
+      stars: 50,
       license: 'GPL-3.0',
       language: 'C++20',
       platforms: ['Windows', 'Linux', 'macOS', 'Android'],
@@ -2436,7 +2511,7 @@ ul, ol, dl, dd { margin: 0; padding: 0; }
     ],
     "price": 59000,
     "tagline": "GUI phân tích + autoplay/autoclick cờ tướng",
-    "desc": "TChess V1.9 bản chính thức từ GitHub (Windows x64, file .7z): giao diện cờ tướng trực quan, kết nối engine UCI/UCCI, phân tích ván, đọc PGN/XQF/CBR và tự động chơi (autoplay). Bản Linux/macOS tải tại trang GitHub của dự án.",
+    "desc": "TChess 1.9 bản chính thức từ GitHub (Windows x64, file .7z): giao diện cờ tướng trực quan, kết nối engine UCI/UCCI, phân tích ván, đọc PGN/XQF/CBR và tự động chơi (autoplay). Bản Linux/macOS tải tại trang GitHub của dự án.",
     "tags": [
         "Windows",
         "Autoplay",
@@ -2465,7 +2540,7 @@ ul, ol, dl, dd { margin: 0; padding: 0; }
     "category": "gui",
     "badge": "Tiếng Việt",
     "repo": "PaddiSoft/PaddiChess",
-    "stars": 0,
+    "stars": 12,
     "license": "AGPL-3.0",
     "language": "C++ / Qt",
     "platforms": [
@@ -2474,7 +2549,7 @@ ul, ol, dl, dd { margin: 0; padding: 0; }
     ],
     "price": 49000,
     "tagline": "GUI cờ tướng hiện đại, tiếng Việt, kèm Pikafish",
-    "desc": "Paddi Cờ Tướng v1.0.18 bản Việt hoá: giao diện cờ tướng đa nền tảng hiện đại, kết nối engine UCI (đã tích hợp sẵn Pikafish 2026-09-25), phân tích ván, chơi với máy hoặc hai người. Bản Windows x64, nhận link tải sau khi xác nhận đơn.",
+    "desc": "Paddi Cờ Tướng 1.0.18 bản Việt hoá: giao diện cờ tướng đa nền tảng hiện đại, kết nối engine UCI (đã tích hợp sẵn Pikafish 2026-09-25), phân tích ván, chơi với máy hoặc hai người. Bản Windows x64, tải trực tiếp không cần cấp quyền; bản macOS lấy tại trang GitHub.",
     "tags": [
         "Windows",
         "Tiếng Việt",
@@ -2484,7 +2559,7 @@ ul, ol, dl, dd { margin: 0; padding: 0; }
         "Giao diện tiếng Việt, dễ dùng",
         "Tích hợp sẵn Pikafish 2026-09-25",
         "Kết nối engine UCI, phân tích ván",
-        "Link tải công khai từ GitHub"
+        "Link tải công khai từ GitHub, tải trực tiếp không cần cấp quyền"
     ],
     "note": "Link tải là bản Windows x64. Bản macOS Apple Silicon có tại trang GitHub của PaddiChess.",
     "sourceUrl": "https://github.com/PaddiSoft/PaddiChess",
@@ -2503,7 +2578,7 @@ ul, ol, dl, dd { margin: 0; padding: 0; }
     "category": "jieqi",
     "badge": "Cờ úp",
     "repo": "YOLOW92/moyi-jieqi",
-    "stars": 0,
+    "stars": 2,
     "license": "GPL-3.0",
     "language": "Electron / Three.js",
     "platforms": [
@@ -2511,7 +2586,7 @@ ul, ol, dl, dd { margin: 0; padding: 0; }
     ],
     "price": 79000,
     "tagline": "Game cờ úp toàn hỗn phong cách 3D",
-    "desc": "Mặc Dịch · Cờ Úp Toàn Hỗn v2.0.0 bản tiếng Việt: game cờ úp (toàn hỗn) phong cách 3D (Three.js + Electron), có chế độ chơi thường và chế độ Roguelike, giao diện đẹp, dùng để chơi và thư giãn trên Windows.",
+    "desc": "Mặc Dịch · Cờ Úp Toàn Hỗn 2.0 bản tiếng Việt: game cờ úp (toàn hỗn) phong cách 3D (Three.js + Electron), có chế độ chơi thường và chế độ Roguelike, giao diện đẹp, dùng để chơi và thư giãn trên Windows.",
     "tags": [
         "Cờ úp",
         "Windows",
@@ -2539,7 +2614,7 @@ ul, ol, dl, dd { margin: 0; padding: 0; }
     "category": "android",
     "badge": "Mới",
     "repo": "1370028980-hash/nodexq",
-    "stars": 0,
+    "stars": 7,
     "license": "GPL-3.0",
     "language": "Java/Kotlin",
     "platforms": [
@@ -2575,7 +2650,7 @@ ul, ol, dl, dd { margin: 0; padding: 0; }
     "category": "gui",
     "badge": "Hot",
     "repo": "kinglooog/xiangqi-assistant",
-    "stars": 0,
+    "stars": 1,
     "license": "GPL-3.0",
     "language": "Python",
     "platforms": [
@@ -2738,6 +2813,12 @@ ul, ol, dl, dd { margin: 0; padding: 0; }
   let initialized = false;
   let toastTimer = null;
 
+  function resetCouponState() {
+    state.couponCode = '';
+    state.couponApplied = null;
+    state.couponError = '';
+  }
+
   /* ---------- Data helpers ---------- */
   function comboItems(combo) {
     if (combo.includes.length === 1 && combo.includes[0] === 'ALL') return PRODUCTS.slice();
@@ -2760,6 +2841,27 @@ ul, ol, dl, dd { margin: 0; padding: 0; }
     if (list.length <= 2) return list.join(' · ');
     return list.slice(0, 2).join(' · ') + ' +' + (list.length - 2);
   }
+  function productTags(p) {
+    const platformTokens = new Set();
+    (p.platforms || []).forEach(x => {
+      platformTokens.add(norm(x));
+      String(x).split(/[\s\/]+/).forEach(w => { if (w && w.length > 2) platformTokens.add(norm(w)); });
+    });
+    const categoryTokens = new Set([norm(catLabel(p.category)), norm(catShort(p.category)), norm(p.badge)]);
+    return (p.tags || []).filter(t => {
+      const n = norm(t);
+      if (!n) return false;
+      if (platformTokens.has(n) || categoryTokens.has(n)) return false;
+      for (const x of platformTokens) {
+        if (x && (n === x || n.indexOf(x + ' ') === 0 || x.indexOf(n + ' ') === 0)) return false;
+      }
+      for (const x of categoryTokens) {
+        if (x && (n === x || n.indexOf(x) !== -1 || x.indexOf(n) !== -1)) return false;
+      }
+      return true;
+    });
+  }
+
   function matchProduct(p) {
     if (state.filter !== 'all' && p.category !== state.filter) return false;
     const q = norm(state.query.trim());
@@ -2778,7 +2880,12 @@ ul, ol, dl, dd { margin: 0; padding: 0; }
     return list;
   }
   function getDiscounts(){
-    try { return (window.__BCM_DISCOUNTS__ || JSON.parse(localStorage.getItem('bcm_discounts_v1')||'[]') || []); } catch(e){ return window.__BCM_DISCOUNTS__||[]; }
+    let local = [];
+    try { local = JSON.parse(localStorage.getItem('bcm_discounts_v1') || '[]') || []; } catch (e) { local = []; }
+    const remote = Array.isArray(window.__BCM_DISCOUNTS__) ? window.__BCM_DISCOUNTS__ : [];
+    const byCode = new Map();
+    local.concat(remote).forEach(d => { if (d && d.code) byCode.set(normalizeCode(d.code), d); });
+    return Array.from(byCode.values());
   }
   function normalizeCode(s){ return String(s||'').trim().toUpperCase(); }
   function calcDiscount(subtotal, code){
@@ -2821,6 +2928,36 @@ ul, ol, dl, dd { margin: 0; padding: 0; }
     return { count, subtotal, savings, total, discountAmount, discountCode, discountInfo };
   }
 
+  function sanitizeCartLines(lines) {
+    const seen = new Set();
+    const valid = [];
+    (lines || []).forEach(x => {
+      if (!x || !x.id || !itemById(x.id) || seen.has(x.id)) return;
+      seen.add(x.id);
+      valid.push({ id: x.id, qty: 1 });
+    });
+    const combos = [];
+    valid.filter(x => comboById(x.id)).forEach(line => {
+      const combo = comboById(line.id);
+      const overlapIndex = combos.findIndex(existingLine => {
+        const existing = comboById(existingLine.id);
+        const existingIds = new Set(comboItems(existing).map(p => p.id));
+        return comboItems(combo).some(p => existingIds.has(p.id));
+      });
+      if (overlapIndex === -1) {
+        combos.push(line);
+      } else {
+        const existing = comboById(combos[overlapIndex].id);
+        if ((Number(combo.price) || 0) > (Number(existing.price) || 0)) combos[overlapIndex] = line;
+      }
+    });
+    const products = valid.filter(line => {
+      if (!productById(line.id)) return false;
+      return !combos.some(comboLine => comboItems(comboById(comboLine.id)).some(p => p.id === line.id));
+    });
+    return combos.concat(products);
+  }
+
   function loadCart() {
     try {
       if (typeof localStorage === 'undefined') return;
@@ -2828,11 +2965,11 @@ ul, ol, dl, dd { margin: 0; padding: 0; }
       if (!raw) return;
       const arr = JSON.parse(raw);
       if (!Array.isArray(arr)) return;
-      state.cart = arr
-        .filter(x => x && itemById(x.id) && Number.isFinite(Number(x.qty)) && Number(x.qty) > 0)
-        .map(x => ({ id: x.id, qty: Math.min(9, Math.max(1, Math.floor(Number(x.qty)))) }));
+      state.cart = sanitizeCartLines(arr);
+      saveCart();
     } catch (e) { state.cart = []; }
   }
+
   function saveCart() {
     try {
       if (typeof localStorage !== 'undefined') localStorage.setItem(CART_KEY, JSON.stringify(state.cart));
@@ -2852,6 +2989,7 @@ ul, ol, dl, dd { margin: 0; padding: 0; }
   function productCard(p) {
     const img = p.image ? `<img class="cover-photo" src="${esc(p.image)}" alt="${esc(p.name)}" loading="lazy" onerror="this.style.display='none';this.parentNode.classList.remove('has-photo')">` : '';
     const hasPhoto = p.image ? ' has-photo' : '';
+    const tags = productTags(p);
     return `<article class="product-card" data-card="${p.id}">
       <div class="product-cover tone-${p.tone}${hasPhoto}">
         ${img}
@@ -2868,7 +3006,7 @@ ul, ol, dl, dd { margin: 0; padding: 0; }
           <span class="meta-item">${esc(platformsShort(p))}</span>
           ${p.stars > 0 ? `<span class="meta-item meta-stars" aria-label="${p.stars} sao GitHub">★ ${esc(formatStars(p.stars))}</span>` : ''}
         </div>
-        <div class="tag-row">${p.tags.map(t => `<span class="tag">${esc(t)}</span>`).join('')}</div>
+        ${tags.length ? `<div class="tag-row">${tags.map(t => `<span class="tag">${esc(t)}</span>`).join('')}</div>` : ''}
         <div class="product-foot">
           <div class="price"><span class="price-label">Gói cài đặt</span><strong>${formatVnd(p.price)}</strong></div>
           <div class="card-actions">
@@ -2943,7 +3081,7 @@ ul, ol, dl, dd { margin: 0; padding: 0; }
     if (p.stars > 0) meta.push(['Sao GitHub', '★ ' + formatStars(p.stars)]);
     meta.push(['Nền tảng', p.platforms.join(', ')], ['Ngôn ngữ', p.language]);
     els.modalContent.innerHTML = `
-      <div class="modal-hero tone-${p.tone}">
+      <div class="modal-hero tone-${p.tone}${p.image ? ' has-photo' : ''}">
         <span class="modal-glyph" aria-hidden="true">${esc(p.cjk)}</span>
         <div class="modal-hero-info">
           <span class="modal-cat">${esc(catLabel(p.category))}</span>
@@ -2951,6 +3089,7 @@ ul, ol, dl, dd { margin: 0; padding: 0; }
         </div>
       </div>
       <div class="modal-body">
+        ${p.image ? `<figure class="modal-shot"><img src="${esc(p.image)}" alt="Ảnh chụp giao diện ${esc(p.name)}" loading="lazy" decoding="async"><figcaption>Ảnh chụp giao diện thực tế của ${esc(p.name)}</figcaption></figure>` : ''}
         <h2 id="modalTitle">${esc(p.name)}</h2>
         <p class="modal-tagline">${esc(p.tagline)}</p>
         <p class="modal-repo">github.com/${esc(p.repo)}</p>
@@ -3034,11 +3173,21 @@ ul, ol, dl, dd { margin: 0; padding: 0; }
     const isCombo = Array.isArray(item.includes);
     if (isCombo) {
       const included = comboItems(item);
-      const conflict = included.find(p => state.cart.find(x => x.id === p.id));
-      if (conflict) {
+      const productConflict = included.find(p => state.cart.find(x => x.id === p.id));
+      if (productConflict) {
         bumpCartCount();
-        showToast(`${item.name} đã gồm ${conflict.name} đang có trong giỏ. Hãy xóa món lẻ trước.`);
+        showToast(`${item.name} đã gồm ${productConflict.name} đang có trong giỏ. Hãy xóa món lẻ trước.`);
         return false;
+      }
+      for (const entry of state.cart) {
+        const existingCombo = comboById(entry.id);
+        if (!existingCombo) continue;
+        const overlap = comboItems(existingCombo).find(p => included.some(q => q.id === p.id));
+        if (overlap) {
+          bumpCartCount();
+          showToast(`${item.name} không thể thêm cùng ${existingCombo.name} vì cả hai đều gồm ${overlap.name}. Hãy xóa combo đang chọn trước.`);
+          return false;
+        }
       }
     } else {
       const comboConflict = state.cart.map(x => comboById(x.id)).find(c => c && comboItems(c).some(p => p.id === id));
@@ -3065,17 +3214,22 @@ ul, ol, dl, dd { margin: 0; padding: 0; }
     const line = state.cart.find(x => x.id === id);
     if (!line) return;
     const item = itemById(id);
-    line.qty = Math.min(9, line.qty + delta);
-    if (line.qty <= 0) state.cart = state.cart.filter(x => x.id !== id);
+    if (!item) return;
+    if (delta < 0 && line.qty <= 1) return;
+    if (delta > 0 && line.qty >= 1) {
+      showToast('Mỗi phần mềm số hoặc gói combo chỉ cần 1 bản.');
+      return;
+    }
+    line.qty = Math.max(1, Math.min(1, line.qty + delta));
     saveCart();
     updateCartUI();
     renderCartBody();
-    if (line.qty <= 0 && item) showToast(`Đã xóa ${item.name} khỏi giỏ`);
   }
 
   function removeFromCart(id) {
     const item = itemById(id);
     state.cart = state.cart.filter(x => x.id !== id);
+    if (state.cart.length === 0) resetCouponState();
     saveCart();
     updateCartUI();
     renderCartBody();
@@ -3152,9 +3306,9 @@ ul, ol, dl, dd { margin: 0; padding: 0; }
         <div class="cart-sub">${esc(sub)}</div>
         <div class="cart-controls">
           <div class="qty">
-            <button type="button" data-qty="-1" data-id="${item.id}" aria-label="Giảm số lượng ${esc(item.name)}">−</button>
+            <button type="button" data-qty="-1" data-id="${item.id}" aria-label="Giảm số lượng ${esc(item.name)}"${entry.qty <= 1 ? ' disabled aria-disabled="true"' : ''}>−</button>
             <span>${entry.qty}</span>
-            <button type="button" data-qty="1" data-id="${item.id}" aria-label="Tăng số lượng ${esc(item.name)}">+</button>
+            <button type="button" data-qty="1" data-id="${item.id}" aria-label="Tăng số lượng ${esc(item.name)}"${entry.qty >= 1 ? ' disabled aria-disabled="true"' : ''}>+</button>
           </div>
           <button type="button" class="link-danger" data-remove="${item.id}">Xóa</button>
         </div>
@@ -3185,16 +3339,23 @@ ul, ol, dl, dd { margin: 0; padding: 0; }
         ${summary}
         ${discountRow}
       </div>` : '';
-    return `<div class="cart-items">${state.cart.map(cartItemHtml).join('')}</div>
-      ${warningBox}
-      ${couponBox}
-      ${summaryBox}
-      <div class="drawer-actions">
-        <div class="sum-row total"><span>Tổng thanh toán (${t.count} mục)</span><strong>${formatVnd(t.total)}</strong></div>
-        <button class="btn btn-primary btn-block btn-lg" type="button" data-checkout>Tiến hành đặt hàng</button>
-        <button class="btn btn-outline btn-block" type="button" data-continue>Tiếp tục xem phần mềm</button>
+    const paymentNote = `<div class="demo-note"><span><strong>Thanh toán:</strong> chuyển khoản ${esc(BANK_NAME)} · STK ${esc(BANK_ACCOUNT_DISPLAY)}. Sau khi xác nhận đơn, web tạo <strong>mã QR + mã chuyển khoản riêng</strong> theo thông tin liên hệ của bạn; sau đó nhắn <span class="nowrap">Zalo ${esc(PHONE_DISPLAY)}</span> để xác nhận.</span></div>`;
+    return `<div class="cart-layout">
+      <div class="cart-scroll">
+        <div class="cart-items">${state.cart.map(cartItemHtml).join('')}</div>
+        ${warningBox}
+        ${couponBox}
       </div>
-      <div class="demo-note"><span><strong>Thanh toán:</strong> chuyển khoản ${esc(BANK_NAME)} · STK ${esc(BANK_ACCOUNT_DISPLAY)}. Sau khi xác nhận đơn, web tạo <strong>mã QR + mã chuyển khoản riêng</strong> theo số điện thoại của bạn; sau đó nhắn Zalo ${esc(PHONE_DISPLAY)} để xác nhận.</span></div>`;
+      <div class="cart-foot">
+        ${summaryBox}
+        <div class="drawer-actions">
+          <div class="sum-row total"><span>Tổng thanh toán (${t.count} mục)</span><strong>${formatVnd(t.total)}</strong></div>
+          <button class="btn btn-primary btn-block btn-lg" type="button" data-checkout>Tiến hành đặt hàng</button>
+          <button class="btn btn-outline btn-block" type="button" data-continue>Tiếp tục xem phần mềm</button>
+        </div>
+        ${paymentNote}
+      </div>
+    </div>`;
   }
 
   /* ---------- Mã chuyển khoản riêng theo số điện thoại + VietQR ---------- */
@@ -3232,11 +3393,31 @@ ul, ol, dl, dd { margin: 0; padding: 0; }
     return used;
   }
 
-  // Mã chuyển khoản riêng: BCM + 6 số cuối điện thoại + 4 ký tự ngẫu nhiên (bỏ I, O, 0, 1 dễ nhầm).
-  // Cùng một số điện thoại đặt nhiều đơn vẫn ra mã khác nhau; luôn kiểm tra không trùng đơn đã lưu.
-  function makeTransferCode(contact) {
+  function isEmailContact(contact) {
+    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(contact == null ? '' : contact).trim());
+  }
+
+  function contactCodePart(contact) {
     const digits = phoneDigits(contact);
-    const tail = digits.length >= 6 ? digits.slice(-6) : (digits + '000000').slice(0, 6);
+    if (!isEmailContact(contact) && digits.length >= 6) return digits.slice(-6);
+    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    const text = String(contact == null ? '' : contact).trim().toLowerCase();
+    let h = 2166136261 >>> 0;
+    for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 16777619) >>> 0;
+    let x = h || 1;
+    let out = '';
+    for (let i = 0; i < 6; i++) {
+      x = Math.imul(x ^ (x >>> 13), 2246822507) >>> 0;
+      x = (x ^ (x >>> 16)) >>> 0;
+      out += chars[x % chars.length];
+    }
+    return out;
+  }
+
+  // Mã chuyển khoản riêng: BCM + 6 ký tự từ SĐT/email + 4 ký tự ngẫu nhiên (bỏ I, O, 0, 1 dễ nhầm).
+  // Cùng một thông tin liên hệ đặt nhiều đơn vẫn ra mã khác nhau; luôn kiểm tra không trùng đơn đã lưu.
+  function makeTransferCode(contact) {
+    const tail = contactCodePart(contact);
     const used = usedTransferCodes();
     if (state.order && state.order.transferCode) used[String(state.order.transferCode).toUpperCase()] = true;
     for (let i = 0; i < 30; i++) {
@@ -3284,7 +3465,7 @@ ul, ol, dl, dd { margin: 0; padding: 0; }
         <div class="pay-box-actions">
           <button type="button" class="btn btn-soft btn-sm" data-copy-text="${esc(BANK_ACCOUNT)}" data-copy-label="số tài khoản">Sao chép STK</button>
         </div>
-        <p class="pay-box-note">Sau khi xác nhận, web tự tạo <strong>mã chuyển khoản riêng theo số điện thoại</strong> kèm <strong>mã QR VietQR</strong> đúng số tiền. Bạn quét QR hoặc chuyển khoản đúng nội dung, rồi nhắn Zalo ${esc(PHONE_DISPLAY)} kèm mã chuyển khoản để cửa hàng bàn giao.</p>
+        <p class="pay-box-note">Sau khi xác nhận, web tự tạo <strong>mã chuyển khoản riêng theo thông tin liên hệ</strong> kèm <strong>mã QR VietQR</strong> đúng số tiền. Bạn quét QR hoặc chuyển khoản đúng nội dung, rồi nhắn Zalo ${esc(PHONE_DISPLAY)} kèm mã chuyển khoản để cửa hàng bàn giao.</p>
       </div>
       <form id="checkoutForm" class="checkout-form" novalidate>
         <div class="form-row">
@@ -3310,7 +3491,7 @@ ul, ol, dl, dd { margin: 0; padding: 0; }
             <label class="pay-option"><input type="radio" name="payment" value="Thỏa thuận qua Zalo"><span>Thỏa thuận qua Zalo / điện thoại<small>Nhắn Zalo ${esc(PHONE_DISPLAY)} để cửa hàng hướng dẫn thanh toán.</small></span></label>
           </div>
         </div>
-        <div class="demo-note"><span><strong>Lưu ý:</strong> bấm xác nhận để nhận mã đơn, mã QR và mã chuyển khoản riêng theo số điện thoại của bạn. Thông tin bạn nhập chỉ xử lý trên trình duyệt này, không tự gửi đi đâu.</span></div>
+        <div class="demo-note"><span><strong>Lưu ý:</strong> bấm xác nhận để nhận mã đơn, mã QR và mã chuyển khoản riêng theo thông tin liên hệ của bạn. Thông tin bạn nhập chỉ xử lý trên trình duyệt này, không tự gửi đi đâu.</span></div>
         <button class="btn btn-primary btn-block btn-lg" type="submit">Xác nhận &amp; tạo mã QR chuyển khoản</button>
       </form>`;
   }
@@ -3347,7 +3528,7 @@ ul, ol, dl, dd { margin: 0; padding: 0; }
           ${qrUrl ? `<a class="btn btn-soft btn-sm" href="${esc(qrUrl)}" target="_blank" rel="noopener noreferrer">Mở ảnh QR</a>` : ''}
           <button type="button" class="btn btn-soft btn-sm" data-copy-order>Sao chép tóm tắt đơn</button>
         </div>
-        <p class="pay-box-note">Mã <strong>${esc(memo)}</strong> được tạo riêng theo số điện thoại của bạn và không trùng với đơn khác. Khi chuyển khoản thủ công, ghi đúng mã này vào nội dung để cửa hàng đối chiếu nhanh.</p>
+        <p class="pay-box-note">Mã <strong>${esc(memo)}</strong> được tạo riêng theo ${isEmailContact(o.contact) ? 'email' : 'số điện thoại'} của bạn và không trùng với đơn khác. Khi chuyển khoản thủ công, ghi đúng mã này vào nội dung để cửa hàng đối chiếu nhanh.</p>
       </div>
       <div class="order-summary">
         ${rows}
@@ -3381,6 +3562,7 @@ ul, ol, dl, dd { margin: 0; padding: 0; }
 
   function renderCartBody() {
     if (!els.cartBody) return;
+    if (els.cartBody.classList) els.cartBody.classList.toggle('is-cart', state.step === 'cart' && state.cart.length > 0);
     if (els.cartKicker) {
       els.cartKicker.textContent = state.step === 'checkout' ? 'Đặt hàng' : state.step === 'success' ? 'Bàn Cờ Mở' : STORE_CONFIG.name;
     }
@@ -3454,6 +3636,7 @@ ul, ol, dl, dd { margin: 0; padding: 0; }
       name, contact, note, payment, createdAt: now.toISOString()
     };
     state.cart = [];
+    resetCouponState();
     state.step = 'success';
     saveCart();
     updateCartUI();
@@ -3774,6 +3957,17 @@ ul, ol, dl, dd { margin: 0; padding: 0; }
     });
   }
 
+  function setupFaqAria() {
+    if (!document.querySelectorAll) return;
+    document.querySelectorAll('.faq-item').forEach(item => {
+      const summary = item.querySelector('summary');
+      if (!summary) return;
+      const sync = () => summary.setAttribute('aria-expanded', item.open ? 'true' : 'false');
+      sync();
+      item.addEventListener('toggle', sync);
+    });
+  }
+
   /* ---------- Init ---------- */
   function init() {
     if (initialized) return;
@@ -3787,6 +3981,9 @@ ul, ol, dl, dd { margin: 0; padding: 0; }
     els.modalDialog = document.querySelector ? document.querySelector('.modal-dialog') : null;
 
     loadCart();
+    const heroStarCount = document.getElementById('heroStarCount');
+    if (heroStarCount) heroStarCount.textContent = formatInt(PRODUCTS.reduce((sum, p) => sum + (Number(p.stars) || 0), 0));
+    setupFaqAria();
     renderChips();
     renderCatalog();
     renderCombos();

@@ -12,6 +12,11 @@
 <meta property="og:title" content="Bàn Cờ Mở — Phần mềm cờ tướng & cờ úp mã nguồn mở">
 <meta property="og:description" content="Tuyển chọn 22 phần mềm cờ tướng và cờ úp — engine, giao diện, ứng dụng Android, thư viện lập trình. Kèm gói cài đặt và hướng dẫn tiếng Việt.">
 <meta property="og:url" content="https://minhzzcm6-stack.github.io/ban-co-mo-shop/">
+<meta property="og:image" content="https://minhzzcm6-stack.github.io/ban-co-mo-shop/og-cover.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Bàn Cờ Mở — 22 phần mềm cờ tướng và cờ úp mã nguồn mở">
+<meta name="twitter:image" content="https://minhzzcm6-stack.github.io/ban-co-mo-shop/og-cover.png">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Bàn Cờ Mở — Phần mềm cờ tướng & cờ úp mã nguồn mở">
 <meta name="twitter:description" content="Tuyển chọn 22 phần mềm cờ tướng và cờ úp — kèm gói cài đặt và hướng dẫn tiếng Việt.">
@@ -1416,12 +1421,71 @@ ul, ol, dl, dd { margin: 0; padding: 0; }
 .admin-hr{height:1px;background:#eadfcd;border:0;margin:16px 0}
 @media (max-width:800px){.admin-grid{grid-template-columns:1fr}.admin-top{align-items:flex-start;flex-direction:column}}
 
-/* Fix polish: mobile announcement dot, checkout label wrap, hero badge overlap */
-@media (max-width: 640px) {
-  .topbar-inner, .announcement-inner, .announce-inner { flex-direction: row; align-items: center; justify-content: center; flex-wrap: nowrap; }
-  .status-dot { flex-shrink: 0; }
+/* Fix polish: announcement, hero badges, grid balance, play width, drawer CTA, labels */
+/* Hero badges: dạng hàng ngang ngoài khung bàn cờ, không đè chữ/nút */
+.hero-art { display: flex; flex-direction: column-reverse; gap: 12px; }
+.hero-badges { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; align-items: center; }
+.float-pill { position: static; animation: none; }
+.pill-top, .pill-bottom { top: auto; left: auto; right: auto; bottom: auto; }
+@media (min-width: 921px) {
+  .hero-badges { max-width: 420px; margin-left: auto; }
 }
-.bank-row dt, .transfer-row dt, .bank-info label { white-space: nowrap; }
+@media (max-width: 920px) {
+  .hero-badges { width: 100%; max-width: 460px; margin-inline: auto; justify-content: center; }
+}
+@media (max-width: 640px) {
+  .announce { flex-wrap: nowrap; align-items: flex-start; justify-content: center; gap: 7px; padding: 8px 12px; text-align: left; }
+  .announce-dot { margin-top: 4px; flex-shrink: 0; }
+  .announce > span:not(.announce-dot) { flex: 0 1 auto; min-width: 0; }
+  .announce-link { flex: 0 0 auto; white-space: nowrap; }
+}
+@media (max-width: 760px) {
+  .footer-bottom { padding-bottom: 96px; }
+}
+/* Lưới sản phẩm: flex-wrap căn giữa để hàng cuối cân đối (22 thẻ) */
+.product-grid { display: flex; flex-wrap: wrap; justify-content: center; align-items: stretch; gap: 22px; }
+.product-card { flex: 1 1 calc((100% - 44px) / 3); max-width: calc((100% - 44px) / 3); min-width: 0; }
+@media (max-width: 1020px) {
+  .product-card { flex-basis: calc((100% - 22px) / 2); max-width: calc((100% - 22px) / 2); }
+}
+@media (max-width: 680px) {
+  .product-grid { gap: 16px; }
+  .product-card { flex: 1 1 100%; max-width: 100%; }
+}
+/* Khung chơi thử desktop: bố cục 2 cột (bàn cờ trái, hướng dẫn/nút phải) */
+@media (min-width: 861px) {
+  .play-panel {
+    max-width: 1060px; display: grid; grid-template-columns: minmax(0, 520px) minmax(0, 1fr);
+    gap: 24px 32px; align-items: start;
+  }
+  .play-panel > .play-embed, .play-panel > #playEmbed { grid-column: 1; grid-row: 1 / span 2; }
+  .play-panel > .play-foot {
+    grid-column: 2; grid-row: 1 / span 2; align-self: center; margin-top: 0; padding-top: 0;
+    border-top: 0; align-items: flex-start; text-align: left;
+  }
+  .play-panel > noscript { grid-column: 2; }
+  .play-embed-frame { width: min(100%, 500px); }
+  .play-embed-stage { align-items: center; }
+}
+/* Nhãn "Nội dung" / tên trường chuyển khoản luôn 1 dòng */
+.pay-row > span { flex: 0 0 auto; white-space: nowrap; }
+.pay-row strong { min-width: 0; }
+/* Footer drawer giỏ hàng luôn hiện tổng tiền + CTA */
+.drawer-actions {
+  position: sticky; bottom: -24px; z-index: 4;
+  margin: 4px -21px -24px; padding: 12px 21px 16px;
+  background: #fbf6ec; border-top: 1px solid var(--line);
+  box-shadow: 0 -10px 22px rgba(60, 40, 20, 0.08);
+}
+.drawer-actions .sum-row.total { margin-top: 0; padding-top: 0; border-top: 0; }
+.duplicate-warning {
+  padding: 10px 12px; border-radius: 12px; background: #fff1e4; border: 1px solid #ecc79f;
+  font-size: 11.5px; line-height: 1.55; color: #7a4319;
+}
+.duplicate-warning strong { color: #5f2f0d; }
+@media (max-width: 680px) {
+  .drawer-actions { bottom: -22px; margin: 4px -16px -22px; padding: 12px 16px 16px; }
+}
 
 /* ---------- Admin: cấu hình chơi thử ---------- */
 .admin-play-levels { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; margin-top: 8px; }
@@ -1497,7 +1561,7 @@ ul, ol, dl, dd { margin: 0; padding: 0; }
           <li><span class="tick" aria-hidden="true">✓</span>Hỗ trợ cài đặt 1-1</li>
         </ul>
         <dl class="hero-stats">
-          <div><dt>17</dt><dd>phần mềm tuyển chọn</dd></div>
+          <div><dt>22</dt><dd>phần mềm tuyển chọn</dd></div>
           <div><dt>5.265</dt><dd>sao GitHub</dd></div>
           <div><dt>100%</dt><dd>mã nguồn mở</dd></div>
         </dl>
@@ -1522,8 +1586,10 @@ ul, ol, dl, dd { margin: 0; padding: 0; }
           </div>
           <div class="art-foot"><span>Engine</span><span>Giao diện</span><span>Android</span><span>Cờ úp</span></div>
         </div>
-        <div class="float-pill pill-top"><span class="pill-icon" aria-hidden="true">★</span><div><strong>22 dự án</strong><small>đã kiểm chứng license</small></div></div>
-        <div class="float-pill pill-bottom"><span class="pill-icon pill-icon-jade" aria-hidden="true">✓</span><div><strong>Mã nguồn mở</strong><small>kèm license gốc</small></div></div>
+        <div class="hero-badges">
+          <div class="float-pill pill-top"><span class="pill-icon" aria-hidden="true">★</span><div><strong>22 dự án</strong><small>đã kiểm chứng license</small></div></div>
+          <div class="float-pill pill-bottom"><span class="pill-icon pill-icon-jade" aria-hidden="true">✓</span><div><strong>Mã nguồn mở</strong><small>kèm license gốc</small></div></div>
+        </div>
       </div>
     </div>
   </section>
@@ -1772,7 +1838,6 @@ ul, ol, dl, dd { margin: 0; padding: 0; }
       <a href="#licenses" data-scroll="#licenses">Giấy phép &amp; nguồn</a>
       <a href="#faq" data-scroll="#faq">Câu hỏi thường gặp</a>
       <button type="button" class="footer-link-btn" data-open-cart>Giỏ hàng của tôi</button>
-      <button type="button" class="footer-link-btn" onclick="window.BCM_ADMIN_OPEN&&window.BCM_ADMIN_OPEN()">Quản trị</button>
     </div>
     <div class="footer-col footer-status">
       <h4>Trạng thái cửa hàng</h4>
@@ -1885,7 +1950,7 @@ ul, ol, dl, dd { margin: 0; padding: 0; }
         'Cộng đồng hơn 2.300 sao GitHub, cập nhật liên tục'
       ],
       note: 'Engine không có giao diện. Combo Khai Cuộc đã gồm sẵn GUI để bạn chơi ngay.',
-      sourceUrl: 'https://softwareshare9999.pages.dev/#/software/engine-1',
+      sourceUrl: 'https://github.com/official-pikafish/Pikafish',
       downloadUrl: '',
       licenseUrl: 'https://github.com/official-pikafish/Pikafish/blob/master/Copying.txt',
       licenseName: 'GNU General Public License v3.0',
@@ -1914,7 +1979,7 @@ ul, ol, dl, dd { margin: 0; padding: 0; }
         'Có sẵn bản chạy Windows, Linux, macOS và Android'
       ],
       note: 'Phù hợp khi bạn muốn thử nhiều biến thể cờ trên cùng một engine.',
-      sourceUrl: 'https://softwareshare9999.pages.dev/#/software/engine-4',
+      sourceUrl: 'https://github.com/fairy-stockfish/Fairy-Stockfish',
       downloadUrl: '',
       licenseUrl: 'https://github.com/fairy-stockfish/Fairy-Stockfish/blob/master/Copying.txt',
       licenseName: 'GNU General Public License v3.0',
@@ -1943,7 +2008,7 @@ ul, ol, dl, dd { margin: 0; padding: 0; }
         'Giấy phép LGPL 2.1 linh hoạt khi tích hợp'
       ],
       note: 'Dự án lâu đời; nếu cần sức mạnh tối đa, hãy chọn Pikafish.',
-      sourceUrl: 'https://softwareshare9999.pages.dev/#/engines',
+      sourceUrl: 'https://github.com/xqbase/eleeye',
       downloadUrl: '',
       licenseUrl: 'https://github.com/xqbase/eleeye/blob/master/LICENSE',
       licenseName: 'GNU Lesser General Public License v2.1',
@@ -1972,7 +2037,7 @@ ul, ol, dl, dd { margin: 0; padding: 0; }
         'Thuật toán alpha-beta kinh điển, dễ nâng cấp'
       ],
       note: 'Hợp với người học lập trình game và AI hơn là người chỉ muốn chơi ngay.',
-      sourceUrl: 'https://softwareshare9999.pages.dev/#/engines',
+      sourceUrl: 'https://github.com/xqbase/xqwlight',
       downloadUrl: '',
       licenseUrl: 'https://github.com/xqbase/xqwlight/blob/master/LICENSE',
       licenseName: 'GNU General Public License v2.0',
@@ -2001,7 +2066,7 @@ ul, ol, dl, dd { margin: 0; padding: 0; }
         'Giấy phép MIT, thoải mái tùy biến'
       ],
       note: 'Sức mạnh ở mức học tập và giải trí; chưa phải engine phân tích chuyên sâu.',
-      sourceUrl: 'https://softwareshare9999.pages.dev/#/engines',
+      sourceUrl: 'https://github.com/maksimKorzh/wukong-xiangqi',
       downloadUrl: '',
       licenseUrl: 'https://github.com/maksimKorzh/wukong-xiangqi/blob/main/LICENSE',
       licenseName: 'MIT License',
@@ -2030,7 +2095,7 @@ ul, ol, dl, dd { margin: 0; padding: 0; }
         'Mã nguồn C++/Qt mở, dễ tùy biến giao diện'
       ],
       note: 'Bản đóng gói sẵn trên GitHub chủ yếu cho Windows; Linux/macOS dùng mã nguồn.',
-      sourceUrl: 'https://softwareshare9999.pages.dev/#/gui',
+      sourceUrl: 'https://github.com/XMuli/ChineseChess',
       downloadUrl: '',
       licenseUrl: 'https://github.com/XMuli/ChineseChess/blob/master/LICENSE',
       licenseName: 'GNU General Public License v3.0',
@@ -2059,7 +2124,7 @@ ul, ol, dl, dd { margin: 0; padding: 0; }
         'Chạy trên Windows, Linux, macOS bằng Electron'
       ],
       note: 'Cần Node.js để chạy từ mã nguồn, hoặc dùng gói cài đặt có sẵn.',
-      sourceUrl: 'https://softwareshare9999.pages.dev/#/gui',
+      sourceUrl: 'https://github.com/maksimKorzh/ccbridge-arena',
       downloadUrl: '',
       licenseUrl: 'https://github.com/maksimKorzh/ccbridge-arena/blob/main/LICENSE',
       licenseName: 'MIT License',
@@ -2088,7 +2153,7 @@ ul, ol, dl, dd { margin: 0; padding: 0; }
         'Cần Node.js 22+ và Docker/PostgreSQL để chạy'
       ],
       note: 'Giao diện gốc bằng tiếng Anh và tiếng Trung. Giấy phép AGPL: nếu chạy công khai, phải cung cấp mã nguồn cho người dùng.',
-      sourceUrl: 'https://softwareshare9999.pages.dev/#/gui',
+      sourceUrl: 'https://github.com/brianhliou/mistboard',
       downloadUrl: '',
       licenseUrl: 'https://github.com/brianhliou/mistboard/blob/main/LICENSE',
       licenseName: 'GNU Affero General Public License v3.0',
@@ -2117,7 +2182,7 @@ ul, ol, dl, dd { margin: 0; padding: 0; }
         'Nhập / xuất FEN, chơi tiếp từ thế cờ bất kỳ'
       ],
       note: 'Giao diện gốc bằng tiếng Trung. Yêu cầu Android 8.0+ và thiết bị ARM64.',
-      sourceUrl: 'https://softwareshare9999.pages.dev/#/gui',
+      sourceUrl: 'https://github.com/zfdang/chinese-chess-fish-android',
       downloadUrl: '',
       licenseUrl: 'https://github.com/zfdang/chinese-chess-fish-android/blob/master/LICENSE',
       licenseName: 'MIT License',
@@ -2146,7 +2211,7 @@ ul, ol, dl, dd { margin: 0; padding: 0; }
         'Giấy phép MIT, tự do chỉnh sửa và phát hành lại'
       ],
       note: 'Dự án lâu năm, giao diện đơn giản; không có tính năng phân tích nâng cao.',
-      sourceUrl: 'https://softwareshare9999.pages.dev/#/gui',
+      sourceUrl: 'https://github.com/zhijie/ChineseChess4Android',
       downloadUrl: '',
       licenseUrl: 'https://github.com/zhijie/ChineseChess4Android/blob/master/LICENSE.txt',
       licenseName: 'MIT License',
@@ -2175,7 +2240,7 @@ ul, ol, dl, dd { margin: 0; padding: 0; }
         'Giao diện theo ngôn ngữ điện thoại, có tiếng Anh'
       ],
       note: 'Cũng có bản web miễn phí; bản Android dùng engine Pikafish native ARM64.',
-      sourceUrl: 'https://softwareshare9999.pages.dev/#/gui',
+      sourceUrl: 'https://github.com/yingwang/chinese_chess_mobile',
       downloadUrl: '',
       licenseUrl: 'https://github.com/yingwang/chinese_chess_mobile/blob/main/LICENSE',
       licenseName: 'MIT License',
@@ -2204,7 +2269,7 @@ ul, ol, dl, dd { margin: 0; padding: 0; }
         'Lịch sử nước đi đầy đủ, giao diện responsive'
       ],
       note: 'Cần engine cờ úp như AB-JChess hoặc bản Pikafish nhánh jieqi để phân tích.',
-      sourceUrl: 'https://softwareshare9999.pages.dev/#/software/gui-9',
+      sourceUrl: 'https://github.com/Velithia/JieqiBox',
       downloadUrl: '',
       licenseUrl: 'https://github.com/Velithia/JieqiBox/blob/main/LICENSE',
       licenseName: 'MIT License',
@@ -2233,7 +2298,7 @@ ul, ol, dl, dd { margin: 0; padding: 0; }
         'Mã nguồn C++20 kèm tài liệu biên dịch'
       ],
       note: 'Không có giao diện riêng; nên dùng cùng JieqiBox.',
-      sourceUrl: 'https://softwareshare9999.pages.dev/#/gui',
+      sourceUrl: 'https://github.com/lxsgx23/AB-JChess',
       downloadUrl: '',
       licenseUrl: 'https://github.com/lxsgx23/AB-JChess/blob/main/LICENSE',
       licenseName: 'GNU General Public License v3.0',
@@ -2262,7 +2327,7 @@ ul, ol, dl, dd { margin: 0; padding: 0; }
         'Chơi trên trình duyệt cục bộ qua giao thức UCI'
       ],
       note: 'Cần tự biên dịch bằng CMake; phù hợp người thích nghiên cứu và kiểm chứng.',
-      sourceUrl: 'https://softwareshare9999.pages.dev/#/gui',
+      sourceUrl: 'https://github.com/devinokeefe/jieqi',
       downloadUrl: '',
       licenseUrl: 'https://github.com/devinokeefe/jieqi/blob/main/LICENSE',
       licenseName: 'MIT License',
@@ -2291,7 +2356,7 @@ ul, ol, dl, dd { margin: 0; padding: 0; }
         'Có chế độ JavaScript dự phòng khi không có trình biên dịch'
       ],
       note: 'Cần Node.js 20+ và trình biên dịch C++17; giao diện gốc tiếng Trung.',
-      sourceUrl: 'https://softwareshare9999.pages.dev/#/gui',
+      sourceUrl: 'https://github.com/arthuryangcs/mist-jieqi',
       downloadUrl: '',
       licenseUrl: 'https://github.com/arthuryangcs/mist-jieqi/blob/main/LICENSE',
       licenseName: 'GNU General Public License v3.0',
@@ -2320,7 +2385,7 @@ ul, ol, dl, dd { margin: 0; padding: 0; }
         'Kết hợp xiangqi.js để có luật chơi đầy đủ'
       ],
       note: 'Thư viện chỉ vẽ bàn cờ, không bao gồm luật chơi hay AI.',
-      sourceUrl: 'https://softwareshare9999.pages.dev/#/gui',
+      sourceUrl: 'https://github.com/lengyanyu258/xiangqiboardjs',
       downloadUrl: '',
       licenseUrl: 'https://github.com/lengyanyu258/xiangqiboardjs/blob/master/LICENSE.md',
       licenseName: 'MIT License',
@@ -2349,7 +2414,7 @@ ul, ol, dl, dd { margin: 0; padding: 0; }
         'Mã nguồn C++20, công cụ dòng lệnh đi kèm'
       ],
       note: 'Dành cho người làm engine, nghiên cứu tàn cuộc hoặc muốn hiểu sâu về DTM.',
-      sourceUrl: 'https://softwareshare9999.pages.dev/#/engines',
+      sourceUrl: 'https://github.com/nguyenpham/FelicityEgtb',
       downloadUrl: '',
       licenseUrl: 'https://github.com/nguyenpham/FelicityEgtb/blob/master/LICENSE',
       licenseName: 'MIT License',
@@ -2384,8 +2449,8 @@ ul, ol, dl, dd { margin: 0; padding: 0; }
         "Link tải công khai từ GitHub, tải trực tiếp không cần cấp quyền"
     ],
     "note": "Link tải là bản Windows x64 chính thức (file .7z). Bản Linux/macOS có tại trang GitHub. Liên hệ Zalo sau khi đặt hàng để nhận gói cài đặt và hướng dẫn tiếng Việt.",
-    "sourceUrl": "https://softwareshare9999.pages.dev/#/autoplay",
-    "licenseUrl": "https://github.com/sojourners/public-Xiangqi",
+    "sourceUrl": "https://github.com/sojourners/public-Xiangqi",
+    "licenseUrl": "https://github.com/sojourners/public-Xiangqi/blob/master/LICENSE",
     "licenseName": "GNU GPL v3.0",
     "author": "sojourners / TChess",
     "downloadUrl": "",
@@ -2399,7 +2464,7 @@ ul, ol, dl, dd { margin: 0; padding: 0; }
     "tone": "gold",
     "category": "gui",
     "badge": "Tiếng Việt",
-    "repo": "softwareshare9999/PaddiChess",
+    "repo": "PaddiSoft/PaddiChess",
     "stars": 0,
     "license": "AGPL-3.0",
     "language": "C++ / Qt",
@@ -2422,8 +2487,8 @@ ul, ol, dl, dd { margin: 0; padding: 0; }
         "Link tải công khai từ GitHub"
     ],
     "note": "Link tải là bản Windows x64. Bản macOS Apple Silicon có tại trang GitHub của PaddiChess.",
-    "sourceUrl": "https://softwareshare9999.pages.dev/#/gui",
-    "licenseUrl": "https://github.com/softwareshare9999/PaddiChess",
+    "sourceUrl": "https://github.com/PaddiSoft/PaddiChess",
+    "licenseUrl": "https://github.com/PaddiSoft/PaddiChess/blob/main/LICENSE",
     "licenseName": "GNU AGPL v3.0",
     "author": "Paddi",
     "downloadUrl": "",
@@ -2437,7 +2502,7 @@ ul, ol, dl, dd { margin: 0; padding: 0; }
     "tone": "red",
     "category": "jieqi",
     "badge": "Cờ úp",
-    "repo": "softwareshare9999/moyi-jieqi",
+    "repo": "YOLOW92/moyi-jieqi",
     "stars": 0,
     "license": "GPL-3.0",
     "language": "Electron / Three.js",
@@ -2458,8 +2523,8 @@ ul, ol, dl, dd { margin: 0; padding: 0; }
         "Bản tiếng Việt, link tải công khai từ GitHub"
     ],
     "note": "Link tải là bản cài đặt Windows (setup .exe). Bản portable có tại trang GitHub của dự án.",
-    "sourceUrl": "https://softwareshare9999.pages.dev/#/gui",
-    "licenseUrl": "https://github.com/softwareshare9999/moyi-jieqi",
+    "sourceUrl": "https://github.com/YOLOW92/moyi-jieqi",
+    "licenseUrl": "https://github.com/YOLOW92/moyi-jieqi/blob/main/LICENSE",
     "licenseName": "GNU GPL v3.0",
     "author": "Mặc Dịch",
     "downloadUrl": "",
@@ -2473,7 +2538,7 @@ ul, ol, dl, dd { margin: 0; padding: 0; }
     "tone": "jade",
     "category": "android",
     "badge": "Mới",
-    "repo": "softwareshare9999/nodexq",
+    "repo": "1370028980-hash/nodexq",
     "stars": 0,
     "license": "GPL-3.0",
     "language": "Java/Kotlin",
@@ -2494,8 +2559,8 @@ ul, ol, dl, dd { margin: 0; padding: 0; }
         "Việt hoá toàn bộ, miễn phí quảng cáo"
     ],
     "note": "Liên hệ Zalo sau khi đặt hàng để nhận gói cài đặt và hướng dẫn tiếng Việt.",
-    "sourceUrl": "https://softwareshare9999.pages.dev/#/gui",
-    "licenseUrl": "https://www.gnu.org/licenses/gpl-3.0.html",
+    "sourceUrl": "https://github.com/1370028980-hash/nodexq",
+    "licenseUrl": "https://github.com/1370028980-hash/nodexq/blob/main/LICENSE",
     "licenseName": "GNU GPL v3.0",
     "author": "NodeXQ",
     "downloadUrl": "",
@@ -2530,8 +2595,8 @@ ul, ol, dl, dd { margin: 0; padding: 0; }
         "Tiếp quản một chạm, tự đi nước"
     ],
     "note": "Liên hệ Zalo sau khi đặt hàng để nhận gói cài đặt và hướng dẫn tiếng Việt.",
-    "sourceUrl": "https://softwareshare9999.pages.dev/#/autoplay",
-    "licenseUrl": "https://github.com/softwareshare9999/xiangqi-assistant",
+    "sourceUrl": "https://github.com/kinglooog/xiangqi-assistant",
+    "licenseUrl": "https://github.com/kinglooog/xiangqi-assistant/blob/main/LICENSE",
     "licenseName": "GNU GPL v3.0",
     "author": "kinglooog",
     "downloadUrl": "",
@@ -2574,7 +2639,7 @@ ul, ol, dl, dd { margin: 0; padding: 0; }
       tone: 'ink',
       badge: 'Tiết kiệm nhất',
       tagline: 'Toàn bộ phần mềm trong kho',
-      desc: 'Sở hữu trọn kho Bàn Cờ Mở: engine, giao diện, ứng dụng Android, công cụ cờ úp và thư viện – tàn cuộc, ưu tiên hỗ trợ.',
+      desc: 'Sở hữu trọn kho Bàn Cờ Mở: 22 phần mềm gồm engine, giao diện, ứng dụng Android, công cụ cờ úp và thư viện – tàn cuộc, ưu tiên hỗ trợ.',
       price: 349000,
       compareAt: 1468000,
       includes: ['ALL'],
@@ -2682,9 +2747,9 @@ ul, ol, dl, dd { margin: 0; padding: 0; }
     if (combo.includes.length === 1 && combo.includes[0] === 'ALL') {
       return [
         '5 engine: Pikafish, Fairy-Stockfish, ElephantEye, XQWLight, Wukong',
-        '3 giao diện & nền tảng: XMuli, CCBridge Arena, Mistboard',
-        '3 ứng dụng Android: ChessFish, ChineseChess4Android, Ying Wang',
-        '4 công cụ cờ úp: JieqiBox, AB-JChess, jqe, Mist Jieqi',
+        '6 giao diện & nền tảng: XMuli, CCBridge Arena, Mistboard, TChess 1.9, Paddi, Xiangqi Assistant',
+        '4 ứng dụng Android: ChessFish, ChineseChess4Android, Ying Wang, NodeXQ Android',
+        '5 công cụ cờ úp: JieqiBox, AB-JChess, jqe, Mist Jieqi, Cờ Úp Toàn Hỗn 2.0',
         '2 thư viện & tàn cuộc: xiangqiboard.js, Felicity EGTB'
       ];
     }
@@ -2801,7 +2866,7 @@ ul, ol, dl, dd { margin: 0; padding: 0; }
         <p class="product-desc">${esc(p.desc)}</p>
         <div class="product-meta">
           <span class="meta-item">${esc(platformsShort(p))}</span>
-          <span class="meta-item meta-stars" aria-label="${p.stars} sao GitHub">★ ${esc(formatStars(p.stars))}</span>
+          ${p.stars > 0 ? `<span class="meta-item meta-stars" aria-label="${p.stars} sao GitHub">★ ${esc(formatStars(p.stars))}</span>` : ''}
         </div>
         <div class="tag-row">${p.tags.map(t => `<span class="tag">${esc(t)}</span>`).join('')}</div>
         <div class="product-foot">
@@ -2874,12 +2939,9 @@ ul, ol, dl, dd { margin: 0; padding: 0; }
     const p = productById(id);
     if (!p || !els.productModal || !els.modalContent) return;
     state.lastFocus = (typeof document !== 'undefined' && document.activeElement) || null;
-    const meta = [
-      ['Giấy phép', p.license],
-      ['Sao GitHub', '★ ' + formatStars(p.stars)],
-      ['Nền tảng', p.platforms.join(', ')],
-      ['Ngôn ngữ', p.language]
-    ];
+    const meta = [['Giấy phép', p.license]];
+    if (p.stars > 0) meta.push(['Sao GitHub', '★ ' + formatStars(p.stars)]);
+    meta.push(['Nền tảng', p.platforms.join(', ')], ['Ngôn ngữ', p.language]);
     els.modalContent.innerHTML = `
       <div class="modal-hero tone-${p.tone}">
         <span class="modal-glyph" aria-hidden="true">${esc(p.cjk)}</span>
@@ -2911,10 +2973,10 @@ ul, ol, dl, dd { margin: 0; padding: 0; }
         ${p.note ? `<div class="modal-note"><strong>Lưu ý:</strong> ${esc(p.note)}</div>` : ''}
         <div class="modal-license-box">
           <strong>Giấy phép ${esc(p.license)} — ${esc(p.licenseName)}.</strong> Tác giả: ${esc(p.author)}. Giá bên dưới là phí dịch vụ đóng gói, hướng dẫn và hỗ trợ; phần mềm gốc được phát hành miễn phí theo giấy phép này. Khi bàn giao, Bàn Cờ Mở cung cấp kèm mã nguồn tương ứng và không thêm hạn chế trái giấy phép.
-          <div class="modal-source-row">
-            <a class="source-link" href="${esc(p.sourceUrl)}" target="_blank" rel="noopener noreferrer">${p.sourceUrl.includes('softwareshare9999.pages.dev') ? 'Xem trên diễn đàn ↗' : 'Mã nguồn trên GitHub ↗'}</a>
-            <a class="source-link" href="${esc(p.licenseUrl)}" target="_blank" rel="noopener noreferrer">Văn bản giấy phép ↗</a>
-          </div>
+          ${(p.sourceUrl || p.licenseUrl) ? `<div class="modal-source-row">
+            ${p.sourceUrl ? `<a class="source-link" href="${esc(p.sourceUrl)}" target="_blank" rel="noopener noreferrer">${/github\.com/i.test(p.sourceUrl) ? 'Mã nguồn trên GitHub ↗' : 'Trang nguồn ↗'}</a>` : ''}
+            ${p.licenseUrl ? `<a class="source-link" href="${esc(p.licenseUrl)}" target="_blank" rel="noopener noreferrer">Văn bản giấy phép ↗</a>` : ''}
+          </div>` : ''}
         </div>
         <div class="modal-buy">
           <div class="price"><span class="price-label">Phí gói cài đặt &amp; hỗ trợ</span><strong>${formatVnd(p.price)}</strong></div>
@@ -2945,12 +3007,48 @@ ul, ol, dl, dd { margin: 0; padding: 0; }
     }
   }
 
+  function cartOverlapWarnings() {
+    const warnings = [];
+    for (const comboEntry of state.cart) {
+      const combo = comboById(comboEntry.id);
+      if (!combo) continue;
+      const included = comboItems(combo);
+      for (const p of included) {
+        if (state.cart.find(x => x.id === p.id)) {
+          warnings.push(`${combo.name} đã gồm ${p.name} đang có trong giỏ — bạn có thể bỏ bớt một món để tránh trả trùng.`);
+        }
+      }
+    }
+    return warnings;
+  }
+
   function addToCart(id) {
     const item = itemById(id);
     if (!item) return false;
-    const line = state.cart.find(x => x.id === id);
-    if (line) line.qty = Math.min(9, line.qty + 1);
-    else state.cart.push({ id, qty: 1 });
+    const existing = state.cart.find(x => x.id === id);
+    if (existing) {
+      bumpCartCount();
+      showToast(`${item.name} đã có trong giỏ — mỗi phần mềm số chỉ cần 1 bản.`);
+      return false;
+    }
+    const isCombo = Array.isArray(item.includes);
+    if (isCombo) {
+      const included = comboItems(item);
+      const conflict = included.find(p => state.cart.find(x => x.id === p.id));
+      if (conflict) {
+        bumpCartCount();
+        showToast(`${item.name} đã gồm ${conflict.name} đang có trong giỏ. Hãy xóa món lẻ trước.`);
+        return false;
+      }
+    } else {
+      const comboConflict = state.cart.map(x => comboById(x.id)).find(c => c && comboItems(c).some(p => p.id === id));
+      if (comboConflict) {
+        bumpCartCount();
+        showToast(`${item.name} đã nằm trong ${comboConflict.name} trong giỏ.`);
+        return false;
+      }
+    }
+    state.cart.push({ id, qty: 1 });
     if (state.step !== 'cart' && els.cartLayer && !els.cartLayer.hidden) {
       state.step = 'cart';
       state.order = null;
@@ -3081,18 +3179,22 @@ ul, ol, dl, dd { margin: 0; padding: 0; }
          <div class="sum-row save"><span>Tiết kiệm combo</span><strong>−${formatVnd(t.savings)}</strong></div>`
       : '';
     const couponBox = `<div class="coupon-box"><label class="coupon-label" for="couponInput">Mã giảm giá</label><div class="coupon-row"><input id="couponInput" class="coupon-input" type="text" placeholder="Nhập mã giảm giá (nếu có)" value="${esc(state.couponCode||'')}" maxlength="40"><button type="button" class="btn btn-soft btn-sm" data-apply-coupon>Áp dụng</button></div>${state.couponError?`<p class="coupon-msg err">${esc(state.couponError)}</p>`:''}${t.discountAmount>0?`<p class="coupon-msg ok">Đã áp dụng mã ${esc(t.discountCode)} (-${formatVnd(t.discountAmount)}). <button type="button" class="link-btn" data-remove-coupon>Bỏ mã</button></p>`:''}</div>`;
-    return `<div class="cart-items">${state.cart.map(cartItemHtml).join('')}</div>
-      ${couponBox}
-      <div class="cart-summary">
+    const warnings = cartOverlapWarnings();
+    const warningBox = warnings.length ? `<div class="duplicate-warning"><strong>Cảnh báo trùng món:</strong> ${warnings.map(esc).join(' ')}</div>` : '';
+    const summaryBox = (summary || discountRow) ? `<div class="cart-summary">
         ${summary}
         ${discountRow}
-        <div class="sum-row total"><span>Tổng thanh toán (${t.count} mục)</span><strong>${formatVnd(t.total)}</strong></div>
-      </div>
-      <div class="demo-note"><span><strong>Thanh toán:</strong> chuyển khoản ${esc(BANK_NAME)} · STK ${esc(BANK_ACCOUNT_DISPLAY)}. Sau khi xác nhận đơn, web tạo <strong>mã QR + mã chuyển khoản riêng</strong> theo số điện thoại của bạn; sau đó nhắn Zalo ${esc(PHONE_DISPLAY)} để xác nhận.</span></div>
+      </div>` : '';
+    return `<div class="cart-items">${state.cart.map(cartItemHtml).join('')}</div>
+      ${warningBox}
+      ${couponBox}
+      ${summaryBox}
       <div class="drawer-actions">
+        <div class="sum-row total"><span>Tổng thanh toán (${t.count} mục)</span><strong>${formatVnd(t.total)}</strong></div>
         <button class="btn btn-primary btn-block btn-lg" type="button" data-checkout>Tiến hành đặt hàng</button>
         <button class="btn btn-outline btn-block" type="button" data-continue>Tiếp tục xem phần mềm</button>
-      </div>`;
+      </div>
+      <div class="demo-note"><span><strong>Thanh toán:</strong> chuyển khoản ${esc(BANK_NAME)} · STK ${esc(BANK_ACCOUNT_DISPLAY)}. Sau khi xác nhận đơn, web tạo <strong>mã QR + mã chuyển khoản riêng</strong> theo số điện thoại của bạn; sau đó nhắn Zalo ${esc(PHONE_DISPLAY)} để xác nhận.</span></div>`;
   }
 
   /* ---------- Mã chuyển khoản riêng theo số điện thoại + VietQR ---------- */
@@ -3735,21 +3837,20 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.`,Ke='"Noto Serif CJK SC","Noto Serif SC","Noto Sans CJK SC","KaiTi","STKaiti","SimSun",serif',Me=.72,nt={ngua:{desc:"C\u1EDD t\u01B0\u1EDBng chu\u1EA9n: t\u01B0\u1EDBng, s\u0129, t\u01B0\u1EE3ng, m\xE3, xe, ph\xE1o, t\u1ED1t. Chi\u1EBFu b\xED ho\u1EB7c l\xE0m \u0111\u1ED1i ph\u01B0\u01A1ng h\u1EBFt n\u01B0\u1EDBc \u0111i \u0111\u1EC3 th\u1EAFng.",tip:"Ch\u1EA1m qu\xE2n c\u1EE7a b\u1EA1n \u0111\u1EC3 xem n\u01B0\u1EDBc h\u1EE3p l\u1EC7, r\u1ED3i ch\u1EA1m \xF4 \u0111\xEDch. B\u1EA1n c\u1EA7m \u0110\u1ECF th\xEC \u0111i tr\u01B0\u1EDBc."},up:{desc:"C\u1EDD \xFAp (Jieqi): 15 qu\xE2n m\u1ED7i b\xEAn (tr\u1EEB t\u01B0\u1EDBng) \xFAp m\u1EB7t v\xE0 x\u1EBFp ng\u1EABu nhi\xEAn. Qu\xE2n \xFAp \u0111i theo qu\xE2n ghi m\u1EDD tr\xEAn m\u1EB7t \xFAp (theo \xF4 xu\u1EA5t ph\xE1t) v\xE0 l\u1EADt m\u1EB7t \u1EDF n\u01B0\u1EDBc \u0111i \u0111\u1EA7u ti\xEAn.",tip:"M\u1EB7t \xFAp ghi m\u1EDD qu\xE2n m\xE0 n\xF3 \u0111i theo \u2014 kh\xF4ng ph\u1EA3i qu\xE2n th\u1EADt b\xEAn trong. Khi \u0111i ho\u1EB7c b\u1ECB \u0103n, qu\xE2n s\u1EBD l\u1ED9 di\u1EC7n."}};function E(s,e,t){let o=document.createElement(s);return e&&(o.className=e),t!=null&&(o.textContent=String(t)),o}function kt(s,e){let t=s.winner===l.RED?"\u0110\u1ECF":"\u0110en",o=!s.draw&&s.winner===e;if(s.draw){let r="Th\u1EBF c\u1EDD l\u1EB7p l\u1EA1i ba l\u1EA7n.";return s.type==="perpetualCheck"?r="Hai b\xEAn l\u1EB7p l\u1EA1i n\u01B0\u1EDBc chi\u1EBFu t\u01B0\u1EDBng.":s.type==="perpetualChase"&&(r="Hai b\xEAn l\u1EB7p l\u1EA1i n\u01B0\u1EDBc truy \u0111u\u1ED5i qu\xE2n."),{title:"H\xF2a",detail:r,seal:"\u548C",draw:!0,youWin:!1}}let i;return s.type==="checkmate"?i=`${t} th\u1EAFng b\u1EB1ng chi\u1EBFu b\xED.`:s.type==="stalemate"?i=`${t} th\u1EAFng v\xEC \u0111\u1ED1i ph\u01B0\u01A1ng h\u1EBFt n\u01B0\u1EDBc \u0111i.`:s.type==="perpetualCheck"?i=`${t} th\u1EAFng \u2014 \u0111\u1ED1i ph\u01B0\u01A1ng l\u1EB7p l\u1EA1i n\u01B0\u1EDBc chi\u1EBFu t\u01B0\u1EDBng.`:s.type==="perpetualChase"?i=`${t} th\u1EAFng \u2014 \u0111\u1ED1i ph\u01B0\u01A1ng l\u1EB7p l\u1EA1i n\u01B0\u1EDBc truy \u0111u\u1ED5i qu\xE2n.`:i=`${t} th\u1EAFng.`,{title:o?"B\u1EA1n th\u1EAFng!":"B\u1EA1n thua",detail:i,seal:o?"\u52DD":"\u8CA0",draw:!1,youWin:o}}function st(s,e={}){if(!s)return null;if(s.__bcmGame)return s.__bcmGame;let t=p=>s.getAttribute?s.getAttribute(p):null,o=(e.mode||t("data-initial-mode"))===X.JIEQI?X.JIEQI:X.XIANGQI,i=e.level||t("data-initial-level")||ue,r=ce[i]||(typeof i=="object"?i:ce[ue]);s.className=(s.className?s.className+" ":"")+"bcm-game";let c=E("section","bcm-shell"),h=E("div","bcm-head"),d=E("div","bcm-tabs");d.setAttribute("role","tablist"),d.setAttribute("aria-label","Ch\u1ECDn bi\u1EBFn th\u1EC3");let f={};[["ngua","C\u1EDD ng\u1EEDa","C\u1EDD t\u01B0\u1EDBng chu\u1EA9n"],["up","C\u1EDD \xFAp","Qu\xE2n \xFAp l\u1EADt khi \u0111i"]].forEach(([p,m,u])=>{let C=E("button","bcm-tab");C.setAttribute("type","button"),C.setAttribute("role","tab"),C.setAttribute("data-bcm-mode",p),C.appendChild(E("span","bcm-tab-name",m)),C.appendChild(E("span","bcm-tab-sub",u)),C.addEventListener("click",()=>{v.mode!==p&&v.setMode(p)}),f[p]=C,d.appendChild(C)});let w=E("p","bcm-desc");h.appendChild(d),h.appendChild(w),c.appendChild(h);let g=E("div","bcm-stage"),y=E("div","bcm-board-card"),b=E("div","bcm-status-row"),M=E("span","bcm-status-dot"),N=E("span","bcm-status");N.setAttribute("role","status"),N.setAttribute("aria-live","polite");let L=E("span","bcm-spinner");L.setAttribute("aria-hidden","true"),b.appendChild(M),b.appendChild(N),b.appendChild(L);let V=E("div","bcm-board-wrap"),_=E("canvas","bcm-canvas");_.setAttribute("aria-label","B\xE0n c\u1EDD t\u01B0\u1EDBng: ch\u1EA1m qu\xE2n c\u1EE7a b\u1EA1n r\u1ED3i ch\u1EA1m \xF4 \u0111\xEDch");let $=E("div","bcm-result");$.hidden=!0;let Q=E("div","bcm-result-card"),oe=E("span","bcm-result-seal"),I=E("h3","bcm-result-title"),O=E("p","bcm-result-detail"),G=E("button","bcm-btn bcm-btn-primary","V\xE1n m\u1EDBi");G.setAttribute("type","button"),G.addEventListener("click",()=>v.newGame()),Q.appendChild(oe),Q.appendChild(I),Q.appendChild(O),Q.appendChild(G),$.appendChild(Q),V.appendChild(_),V.appendChild($);let W=E("div","bcm-captured-row");function T(p){let m=E("div","bcm-cap-group");m.appendChild(E("span","bcm-cap-label",p));let u=E("span","bcm-cap-list");return m.appendChild(u),{g:m,list:u}}let U=T("\u0110\u1ECF \u0103n:"),qe=T("\u0110en \u0103n:");W.appendChild(U.g),W.appendChild(qe.g),y.appendChild(b),y.appendChild(V);let me=E("div","bcm-actions"),ge=E("button","bcm-btn bcm-btn-primary","V\xE1n m\u1EDBi");ge.setAttribute("type","button");let ye=E("button","bcm-btn","Ho\xE0n t\xE1c");ye.setAttribute("type","button");let Ce=E("button","bcm-btn","G\u1EE3i \xFD");Ce.setAttribute("type","button"),ge.addEventListener("click",()=>v.newGame()),ye.addEventListener("click",()=>v.undo()),Ce.addEventListener("click",()=>v.hint()),me.appendChild(ge),me.appendChild(ye),me.appendChild(Ce),y.appendChild(W),y.appendChild(me),g.appendChild(y);let Ee=E("div","bcm-panel"),Pe=E("div","bcm-fields"),Se=E("label","bcm-field");Se.appendChild(E("span","bcm-field-label","\u0110\u1ED9 kh\xF3"));let le=E("select","bcm-select");le.setAttribute("aria-label","\u0110\u1ED9 kh\xF3"),Rt.forEach(p=>{let m=E("option","",ce[p].label);m.value=p,le.appendChild(m)}),Se.appendChild(le);let Ie=E("label","bcm-field");Ie.appendChild(E("span","bcm-field-label","B\u1EA1n c\u1EA7m"));let ae=E("select","bcm-select");ae.setAttribute("aria-label","B\u1EA1n c\u1EA7m qu\xE2n n\xE0o"),[["red","\u0110\u1ECF \xB7 \u0111i tr\u01B0\u1EDBc"],["black","\u0110en \xB7 \u0111i sau"]].forEach(([p,m])=>{let u=E("option","",m);u.value=p,ae.appendChild(u)}),Ie.appendChild(ae),Pe.appendChild(Se),Pe.appendChild(Ie),Ee.appendChild(Pe),le.addEventListener("change",()=>v.setLevel(le.value)),ae.addEventListener("change",()=>v.setHumanColor(ae.value));let we=E("div","bcm-history-card"),ke=E("div","bcm-history-head");ke.appendChild(E("span","bcm-history-title","Bi\xEAn b\u1EA3n"));let Ve=E("span","bcm-history-count","0 n\u01B0\u1EDBc");ke.appendChild(Ve);let Z=E("ol","bcm-history");Z.setAttribute("aria-label","C\xE1c n\u01B0\u1EDBc \u0111\xE3 \u0111i");let $e=E("p","bcm-history-empty","Ch\u01B0a c\xF3 n\u01B0\u1EDBc \u0111i n\xE0o \u2014 ch\u1EA1m qu\xE2n c\u1EE7a b\u1EA1n \u0111\u1EC3 b\u1EAFt \u0111\u1EA7u.");we.appendChild(ke),we.appendChild(Z),we.appendChild($e),Ee.appendChild(we);let We=E("p","bcm-tip");Ee.appendChild(We),g.appendChild(Ee),c.appendChild(g);let be=E("p","bcm-credit");be.appendChild(E("span","","Engine c\u1EDD t\u01B0\u1EDBng & c\u1EDD \xFAp: "));let ve=E("a","","yingwang/chinese_chess");ve.setAttribute("href",St),ve.setAttribute("target","_blank"),ve.setAttribute("rel","noopener noreferrer"),be.appendChild(ve),be.appendChild(E("span",""," (gi\u1EA5y ph\xE9p MIT) \u2014 \u0111\xF3ng g\xF3i l\u1EA1i, n\xE2ng c\u1EA5p \u0111\u1ED9 s\xE2u v\xE0 s\u1EE9c m\u1EA1nh cho B\xE0n C\u1EDD M\u1EDF.")),c.appendChild(be);let Ne=E("details","bcm-license");Ne.appendChild(E("summary","","Gi\u1EA5y ph\xE9p MIT c\u1EE7a engine")),Ne.appendChild(E("pre","bcm-license-text",It)),c.appendChild(Ne),s.appendChild(c);let v=new Ge({mode:o,level:r,humanColor:e.humanColor===l.BLACK?l.BLACK:l.RED}),n=_.getContext?_.getContext("2d"):null,H=null,F=null,pe=[];function Ae(){if(!n)return;let p=V.getBoundingClientRect?V.getBoundingClientRect():{width:340},m=Math.max(220,Math.min(p.width||340,580)),u=m/(8+2*Me),C=m,A=u*(9+2*Me),R=Math.min(typeof window!="undefined"&&window.devicePixelRatio||1,3);_.width=Math.round(C*R),_.height=Math.round(A*R),_.style.width=C+"px",_.style.height=A+"px",n.setTransform&&n.setTransform(R,0,0,R,0,0),H={cssW:C,cssH:A,cell:u,ox:Me*u,oy:Me*u}}function S(p){return H.ox+p*H.cell}function k(p){return H.oy+p*H.cell}function _e(p,m,u,C,A){let R=Math.min(A,u/2,C/2);n.beginPath(),n.moveTo(p+R,m),n.lineTo(p+u-R,m),n.arcTo(p+u,m,p+u,m+R,R),n.lineTo(p+u,m+C-R),n.arcTo(p+u,m+C,p+u-R,m+C,R),n.lineTo(p+R,m+C),n.arcTo(p,m+C,p,m+C-R,R),n.lineTo(p,m+R),n.arcTo(p,m,p+R,m,R),n.closePath()}function he(){if(!n||!H)return;let{cssW:p,cssH:m,cell:u}=H;n.clearRect(0,0,p,m);let C=Math.max(10,u*.36),A=n.createLinearGradient(0,0,0,m);A.addColorStop(0,"#f4deaf"),A.addColorStop(.5,"#ecd09b"),A.addColorStop(1,"#dfbb80"),_e(0,0,p,m,C),n.fillStyle=A,n.fill(),_e(1,1,p-2,m-2,C),n.lineWidth=1.5,n.strokeStyle="rgba(96,62,28,0.4)",n.stroke(),n.save(),_e(0,0,p,m,C),n.clip(),n.strokeStyle="rgba(120,80,40,0.07)",n.lineWidth=1;for(let P=0;P<7;P++){let B=m*(.08+P*.14);n.beginPath(),n.moveTo(0,B),n.bezierCurveTo(p*.3,B+6,p*.7,B-6,p,B+2),n.stroke()}n.restore(),n.strokeStyle="rgba(72,45,20,0.8)",n.lineCap="round";let R=Math.max(1,u*.028),D=(P,B,z,J)=>{n.lineWidth=R,n.beginPath(),n.moveTo(P,B),n.lineTo(z,J),n.stroke()};for(let P=0;P<10;P++)D(S(0),k(P),S(8),k(P));D(S(0),k(0),S(0),k(9)),D(S(8),k(0),S(8),k(9));for(let P=1;P<8;P++)D(S(P),k(0),S(P),k(4)),D(S(P),k(5),S(P),k(9));let K=u*.17;n.lineWidth=R*1.9,n.strokeRect(S(0)-K,k(0)-K,8*u+2*K,9*u+2*K),D(S(3),k(0),S(5),k(2)),D(S(5),k(0),S(3),k(2)),D(S(3),k(7),S(5),k(9)),D(S(5),k(7),S(3),k(9)),rt(),n.fillStyle="rgba(72,45,20,0.55)",n.textAlign="center",n.textBaseline="middle",n.font=`600 ${Math.round(u*.54)}px ${Ke}`;let x=(k(4)+k(5))/2;n.fillText("\u695A",S(1.55),x),n.fillText("\u6CB3",S(2.25),x),n.fillText("\u6F22",S(5.75),x),n.fillText("\u754C",S(6.45),x);let j=v.lastMove;j&&(n.save(),n.fillStyle="rgba(255,205,105,0.34)",n.beginPath(),n.arc(S(j.to.col),k(j.to.row),u*.46,0,Math.PI*2),n.fill(),n.strokeStyle="rgba(255,224,150,0.95)",n.lineWidth=Math.max(1.5,u*.05),n.beginPath(),n.arc(S(j.from.col),k(j.from.row),u*.44,0,Math.PI*2),n.stroke(),n.restore()),F&&(n.save(),n.fillStyle="rgba(255,236,170,0.5)",n.beginPath(),n.arc(S(F.col),k(F.row),u*.49,0,Math.PI*2),n.fill(),n.restore());for(let P of pe){let B=S(P.to.col),z=k(P.to.row);n.save(),P.capturedPiece?(n.strokeStyle="rgba(179,58,43,0.9)",n.lineWidth=Math.max(2,u*.07),n.beginPath(),n.arc(B,z,u*.43,0,Math.PI*2),n.stroke()):(n.fillStyle="rgba(47,107,88,0.82)",n.beginPath(),n.arc(B,z,u*.115,0,Math.PI*2),n.fill()),n.restore()}let fe=u*.435;for(let P of v.board.getAllPieces()){let B=S(P.position.col),z=k(P.position.row),J=!!F&&F.row===P.position.row&&F.col===P.position.col;P.hidden?lt(B,z,fe,P,J):ct(B,z,fe,P,J)}if(v.hintMove&&!v.thinking&&!v.result&&at(S(v.hintMove.from.col),k(v.hintMove.from.row),S(v.hintMove.to.col),k(v.hintMove.to.row),u),!v.result&&!v.thinking&&v.board.isInCheck(v.board.currentPlayer)){let P=v.board.getAllPieces().find(B=>B.type===a.GENERAL&&B.color===v.board.currentPlayer);P&&(n.save(),n.strokeStyle="rgba(179,38,30,0.95)",n.lineWidth=Math.max(2,u*.065),n.beginPath(),n.arc(S(P.position.col),k(P.position.row),fe+u*.075,0,Math.PI*2),n.stroke(),n.restore())}}function rt(){let p=[[2,1],[2,7],[7,1],[7,7],[3,0],[3,2],[3,4],[3,6],[3,8],[6,0],[6,2],[6,4],[6,6],[6,8]],m=H.cell*.09,u=H.cell*.15;n.strokeStyle="rgba(72,45,20,0.8)",n.lineWidth=Math.max(1,H.cell*.024),n.lineCap="butt";for(let[C,A]of p){let R=S(A),D=k(C);for(let K of[-1,1])for(let x of[-1,1])A===0&&K===-1||A===8&&K===1||(n.beginPath(),n.moveTo(R+K*m,D+x*(m+u)),n.lineTo(R+K*m,D+x*m),n.lineTo(R+K*(m+u),D+x*m),n.stroke())}}function ct(p,m,u,C,A){n.save(),n.shadowColor="rgba(46,26,8,0.38)",n.shadowBlur=u*.32,n.shadowOffsetY=u*.14,n.beginPath(),n.arc(p,m,u,0,Math.PI*2),n.fillStyle="#ead9b9",n.fill(),n.restore();let R=n.createRadialGradient(p-u*.34,m-u*.38,u*.08,p,m,u);R.addColorStop(0,"#fffdf6"),R.addColorStop(.42,"#f8eed8"),R.addColorStop(.85,"#ead7b4"),R.addColorStop(1,"#d6bd94"),n.beginPath(),n.arc(p,m,u,0,Math.PI*2),n.fillStyle=R,n.fill(),n.beginPath(),n.arc(p,m,u,0,Math.PI*2),n.strokeStyle=A?"#c29245":"rgba(86,58,28,0.85)",n.lineWidth=A?u*.15:u*.085,n.stroke(),n.beginPath(),n.arc(p,m,u*.8,0,Math.PI*2),n.strokeStyle=A?"rgba(143,101,38,0.9)":"rgba(120,86,48,0.62)",n.lineWidth=u*.055,n.stroke(),n.fillStyle=C.color===l.RED?"#b3261e":"#231a15",n.font=`700 ${Math.round(u*1.12)}px ${Ke}`,n.textAlign="center",n.textBaseline="middle",n.fillText(C.type.getDisplayName(C.color),p,m+u*.05),A&&(n.beginPath(),n.arc(p,m,u+u*.18,0,Math.PI*2),n.strokeStyle="rgba(255,224,150,0.95)",n.lineWidth=Math.max(1.5,u*.1),n.stroke())}function lt(p,m,u,C,A){n.save(),n.shadowColor="rgba(30,16,4,0.45)",n.shadowBlur=u*.34,n.shadowOffsetY=u*.15,n.beginPath(),n.arc(p,m,u,0,Math.PI*2),n.fillStyle="#6d4526",n.fill(),n.restore();let R=n.createRadialGradient(p-u*.34,m-u*.4,u*.08,p,m,u);R.addColorStop(0,"#b07a4b"),R.addColorStop(.55,"#845331"),R.addColorStop(1,"#4b2c16"),n.beginPath(),n.arc(p,m,u,0,Math.PI*2),n.fillStyle=R,n.fill(),n.beginPath(),n.arc(p,m,u,0,Math.PI*2),n.strokeStyle=A?"#f0c66f":"rgba(32,18,8,0.9)",n.lineWidth=A?u*.16:u*.1,n.stroke(),n.save(),n.setLineDash&&n.setLineDash([u*.18,u*.15]),n.beginPath(),n.arc(p,m,u*.7,0,Math.PI*2),n.strokeStyle="rgba(255,235,202,0.55)",n.lineWidth=u*.06,n.stroke(),n.restore(),n.fillStyle="rgba(255,241,216,0.86)",n.font=`700 ${Math.round(u*.92)}px ${Ke}`,n.textAlign="center",n.textBaseline="middle",n.fillText(C.moveAs.getDisplayName(C.color),p,m+u*.05);let D=p-u*.62,K=m-u*.62,x=u*.28;n.beginPath(),n.arc(D,K,x,0,Math.PI*2),n.fillStyle=C.color===l.RED?"#c44734":"#1f1712",n.fill(),n.lineWidth=x*.34,n.strokeStyle="#fff1d6",n.stroke(),A&&(n.beginPath(),n.arc(p,m,u+u*.18,0,Math.PI*2),n.strokeStyle="rgba(255,224,150,0.95)",n.lineWidth=Math.max(1.5,u*.1),n.stroke())}function at(p,m,u,C,A){let R=u-p,D=C-m,K=Math.sqrt(R*R+D*D);if(K<1)return;let x=R/K,j=D/K,fe=p+x*A*.42,P=m+j*A*.42,B=u-x*A*.44,z=C-j*A*.44;n.save(),n.strokeStyle="rgba(47,107,88,0.95)",n.fillStyle="rgba(47,107,88,0.95)",n.lineWidth=Math.max(2.5,A*.085),n.lineCap="round",n.beginPath(),n.arc(u,C,A*.48,0,Math.PI*2),n.setLineDash&&n.setLineDash([A*.12,A*.1]),n.lineWidth=Math.max(1.5,A*.05),n.stroke(),n.setLineDash&&n.setLineDash([]),n.lineWidth=Math.max(2.5,A*.085),n.beginPath(),n.moveTo(fe,P),n.lineTo(B-x*A*.1,z-j*A*.1),n.stroke();let J=A*.22;n.beginPath(),n.moveTo(B,z),n.lineTo(B-x*J-j*J*.6,z-j*J+x*J*.6),n.lineTo(B-x*J+j*J*.6,z-j*J-x*J*.6),n.closePath(),n.fill(),n.restore()}function Ue(p,m){for(;p.children.length;)p.removeChild(p.children[0]);let u=0;for(let C of v.moveHistory){if(!C.capturedPiece||C.piece.color!==m)continue;u++;let A=C.capturedPiece;p.appendChild(E("span","bcm-cap-chip "+(A.color===l.RED?"is-red":"is-black"),A.type.getDisplayName(A.color)))}u||p.appendChild(E("span","bcm-cap-none","\u2014"))}function ht(){let p=v.moveHistory;for(Ve.textContent=p.length+" n\u01B0\u1EDBc";Z.children.length;)Z.removeChild(Z.children[0]);for(let m=0;m<p.length;m++){let u=p[m],C=E("li","bcm-move");C.appendChild(E("span","bcm-move-no",m+1+".")),C.appendChild(E("span","bcm-move-side "+(u.piece.color===l.RED?"is-red":"is-black"),Be(u.piece.color))),C.appendChild(E("span","bcm-move-text",Pt(u))),Z.appendChild(C)}$e.hidden=p.length>0,Z.hidden=p.length===0,Z.scrollTop=Z.scrollHeight||0}function Fe(){s.setAttribute("data-mode",v.mode),["ngua","up"].forEach(C=>{let A=f[C],R=v.mode===C;A.className="bcm-tab"+(R?" is-active":""),A.setAttribute("aria-selected",R?"true":"false")}),w.textContent=nt[v.mode].desc,We.textContent=nt[v.mode].tip,le.value=ce[v.levelConfig.id]?v.levelConfig.id:ue,ae.value=v.humanColor;let p=v.board.currentPlayer,m=p===v.humanColor,u="bcm-status-dot";if(L.hidden=!0,v.result)N.textContent="V\xE1n \u0111\xE3 k\u1EBFt th\xFAc",u+=" is-over";else if(v.thinking)N.textContent=m?"\u0110ang t\xECm n\u01B0\u1EDBc g\u1EE3i \xFD\u2026":"M\xE1y \u0111ang suy ngh\u0129\u2026",L.textContent=m?"\u2026":"\xB7\xB7\xB7",L.hidden=!1,u+=p===l.RED?" is-red is-thinking":" is-black is-thinking";else if(m){let C=v.board.isInCheck(p)?" \xB7 Chi\u1EBFu t\u01B0\u1EDBng!":"";N.textContent=`L\u01B0\u1EE3t b\u1EA1n \u2014 \u0111i qu\xE2n ${Be(v.humanColor)}${C}`,u+=v.humanColor===l.RED?" is-red":" is-black"}else{let C=v.board.isInCheck(p)?" \xB7 Chi\u1EBFu t\u01B0\u1EDBng!":"";N.textContent=`L\u01B0\u1EE3t m\xE1y \u2014 qu\xE2n ${Be(p)}${C}`,u+=p===l.RED?" is-red":" is-black"}if(M.className=u,ye.disabled=!v.canUndo(),Ce.disabled=!v.isHumanTurn(),ge.disabled=!1,v.result){let C=kt(v.result,v.humanColor);oe.textContent=C.seal,I.textContent=C.title,O.textContent=C.detail,oe.className="bcm-result-seal "+(C.draw?"is-draw":C.youWin?"is-win":"is-loss"),G.textContent="V\xE1n m\u1EDBi",$.hidden=!1}else $.hidden=!0;ht(),Ue(U.list,l.RED),Ue(qe.list,l.BLACK),he()}function Le(){F=null,pe=[],he()}function Oe(p){F={row:p.position.row,col:p.position.col},pe=v.movesFrom(p.position),he()}function je(p,m){if(p<0||p>9||m<0||m>8||!v.isHumanTurn())return;let u=v.board.getPiece(new q(p,m));if(F){if(F.row===p&&F.col===m){Le();return}if(pe.find(A=>A.to.row===p&&A.to.col===m)){v.playerMove({row:F.row,col:F.col},{row:p,col:m});return}if(u&&u.color===v.humanColor){Oe(u);return}Le();return}u&&u.color===v.humanColor&&Oe(u)}_.addEventListener("click",p=>{if(!H)return;let m=_.getBoundingClientRect?_.getBoundingClientRect():{left:0,top:0},u=p.clientX-m.left,C=p.clientY-m.top,A=Math.round((u-H.ox)/H.cell),R=Math.round((C-H.oy)/H.cell);if(R<0||R>9||A<0||A>8)return;let D=u-(H.ox+A*H.cell),K=C-(H.oy+R*H.cell);Math.sqrt(D*D+K*K)>H.cell*.56||je(R,A)}),v.onUpdate=()=>{F=null,pe=[],Fe()},Ae(),typeof ResizeObserver!="undefined"&&V&&new ResizeObserver(()=>{Ae(),he()}).observe(V),typeof window!="undefined"&&window.addEventListener&&window.addEventListener("resize",()=>{Ae(),he()}),v.newGame();let Je={game:v,handleSquare:je,selectPiece:Oe,clearSelection:Le,draw:he,render:Fe,layout:Ae,getMetrics:()=>H,getSelected:()=>F};return s.__bcmGame=Je,Je}function xe(){if(typeof document=="undefined"||!document.querySelectorAll)return;let s=document.querySelectorAll("[data-bcm-game]");for(let e=0;e<s.length;e++){let t=s[e];if(t.__bcmGame)continue;let o=t.getAttribute?t.getAttribute("data-initial-mode"):null,i=t.getAttribute?t.getAttribute("data-initial-level"):null;st(t,{mode:o||void 0,level:i||void 0})}}typeof window!="undefined"&&(window.BCMGame={mountGame:st,autoMount:xe,version:"1.1.0-strong"},typeof document!="undefined"&&(document.readyState==="loading"?document.addEventListener("DOMContentLoaded",xe):xe()));})();
 </script>
 
-<button class="admin-fab" id="adminFab" type="button" aria-label="Mở quản trị" title="Quản trị">⚙</button>
 <div class="admin-overlay" id="adminOverlay" aria-hidden="true">
   <div class="admin-panel" role="dialog" aria-modal="true" aria-label="Quản trị website">
     <div class="admin-top">
       <div>
         <h2>Quản trị Bàn Cờ Mở</h2>
-        <p>Link admin mềm: thêm <strong>#admin</strong> vào cuối link trang. Quản lý sản phẩm, mã giảm giá, thông tin cửa hàng.</p>
+        <p>Quản lý sản phẩm, mã giảm giá, thông tin cửa hàng và cấu hình chơi thử.</p>
       </div>
       <button class="btn btn-ghost-light" id="adminClose" type="button">Đóng</button>
     </div>
     <div id="adminGate" class="admin-body">
       <div class="admin-login">
-        <h3>Đăng nhập admin</h3>
-        <p>Nhập mật khẩu quản trị để chỉnh sửa website. Mật khẩu mặc định: <strong>admin123</strong> (hãy đổi ngay sau khi vào).</p>
-        <div class="admin-field"><label for="adminPassInput">Mật khẩu</label><input id="adminPassInput" type="password" placeholder="Nhập mật khẩu"></div>
+        <h3 id="adminGateTitle">Đăng nhập admin</h3>
+        <p id="adminGateHint">Nhập mật khẩu quản trị của bạn.</p>
+        <div class="admin-field"><label for="adminPassInput">Mật khẩu</label><input id="adminPassInput" type="password" placeholder="Nhập mật khẩu" autocomplete="current-password"></div>
         <div class="admin-actions"><button class="btn btn-primary" id="adminLoginBtn" type="button">Vào quản trị</button></div>
         <p id="adminLoginErr" class="coupon-msg err" style="display:none"></p>
       </div>
@@ -3848,10 +3949,6 @@ SOFTWARE.`,Ke='"Noto Serif CJK SC","Noto Serif SC","Noto Sans CJK SC","KaiTi","S
             <button class="btn btn-primary" id="p_save" type="button">Lưu sản phẩm</button>
             <button class="btn btn-outline" id="p_clear" type="button">Xoá form</button>
           </div>
-          <div class="admin-actions" style="margin-top:8px">
-            <button class="btn btn-soft btn-sm" id="p_importSoftshare" type="button">Nhập mặt hàng từ softwareshare9999.pages.dev</button>
-            <span id="p_importStatus" style="font-size:12px;color:#6b5848"></span>
-          </div>
           <hr class="admin-hr">
           <div class="admin-list" id="adminProductList"></div>
         </div>
@@ -3859,7 +3956,7 @@ SOFTWARE.`,Ke='"Noto Serif CJK SC","Noto Serif SC","Noto Sans CJK SC","KaiTi","S
         <div class="admin-section" data-admin-section="discounts">
           <div class="admin-note">Tạo mã giảm giá. Khách nhập mã ở giỏ hàng để được giảm. Loại <strong>percent</strong> = giảm %, <strong>fixed</strong> = giảm số tiền (VND).</div>
           <div class="admin-grid">
-            <div class="admin-field"><label>Mã</label><input id="d_code" placeholder="VD: BANMOI"></div>
+            <div class="admin-field"><label>Mã</label><input id="d_code" placeholder="VD: UUDAI10"></div>
             <div class="admin-field"><label>Loại</label><select id="d_type"><option value="percent">Phần trăm (%)</option><option value="fixed">Số tiền cố định (VND)</option></select></div>
             <div class="admin-field"><label>Giá trị</label><input id="d_value" type="number" min="0" placeholder="10 hoặc 50000"></div>
             <div class="admin-field"><label>Đơn tối thiểu (VND)</label><input id="d_min" type="number" min="0" value="0"></div>
@@ -3942,7 +4039,7 @@ SOFTWARE.`,Ke='"Noto Serif CJK SC","Noto Serif SC","Noto Sans CJK SC","KaiTi","S
         </div>
 
         <div class="admin-section" data-admin-section="export">
-          <div class="admin-note">Đây là cách "đăng lên web thật" cho trang tĩnh: sau khi chỉnh sửa, tải file HTML đã nhúng cấu hình, rồi đăng file đó lên hosting (GitHub Pages / Netlify / Vercel / hosting bất kỳ). Link <strong>#admin</strong> vẫn hoạt động trên bản đã đăng. Riêng cấu hình <strong>Chơi thử</strong> dùng chung cho cửa hàng và hai trang chơi riêng: tải thêm file <code>play-config.baked.js</code> và thay file cùng tên trên hosting để mọi khách nhận cấu hình mới.</div>
+          <div class="admin-note">Đây là cách "đăng lên web thật" cho trang tĩnh: sau khi chỉnh sửa, tải file HTML đã nhúng cấu hình, rồi đăng file đó lên hosting (GitHub Pages / Netlify / Vercel / hosting bất kỳ). Riêng cấu hình <strong>Chơi thử</strong> dùng chung cho cửa hàng và hai trang chơi riêng: tải thêm file <code>play-config.baked.js</code> và thay file cùng tên trên hosting để mọi khách nhận cấu hình mới.</div>
           <div class="admin-actions" style="margin-top:0">
             <button class="btn btn-primary" id="x_download" type="button">Tải HTML đã cập nhật</button>
             <button class="btn btn-outline" id="x_playBaked" type="button">Tải play-config.baked.js</button>
@@ -3967,11 +4064,11 @@ SOFTWARE.`,Ke='"Noto Serif CJK SC","Noto Serif SC","Noto Sans CJK SC","KaiTi","S
   var KEY='bcm_admin_config_v1';
   var PASS_KEY='bcm_admin_pass_v1';
   var ORDERS_KEY='bcm_orders_v1';
-  var DEFAULT_PASS='admin123';
   function $(id){ return document.getElementById(id); }
   function loadCfg(){ try{ return JSON.parse(localStorage.getItem(KEY)||'null') || {}; }catch(e){ return {}; } }
   function saveCfg(cfg){ localStorage.setItem(KEY, JSON.stringify(cfg)); }
-  function getPass(){ return localStorage.getItem(PASS_KEY) || (loadCfg().ADMIN_PASS) || DEFAULT_PASS; }
+  function getPass(){ return localStorage.getItem(PASS_KEY) || (loadCfg().ADMIN_PASS) || ''; }
+  function hasPass(){ return !!getPass(); }
   function setPass(p){ localStorage.setItem(PASS_KEY,p); var c=loadCfg(); c.ADMIN_PASS=p; saveCfg(c); }
   function toast(msg){ if(window.StoreApp && window.StoreApp.showToast) window.StoreApp.showToast(msg); else alert(msg); }
   function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(ch){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch];}); }
@@ -4002,34 +4099,44 @@ SOFTWARE.`,Ke='"Noto Serif CJK SC","Noto Serif SC","Noto Sans CJK SC","KaiTi","S
     window.StoreApp.__ordersHooked = true;
   }
 
-  var overlay=$('adminOverlay'), gate=$('adminGate'), app=$('adminApp'), fab=$('adminFab');
+  var overlay=$('adminOverlay'), gate=$('adminGate'), app=$('adminApp');
   var authed=false;
 
+  function refreshGate(){
+    var first = !hasPass();
+    $('adminGateTitle').textContent = first ? 'Đặt mật khẩu quản trị' : 'Đăng nhập admin';
+    $('adminGateHint').textContent = first
+      ? 'Đây là lần đầu sử dụng trên trình duyệt này. Hãy đặt mật khẩu quản trị riêng (tối thiểu 6 ký tự).'
+      : 'Nhập mật khẩu quản trị của bạn.';
+    $('adminPassInput').placeholder = first ? 'Mật khẩu mới (tối thiểu 6 ký tự)' : 'Nhập mật khẩu';
+    $('adminPassInput').autocomplete = first ? 'new-password' : 'current-password';
+    $('adminLoginBtn').textContent = first ? 'Đặt mật khẩu & vào quản trị' : 'Vào quản trị';
+    $('adminLoginErr').style.display='none';
+  }
   function openAdmin(){
-    fab.classList.add('show');
     overlay.classList.add('open'); overlay.setAttribute('aria-hidden','false');
     document.body.style.overflow='hidden';
     if(authed){ gate.style.display='none'; app.style.display='block'; refreshAll(); }
-    else { gate.style.display='block'; app.style.display='none'; }
+    else { gate.style.display='block'; app.style.display='none'; refreshGate(); }
   }
-  function closeAdmin(){ overlay.classList.remove('open'); overlay.setAttribute('aria-hidden','true'); document.body.style.overflow=''; if(location.hash==='#admin'){ history.replaceState(null,'',location.pathname+location.search); } }
+  function closeAdmin(){ overlay.classList.remove('open'); overlay.setAttribute('aria-hidden','true'); document.body.style.overflow=''; }
   function showApp(){ authed=true; gate.style.display='none'; app.style.display='block'; refreshAll(); }
 
   $('adminClose').addEventListener('click', closeAdmin);
   overlay.addEventListener('click', function(e){ if(e.target===overlay) closeAdmin(); });
-  if(fab) fab.addEventListener('click', openAdmin);
 
-  // show fab subtly when ?admin or #admin
-  function checkHash(){
-    if(location.hash==='#admin' || /[?&]admin(=1|=true)?(&|$)/.test(location.search)){ if(fab) fab.classList.add('show'); openAdmin(); }
-  }
-  window.addEventListener('hashchange', checkHash);
-
-  // login
+  // login / first-time password setup
   $('adminLoginBtn').addEventListener('click', function(){
     var v = $('adminPassInput').value || '';
-    if(v === getPass()){ $('adminLoginErr').style.display='none'; showApp(); }
-    else { var e=$('adminLoginErr'); e.textContent='Mật khẩu không đúng.'; e.style.display='block'; }
+    var err = $('adminLoginErr');
+    if(!hasPass()){
+      if(v.length < 6){ err.textContent='Mật khẩu cần ít nhất 6 ký tự.'; err.style.display='block'; return; }
+      setPass(v); err.style.display='none'; $('adminPassInput').value=''; showApp();
+      toast('Đã đặt mật khẩu quản trị trên trình duyệt này.');
+      return;
+    }
+    if(v === getPass()){ err.style.display='none'; showApp(); }
+    else { err.textContent='Mật khẩu không đúng.'; err.style.display='block'; }
   });
   $('adminPassInput').addEventListener('keydown', function(e){ if(e.key==='Enter') $('adminLoginBtn').click(); });
 
@@ -4219,79 +4326,6 @@ SOFTWARE.`,Ke='"Noto Serif CJK SC","Noto Serif SC","Noto Sans CJK SC","KaiTi","S
     alert('Đã xoá. Trang sẽ tải lại.'); location.reload();
   }
 
-  // Import from softwareshare9999
-  $('p_importSoftshare').addEventListener('click', async function(){
-    var status=$('p_importStatus');
-    status.textContent='Đang tải danh sách từ softwareshare9999...';
-    try{
-      var res = await fetch('https://vqaxeymgvnrcmcfrypbq.supabase.co/rest/v1/software_share_stats?select=item_id,category,name,description_excerpt,thumbnail,download_links,is_hidden&is_hidden=eq.false&order=id.asc&limit=200', {
-        headers: { 'apikey': 'sb_publishable_0kNBvqIzLrksTiRhBKz2Jg_oHZ2WSyC', 'Authorization': 'Bearer sb_publishable_0kNBvqIzLrksTiRhBKz2Jg_oHZ2WSyC' }
-      });
-      var items = await res.json();
-      if(!Array.isArray(items)){ status.textContent='Không đọc được dữ liệu.'; return; }
-      var list=getProducts();
-      var existing={}; list.forEach(function(p){ existing[p.id]=1; if(p.sourceItemId) existing[p.sourceItemId]=1; });
-      var added=0;
-      function mapCat(c){ c=String(c||'').toLowerCase(); if(c==='engines'||c==='engine') return 'engine'; if(c==='gui') return 'gui'; if(c==='autoplay') return 'android'; if(c==='tutorials'||c==='tutorial') return 'library'; return 'gui'; }
-      function dlLink(item){
-        var links=item.download_links; var urls=[];
-        if(Array.isArray(links)){
-          links.forEach(function(pick){
-            var u=(pick && (pick.url||pick)) || '';
-            u=String(u).trim();
-            if(!u) return;
-            if(/^https?:\/\//i.test(u)) urls.push(u);
-            else if(/^[a-zA-Z0-9_-]{10,}$/.test(u)) urls.push('https://drive.google.com/file/d/'+u+'/view');
-          });
-        }
-        // Ưu tiên link công khai (GitHub...) vì file Google Drive gốc thường là riêng tư, khách sẽ bị đòi quyền truy cập
-        for(var i=urls.length-1;i>=0;i--){ if(!/drive\.google\.com|docs\.google\.com|drive\.usercontent\.google\.com/i.test(urls[i])) return urls[i]; }
-        return '';
-      }
-      function hasDriveLink(item){
-        var links=item.download_links; if(!Array.isArray(links)) return false;
-        return links.some(function(pick){ var u=String((pick && (pick.url||pick)) || '').trim(); return !!u && (/^[a-zA-Z0-9_-]{10,}$/.test(u) || /drive\.google\.com|docs\.google\.com|drive\.usercontent\.google\.com/i.test(u)); });
-      }
-      function thumb(item){
-        var t=String(item.thumbnail||'').trim();
-        if(!t) return '';
-        if(/^https?:\/\//i.test(t)) return t;
-        if(t.indexOf('assets/')===0) return ''+t;
-        return t;
-      }
-      items.forEach(function(item){
-        var id = 'ss-' + String(item.item_id||item.id||'').replace(/[^a-zA-Z0-9_-]/g,'');
-        if(!id || existing[id]) return;
-        var name=String(item.name||'').trim(); if(!name) return;
-        var cat=mapCat(item.category);
-        var dl=dlLink(item);
-        var driveOnly=!dl && hasDriveLink(item);
-        var obj={
-          id:id, name:name, price:49000, category:cat,
-          badge:'Mới', license:'Xem nguồn', language:'',
-          platforms: cat==='android' ? ['Android'] : ['Windows'],
-          stars:0, repo:'', cjk: name.slice(0,1),
-          tone: cat==='engine'?'red':cat==='android'?'jade':cat==='gui'?'blue':'ink',
-          tagline: String(item.description_excerpt||'').slice(0,90),
-          desc: String(item.description_excerpt||''),
-          sourceUrl: ''+encodeURIComponent(item.item_id||''),
-          downloadUrl: dl,
-          image: thumb(item),
-          tags: [cat==='android'?'Android':'Windows', 'Softwareshare'],
-          features: [String(item.description_excerpt||name)],
-          note: dl ? 'Mặt hàng nhập từ softwareshare9999. Admin chỉnh giá/mô tả/link tải trước khi bán.' : (driveOnly ? 'Link gốc trên softwareshare9999 là Google Drive riêng tư (khách sẽ bị đòi quyền truy cập). Hãy dán link tải công khai từ GitHub hoặc Drive đã chia sẻ công khai trước khi bán.' : 'Chưa có link tải. Hãy thêm link tải công khai trước khi bán.'),
-          sourceItemId: String(item.item_id||'')
-        };
-        list.push(obj); existing[id]=1; added++;
-      });
-      if(!added){ status.textContent='Không có mặt hàng mới để nhập (đã có hết).'; return; }
-      var c=loadCfg(); c.PRODUCTS=list; saveCfg(c);
-      status.textContent='Đã nhập '+added+' mặt hàng. Đang tải lại...';
-      alert('Đã nhập '+added+' mặt hàng từ softwareshare9999. Trang sẽ tải lại để bạn chỉnh giá/link tải.');
-      location.reload();
-    }catch(e){ console.warn(e); status.textContent='Lỗi khi nhập: '+(e&&e.message?e.message:e); }
-  });
-
   // Test download link before selling
   $('p_testDownload').addEventListener('click', function(){
     var u=$('p_downloadUrl').value.trim();
@@ -4370,7 +4404,7 @@ SOFTWARE.`,Ke='"Noto Serif CJK SC","Noto Serif SC","Noto Sans CJK SC","KaiTi","S
       var type=String(d.type)==='fixed' ? 'Giảm '+formatVndSafe(d.value) : 'Giảm '+(Number(d.value)||0)+'%';
       var meta = type + (d.minOrder? ' · Đơn tối thiểu '+formatVndSafe(d.minOrder):'') + (d.expires? ' · Hết hạn '+esc(d.expires):'');
       return '<div class="admin-item"><div class="admin-item-head"><div><h4>'+esc(d.code)+' <span class="admin-pill '+(active?'on':'off')+'">'+(active?'Đang bật':'Tắt')+'</span></h4><p>'+meta+'</p></div><div class="admin-item-actions"><button class="admin-mini" data-edit-discount="'+esc(d.code)+'" type="button">Sửa</button><button class="admin-mini danger" data-del-discount="'+esc(d.code)+'" type="button">Xoá</button></div></div>'+(d.note?'<div style="font-size:12px;color:#6b5848">'+esc(d.note)+'</div>':'')+'</div>';
-    }).join('') || '<div class="admin-note">Chưa có mã giảm giá. Ví dụ: BANMOI giảm 10%.</div>';
+    }).join('') || '<div class="admin-note">Chưa có mã giảm giá. Ví dụ: UUDAI10 giảm 10%.</div>';
     box.querySelectorAll('[data-edit-discount]').forEach(function(b){ b.addEventListener('click', function(){ loadDiscountToForm(b.getAttribute('data-edit-discount')); }); });
     box.querySelectorAll('[data-del-discount]').forEach(function(b){ b.addEventListener('click', function(){ deleteDiscount(b.getAttribute('data-del-discount')); }); });
   }
@@ -4676,7 +4710,8 @@ SOFTWARE.`,Ke='"Noto Serif CJK SC","Noto Serif SC","Noto Sans CJK SC","KaiTi","S
     var cfg = buildExportConfig();
     var html = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
     // bake config by injecting early so admin/store reads it on load
-    var bake = '<script>try{localStorage.setItem("bcm_admin_config_v1", '+JSON.stringify(JSON.stringify(cfg))+'); localStorage.setItem("bcm_discounts_v1", '+JSON.stringify(JSON.stringify(cfg.DISCOUNTS||[]))+'); localStorage.setItem("bcm_admin_pass_v1", '+JSON.stringify(JSON.stringify(cfg.ADMIN_PASS||'admin123'))+');}catch(e){}<\/script>';
+    var passBake = cfg.ADMIN_PASS ? ' localStorage.setItem("bcm_admin_pass_v1", '+JSON.stringify(JSON.stringify(cfg.ADMIN_PASS))+');' : '';
+    var bake = '<script>try{localStorage.setItem("bcm_admin_config_v1", '+JSON.stringify(JSON.stringify(cfg))+'); localStorage.setItem("bcm_discounts_v1", '+JSON.stringify(JSON.stringify(cfg.DISCOUNTS||[]))+');'+passBake+'}catch(e){}<\/script>';
     // avoid duplicating bake scripts
     html = html.replace(/<script>try\{localStorage\.setItem\("bcm_admin_config_v1"[\s\S]*?<\/script>/g,'');
     html = html.replace(/<body([^>]*)>/, '<body$1>' + bake);
@@ -4694,8 +4729,6 @@ SOFTWARE.`,Ke='"Noto Serif CJK SC","Noto Serif SC","Noto Sans CJK SC","KaiTi","S
       }
       // bake discounts default
       html = html.replace('if(!root.__BCM_DISCOUNTS__) root.__BCM_DISCOUNTS__ = [];', 'if(!root.__BCM_DISCOUNTS__) root.__BCM_DISCOUNTS__ = ' + JSON.stringify(cfg.DISCOUNTS||[]) + ';');
-      // bake pass
-      html = html.replace("var DEFAULT_PASS='admin123';", "var DEFAULT_PASS=" + JSON.stringify(cfg.ADMIN_PASS||'admin123') + ";");
     }catch(e){ console.warn('bake warning', e); }
     downloadText('ban-co-mo-admin.html', html, 'text/html;charset=utf-8');
   });
@@ -4730,9 +4763,6 @@ SOFTWARE.`,Ke='"Noto Serif CJK SC","Noto Serif SC","Noto Sans CJK SC","KaiTi","S
 
   function refreshAll(){ refreshSettings(); refreshPlay(); renderProducts(); renderDiscounts(); renderOrders(); refreshExport(); }
 
-  // expose for footer link
-  window.BCM_ADMIN_OPEN = openAdmin;
-  window.__BCM_DEFAULT_PASS__ = DEFAULT_PASS;
 
   // init
   hookOrders();
@@ -4742,9 +4772,7 @@ SOFTWARE.`,Ke='"Noto Serif CJK SC","Noto Serif SC","Noto Sans CJK SC","KaiTi","S
   setTimeout(function(){ hookOrders(); applyThemeToDom(); if(window.StoreApp){ try{ window.StoreApp.renderChips && window.StoreApp.renderChips(); }catch(e){} try{ window.StoreApp.renderCatalog && window.StoreApp.renderCatalog(); }catch(e){} try{ window.StoreApp.renderCombos && window.StoreApp.renderCombos(); }catch(e){} try{ window.StoreApp.updateCartUI && window.StoreApp.updateCartUI(); }catch(e){} try{ window.StoreApp.renderCartBody && window.StoreApp.renderCartBody(); }catch(e){} } }, 50);
 
   // Auto-open admin on the admin page
-  if(fab) fab.classList.add('show');
   openAdmin();
-  checkHash();
 })();
 </script>
 

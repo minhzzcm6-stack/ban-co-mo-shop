@@ -1077,10 +1077,10 @@ html.embed .brand,html.embed .zalo{display:none}
       var lift = el.querySelector('[data-l]');
       try {
         if (lift && lift.animate) lift.animate([
-          { transform: 'translateY(0px) scale(1)' },
-          { transform: 'translateY(-14px) scale(1.1)', offset: 0.35 },
-          { transform: 'translateY(0px) scale(1)' }
-        ], { duration: 170, easing: 'cubic-bezier(.2,.85,.25,1)' });
+          { transform: 'translateY(0px) scale(1)', filter: 'drop-shadow(0 2px 1px rgba(0,0,0,.2))' },
+          { transform: 'translateY(-20px) scale(1.14)', filter: 'drop-shadow(0 16px 8px rgba(0,0,0,.28))', offset: 0.35 },
+          { transform: 'translateY(0px) scale(1)', filter: 'drop-shadow(0 2px 1px rgba(0,0,0,.2))' }
+        ], { duration: 180, easing: 'cubic-bezier(.2,.85,.25,1)' });
       } catch (e) {}
       squareEl[toSq] = el;
       squareEl[fromSq] = null;
@@ -2733,19 +2733,18 @@ html.embed .brand,html.embed .zalo{display:none}
       drag.el = squareEl[drag.idx];
       if (!drag.el) { endDrag(); return; }
       try { $('boardWrap').setPointerCapture(e.pointerId); } catch (err) {}
-      drag.el.style.opacity = '0.18';
+      drag.el.style.opacity = '0.12';
       var ghost = drag.el.cloneNode(true);
       ghost.id = 'dragGhost';
       ghost.style.opacity = '1';
       ghost.style.pointerEvents = 'none';
-      ghost.style.filter = 'drop-shadow(0 14px 10px rgba(0,0,0,.42))';
-      ghost.style.transform += ' scale(1.08)';
+      ghost.style.filter = 'drop-shadow(2px 18px 10px rgba(0,0,0,.45))';
       $('layer').appendChild(ghost);
       sfx.pick();
     }
     var pt = boardPt(e.clientX, e.clientY);
     var ghostEl = document.getElementById('dragGhost');
-    if (ghostEl) ghostEl.style.transform = 'translate(' + pt.x + 'px,' + pt.y + 'px) scale(1.08)';
+    if (ghostEl) ghostEl.style.transform = 'translate(' + pt.x + 'px,' + (pt.y - 14) + 'px) scale(1.14)';
     e.preventDefault();
   });
   $('boardWrap').addEventListener('pointerup', function (e) {

@@ -23,6 +23,21 @@
     });
   }
   function clamp(v, lo, hi) { return v < lo ? lo : (v > hi ? hi : v); }
+  // Chia 3 tỷ lệ (w, d, l) thành 3 số nguyên % luôn cộng đúng 100 (largest remainder).
+  function pct3(w, d, l) {
+    var vals = [Math.max(0, Number(w) || 0), Math.max(0, Number(d) || 0), Math.max(0, Number(l) || 0)];
+    var tot = vals[0] + vals[1] + vals[2];
+    if (tot <= 0) return [0, 0, 0];
+    var exact = vals.map(function (v) { return v / tot * 100; });
+    var out = exact.map(function (v) { return Math.floor(v); });
+    var left = 100 - out[0] - out[1] - out[2];
+    var order = [0, 1, 2].sort(function (a, b) {
+      var ra = exact[a] - out[a], rb = exact[b] - out[b];
+      return rb - ra || vals[b] - vals[a] || a - b;
+    });
+    for (var i = 0; i < left; i++) out[order[i % 3]]++;
+    return out;
+  }
 
   /* ================= Ký hiệu nước đi (cờ tướng) ================= */
   function numChar(red, n) {
@@ -403,7 +418,7 @@
 
   root.BCMTools = {
     GLYPH: GLYPH, VNAME: VNAME, VALUE: VALUE,
-    esc: esc, clamp: clamp, notation: notation,
+    esc: esc, clamp: clamp, pct3: pct3, notation: notation,
     staticEval: staticEval, evalText: evalText, evalAdvice: evalAdvice, evalChart: evalChart,
     validateBoard: validateBoard,
     THEMES: THEMES, themeById: themeById, applyTheme: applyTheme,

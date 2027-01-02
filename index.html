@@ -22,6 +22,7 @@
 <meta name="twitter:description" content="Tuyển chọn 22 phần mềm cờ tướng và cờ úp — kèm gói cài đặt và hướng dẫn tiếng Việt.">
 <title>Bàn Cờ Mở — Phần mềm cờ tướng mã nguồn mở</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23f7efe2'/%3E%3Ccircle cx='32' cy='32' r='22' fill='%23b3312a'/%3E%3Ccircle cx='32' cy='32' r='17' fill='none' stroke='%23f3d9a4' stroke-width='2.5'/%3E%3Ctext x='32' y='42' font-size='26' font-weight='700' text-anchor='middle' fill='%23fff3df' font-family='sans-serif'%3E%E8%BB%8A%3C/text%3E%3C/svg%3E">
+<link rel="icon" href="favicon.ico" sizes="32x32">
 <style>:root {
   --paper: #f7f1e6;
   --paper-2: #f0e5d4;
@@ -232,6 +233,11 @@ ul, ol, dl, dd { margin: 0; padding: 0; }
 .hero h1 em { font-style: italic; color: #e9b96e; position: relative; }
 .hero-lead { font-size: 16px; line-height: 1.72; color: rgba(247, 236, 221, 0.76); max-width: 550px; margin-bottom: 28px; }
 .hero-cta { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 13px; }
+@media (min-width: 761px) {
+  .hero-cta { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; max-width: 560px; }
+  .hero-cta .btn-primary { grid-column: 1 / -1; justify-self: start; }
+  .hero-cta .btn { justify-content: center; }
+}
 .hero-cta-note { font-size: 12.5px; line-height: 1.6; color: rgba(247, 236, 221, 0.62); margin-bottom: 24px; }
 .hero-inline-btn {
   background: none; border: none; padding: 0; font: inherit; font-weight: 700; color: #e9b96e;
@@ -936,8 +942,12 @@ ul, ol, dl, dd { margin: 0; padding: 0; }
 .modal-backdrop { position: absolute; inset: 0; background: rgba(17, 11, 8, 0.72); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); }
 .modal-dialog {
   position: relative; z-index: 1; width: min(760px, 100%); max-height: min(88vh, 900px); max-height: min(88dvh, 900px);
-  overflow-y: auto; background: var(--surface); border-radius: 24px; box-shadow: 0 32px 84px rgba(0, 0, 0, 0.42);
-  animation: modalIn 0.26s ease both; outline: none; -webkit-overflow-scrolling: touch;
+  display: flex; flex-direction: column; overflow: hidden; background: var(--surface); border-radius: 24px; box-shadow: 0 32px 84px rgba(0, 0, 0, 0.42);
+  animation: modalIn 0.26s ease both; outline: none;
+}
+#modalContent {
+  min-height: 0; overflow-y: auto; overflow-x: hidden; border-radius: inherit;
+  -webkit-overflow-scrolling: touch; overscroll-behavior: contain; scrollbar-gutter: stable;
 }
 .modal-close { position: absolute; top: 13px; right: 13px; z-index: 5; background: rgba(255, 250, 240, 0.94); }
 .modal-hero { position: relative; height: 148px; display: flex; align-items: flex-end; padding: 20px 24px; overflow: hidden; border-radius: 24px 24px 0 0; }
@@ -1495,7 +1505,11 @@ ul, ol, dl, dd { margin: 0; padding: 0; }
     align-items: center; text-align: center;
   }
   .play-panel > noscript { grid-column: auto; }
-  .play-embed-frame { width: min(100%, 400px); }
+  .play-embed-frame {
+    width: min(100%, 400px);
+    width: min(100%, 400px, calc((100vh - 130px) * 0.4621));
+    width: min(100%, 400px, calc((100svh - 130px) * 0.4621));
+  }
 }
 
 .drawer-body.is-cart { padding: 0; gap: 0; overflow: hidden; }
@@ -1874,7 +1888,7 @@ ul, ol, dl, dd { margin: 0; padding: 0; }
     </div>
   </div>
   <div class="container footer-bottom">
-    <span>© 2026 Bàn Cờ Mở. Phần mềm và giấy phép thuộc về các tác giả tương ứng.</span>
+    <span>© 2026–2027 Bàn Cờ Mở. Phần mềm và giấy phép thuộc về các tác giả tương ứng.</span>
     <span>Dữ liệu GitHub cập nhật tháng 12/2026.</span>
   </div>
 </footer>
@@ -2529,7 +2543,7 @@ ul, ol, dl, dd { margin: 0; padding: 0; }
     "cjk": "揭",
     "tone": "red",
     "category": "jieqi",
-    "badge": "Cờ úp",
+    "badge": "Mặc Dịch",
     "repo": "YOLOW92/moyi-jieqi",
     "stars": 2,
     "license": "GPL-3.0",
@@ -3292,7 +3306,7 @@ ul, ol, dl, dd { margin: 0; padding: 0; }
         ${summary}
         ${discountRow}
       </div>` : '';
-    const paymentNote = `<div class="demo-note"><span><strong>Thanh toán:</strong> chuyển khoản ${esc(BANK_NAME)} · STK ${esc(BANK_ACCOUNT_DISPLAY)}. Sau khi xác nhận đơn, web tạo <strong>mã QR + mã chuyển khoản riêng</strong> theo thông tin liên hệ của bạn; sau đó nhắn <span class="nowrap">Zalo ${esc(PHONE_DISPLAY)}</span> để xác nhận.</span></div>`;
+    const paymentNote = `<div class="demo-note"><span><strong>Thanh toán:</strong> chuyển khoản ${esc(BANK_NAME)} · STK ${esc(BANK_ACCOUNT_DISPLAY)}. Sau khi xác nhận đơn, web tự tạo <strong>mã QR + mã chuyển khoản riêng</strong> theo thông tin liên hệ của bạn; sau đó nhắn <span class="nowrap">Zalo ${esc(PHONE_DISPLAY)}</span> để xác nhận.</span></div>`;
     return `<div class="cart-layout">
       <div class="cart-scroll">
         <div class="cart-items">${state.cart.map(cartItemHtml).join('')}</div>
@@ -3405,7 +3419,8 @@ ul, ol, dl, dd { margin: 0; padding: 0; }
     return `<button type="button" class="back-link" data-cart-step="cart">← Quay lại giỏ hàng</button>
       <div class="order-mini">
         ${rows}
-        ${t.savings > 0 ? `<div class="order-mini-row" style="color:#27604d"><span>Tiết kiệm combo</span><strong style="color:#27604d">−${formatVnd(t.savings)}</strong></div>` : ''}
+        ${t.savings > 0 ? `<div class="order-mini-row"><span>Giá gốc</span><strong>${formatVnd(t.subtotal + t.savings)}</strong></div>
+         <div class="order-mini-row" style="color:#27604d"><span>Tiết kiệm combo</span><strong style="color:#27604d">−${formatVnd(t.savings)}</strong></div>` : ''}
         ${t.discountAmount > 0 ? `<div class="order-mini-row" style="color:#27604d"><span>Giảm giá (${esc(t.discountCode)})</span><strong style="color:#27604d">−${formatVnd(t.discountAmount)}</strong></div>` : ''}
         <div class="order-mini-row total"><span>Tổng thanh toán (${t.count} mục)</span><strong>${formatVnd(t.total)}</strong></div>
       </div>
@@ -3586,18 +3601,6 @@ ul, ol, dl, dd { margin: 0; padding: 0; }
       showToast('Không gửi được. Vui lòng thử lại.');
       return false;
     }
-    if (state.checkoutReadyAt && Date.now() < state.checkoutReadyAt) {
-      setFieldError(captchaEl, document.getElementById('errCaptcha'), 'Vui lòng đợi một chút rồi xác nhận lại.');
-      return false;
-    }
-    if (!captchaVal || Number(captchaVal) !== Number(state.captchaAns)) {
-      setFieldError(captchaEl, document.getElementById('errCaptcha'), 'Kết quả xác minh chưa đúng. Vui lòng thử lại.');
-      newCaptcha();
-      ok = false;
-    } else {
-      setFieldError(captchaEl, document.getElementById('errCaptcha'), '');
-    }
-
     if (name.length < 2) {
       setFieldError(nameEl, document.getElementById('errName'), 'Vui lòng nhập họ tên (ít nhất 2 ký tự).');
       ok = false;
@@ -3611,8 +3614,25 @@ ul, ol, dl, dd { margin: 0; padding: 0; }
       ok = false;
     } else setFieldError(contactEl, document.getElementById('errContact'), '');
 
+    if (state.checkoutReadyAt && Date.now() < state.checkoutReadyAt) {
+      setFieldError(captchaEl, document.getElementById('errCaptcha'), 'Vui lòng đợi một chút rồi xác nhận lại.');
+      if (name.length < 2) focusEl(nameEl);
+      else if (!phoneOk && !emailOk) focusEl(contactEl);
+      else focusEl(captchaEl);
+      return false;
+    }
+    if (!captchaVal || Number(captchaVal) !== Number(state.captchaAns)) {
+      newCaptcha();
+      setFieldError(captchaEl, document.getElementById('errCaptcha'), 'Kết quả xác minh chưa đúng. Vui lòng thử lại.');
+      ok = false;
+    } else {
+      setFieldError(captchaEl, document.getElementById('errCaptcha'), '');
+    }
+
     if (!ok) {
-      focusEl(name.length < 2 ? nameEl : contactEl);
+      if (name.length < 2) focusEl(nameEl);
+      else if (!phoneOk && !emailOk) focusEl(contactEl);
+      else focusEl(captchaEl);
       return false;
     }
     if (state.cart.length === 0) {
@@ -4118,25 +4138,28 @@ SOFTWARE.`,Ke='"Noto Serif CJK SC","Noto Serif SC","Noto Sans CJK SC","KaiTi","S
 </script>
 <script src="play-config.baked.js"></script>
 <script>
-/* Luôn lấy cấu hình khóa mới nhất từ server. FAIL-CLOSED: nếu không xác minh được
-   trạng thái từ server thì coi như khóa (chống chặn request để bypass). */
+/* Luôn lấy cấu hình khóa mới nhất từ server bằng fetch bất đồng bộ (không chặn trang).
+   FAIL-CLOSED: nếu không xác minh được trạng thái từ server thì coi như khóa. */
 (function () {
   window.__BCM_CFG_OK__ = false;
-  try {
-    var x = new XMLHttpRequest();
-    x.open('GET', 'play-config.baked.js?_=' + Date.now(), false);
-    try { x.setRequestHeader('Cache-Control', 'no-store'); } catch (e) {}
-    try { x.setRequestHeader('Pragma', 'no-cache'); } catch (e) {}
-    x.send(null);
-    if (x.status >= 200 && x.status < 300) {
-      var t = String(x.responseText || '');
+  if (/[?&]embed=1\b/.test(location.search)) {
+    try { document.documentElement.classList.add('embed'); } catch (e) {}
+  }
+  window.__BCM_CFG_READY__ = fetch('play-config.baked.js?_=' + Date.now(), { cache: 'no-store', credentials: 'omit' })
+    .then(function (r) {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.text();
+    })
+    .then(function (t) {
       var i = t.indexOf('{'), j = t.lastIndexOf('}');
-      if (i >= 0 && j > i) {
-        window.BCM_PLAY_CONFIG_BAKED = JSON.parse(t.slice(i, j + 1));
-        window.__BCM_CFG_OK__ = true;
-      }
-    }
-  } catch (e) { /* không xác minh được => __BCM_CFG_OK__ vẫn false */ }
+      if (i < 0 || j <= i) throw new Error('bad config');
+      var obj = JSON.parse(t.slice(i, j + 1));
+      if (!obj || typeof obj !== 'object' || Array.isArray(obj)) throw new Error('bad config');
+      window.BCM_PLAY_CONFIG_BAKED = obj;
+      window.__BCM_CFG_OK__ = true;
+      return true;
+    })
+    .catch(function () { return false; });
 })();
 </script>
 <script src="play-config.js"></script>

@@ -4,17 +4,13 @@
 # trong khi crawler chỉ đọc robots.txt ở gốc host (minhzzcm6-stack.github.io/robots.txt)
 # nên file này chủ yếu có hiệu lực khi dùng TÊN MIỀN RIÊNG trỏ về thư mục gốc.
 # Cơ chế chặn index CHÍNH XÁC đang dùng là <meta name="robots" content="noindex,nofollow">
-# trên từng trang chơi và admin.html. Trang bán hàng index.html vẫn được phép index.
+# trên từng trang chơi. Trang bán hàng index.html vẫn được phép index.
 
 User-agent: *
 
 # Chặn kho engine WASM/JS và dữ liệu mạng (tài nguyên kỹ thuật, không phải trang)
 Disallow: /ban-co-mo-shop/engine/
 Disallow: /engine/
-
-# Chặn trang quản trị
-Disallow: /ban-co-mo-shop/admin.html
-Disallow: /admin.html
 
 # Chặn các gói tải về dạng nén
 Disallow: /*.zip$

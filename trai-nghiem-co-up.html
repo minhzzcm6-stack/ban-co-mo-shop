@@ -8,6 +8,7 @@
 <meta name="description" content="Chơi Cờ Úp (Jieqi) với engine mạnh ngay trên trình duyệt, không cần cài đặt. Giao diện bàn cờ gỗ đẹp mắt, có gợi ý nước đi, đồng hồ, đổi quân, hoàn tác và 4 mức độ mạnh.">
 <meta name="theme-color" content="#211611">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23b71c1c'/%3E%3Ctext x='32' y='45' font-size='38' text-anchor='middle' fill='%23f3dda8' font-family='serif' font-weight='700'%3E棋%3C/text%3E%3C/svg%3E">
+<link rel="icon" href="favicon.ico" sizes="32x32">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=LXGW+WenKai+TC:wght@400;700&family=Montserrat:wght@700&display=swap">
@@ -54,6 +55,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
 .brand-sub{font:500 11px/1 var(--font-body);color:var(--dim);white-space:nowrap}
 .zalo{position:absolute;right:12px;top:17px;z-index:3;display:inline-flex;align-items:center;gap:5px;padding:6px 9px;border-radius:999px;border:1px solid var(--stroke);background:rgba(46,32,25,.82);color:var(--gold-soft);font:600 10.5px/1 var(--font-body);letter-spacing:.01em;text-decoration:none;white-space:nowrap;transition:color .18s,border-color .18s,background .18s}
 .zalo:hover{color:var(--accent);border-color:var(--accent);background:var(--card)}
+html.embed .brand,html.embed .zalo{display:none}
 
 /* Cột trò chơi */
 .play{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
@@ -62,8 +64,8 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
 /* Hàng người chơi */
 .prow{display:flex;align-items:center;gap:12px;width:382px;height:50px;flex:none;padding:0 4px}
 .seal{width:34px;height:34px;flex:none;border-radius:8px;display:flex;align-items:center;justify-content:center;font-family:var(--cjk);font-weight:700;font-size:19px;line-height:1}
-.seal.engine{background:#120c09;color:var(--gold-soft);box-shadow:inset 0 0 0 3px #120c09,inset 0 0 0 4px rgba(243,221,168,.4),0 2px 6px rgba(0,0,0,.35)}
-.seal.human{background:var(--cinnabar);color:var(--on-accent);box-shadow:inset 0 0 0 3px var(--cinnabar),inset 0 0 0 4px rgba(255,248,234,.45),0 2px 6px rgba(0,0,0,.35)}
+.seal.black{background:#120c09;color:var(--gold-soft);box-shadow:inset 0 0 0 3px #120c09,inset 0 0 0 4px rgba(243,221,168,.4),0 2px 6px rgba(0,0,0,.35)}
+.seal.red{background:var(--cinnabar);color:var(--on-accent);box-shadow:inset 0 0 0 3px var(--cinnabar),inset 0 0 0 4px rgba(255,248,234,.45),0 2px 6px rgba(0,0,0,.35)}
 .pinfo{display:flex;flex-direction:column;gap:4px;min-width:0;flex:1}
 .pline{display:flex;align-items:center;gap:8px;min-width:0}
 .dot{width:6px;height:6px;flex:none;border-radius:50%;background:var(--cinnabar);opacity:0;transition:opacity .2s ease}
@@ -184,7 +186,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
       <div class="col">
         <!-- Đối thủ máy -->
         <div class="prow">
-          <div class="seal engine" aria-hidden="true">弈</div>
+          <div class="seal black" id="topSeal" aria-hidden="true">弈</div>
           <div class="pinfo">
             <div class="pline">
               <span class="dot" id="topDot"></span>
@@ -369,7 +371,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
 
         <!-- Người chơi -->
         <div class="prow">
-          <div class="seal human" aria-hidden="true">君</div>
+          <div class="seal red" id="botSeal" aria-hidden="true">君</div>
           <div class="pinfo">
             <div class="pline">
               <span class="dot" id="botDot"></span>
@@ -459,32 +461,35 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
 
 <script src="play-config.baked.js"></script>
 <script>
-/* Luôn lấy cấu hình khóa mới nhất từ server. FAIL-CLOSED: nếu không xác minh được
-   trạng thái từ server thì coi như khóa (chống chặn request để bypass). */
+/* Luôn lấy cấu hình khóa mới nhất từ server bằng fetch bất đồng bộ (không chặn trang).
+   FAIL-CLOSED: nếu không xác minh được trạng thái từ server thì coi như khóa. */
 (function () {
   window.__BCM_CFG_OK__ = false;
-  try {
-    var x = new XMLHttpRequest();
-    x.open('GET', 'play-config.baked.js?_=' + Date.now(), false);
-    try { x.setRequestHeader('Cache-Control', 'no-store'); } catch (e) {}
-    try { x.setRequestHeader('Pragma', 'no-cache'); } catch (e) {}
-    x.send(null);
-    if (x.status >= 200 && x.status < 300) {
-      var t = String(x.responseText || '');
+  if (/[?&]embed=1\b/.test(location.search)) {
+    try { document.documentElement.classList.add('embed'); } catch (e) {}
+  }
+  window.__BCM_CFG_READY__ = fetch('play-config.baked.js?_=' + Date.now(), { cache: 'no-store', credentials: 'omit' })
+    .then(function (r) {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.text();
+    })
+    .then(function (t) {
       var i = t.indexOf('{'), j = t.lastIndexOf('}');
-      if (i >= 0 && j > i) {
-        window.BCM_PLAY_CONFIG_BAKED = JSON.parse(t.slice(i, j + 1));
-        window.__BCM_CFG_OK__ = true;
-      }
-    }
-  } catch (e) { /* không xác minh được => __BCM_CFG_OK__ vẫn false */ }
+      if (i < 0 || j <= i) throw new Error('bad config');
+      var obj = JSON.parse(t.slice(i, j + 1));
+      if (!obj || typeof obj !== 'object' || Array.isArray(obj)) throw new Error('bad config');
+      window.BCM_PLAY_CONFIG_BAKED = obj;
+      window.__BCM_CFG_OK__ = true;
+      return true;
+    })
+    .catch(function () { return false; });
 })();
 </script>
 <script src="play-config.js"></script>
 <script src="engine/jieqi-engine.js"></script>
 <script src="bcm-game-tools.js"></script>
 <script>
-(function () {
+(window.__BCM_CFG_READY__ || Promise.resolve(false)).then(function () {
   'use strict';
   var B = window.BCMJieqi;
   var T = window.BCMTools;
@@ -925,6 +930,8 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
     var lv = LEVELS[state.level] || LEVELS[0];
     $('topSub').textContent = 'Quân ' + (eng === 'r' ? 'Đỏ' : 'Đen') + ' · ' + lv.label;
     $('botSub').textContent = 'Quân ' + (state.human === 'r' ? 'Đỏ' : 'Đen');
+    $('topSeal').className = 'seal ' + (eng === 'r' ? 'red' : 'black');
+    $('botSeal').className = 'seal ' + (state.human === 'r' ? 'red' : 'black');
     $('topDot').classList.toggle('on', !state.over && state.turn === eng);
     $('botDot').classList.toggle('on', !state.over && state.turn === state.human);
 
@@ -937,12 +944,12 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
     if (ready) {
       var wdl = computeWdl();
       if (wdl) {
-        var tot = (wdl.w + wdl.d + wdl.l) || 1000;
-        $('wdlWin').textContent = 'Thắng ' + Math.round(wdl.w / tot * 100) + '%';
-        $('wdlRest').textContent = 'Hòa ' + Math.round(wdl.d / tot * 100) + '% · Thua ' + Math.round(wdl.l / tot * 100) + '%';
-        $('wdlBarW').style.width = (wdl.w / tot * 100) + '%';
-        $('wdlBarD').style.width = (wdl.d / tot * 100) + '%';
-        $('wdlBarL').style.width = (wdl.l / tot * 100) + '%';
+        var pct = T.pct3(wdl.w, wdl.d, wdl.l);
+        $('wdlWin').textContent = 'Thắng ' + pct[0] + '%';
+        $('wdlRest').textContent = 'Hòa ' + pct[1] + '% · Thua ' + pct[2] + '%';
+        $('wdlBarW').style.width = pct[0] + '%';
+        $('wdlBarD').style.width = pct[1] + '%';
+        $('wdlBarL').style.width = pct[2] + '%';
       }
     } else {
       $('wdlWin').textContent = 'Tỷ lệ thắng';
@@ -1441,7 +1448,8 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
   }
   function wdlText(w) {
     if (!w) return '';
-    return w.w + '% thắng · ' + w.d + '% hòa · ' + w.l + '% thua';
+    var p = T.pct3(w.w, w.d, w.l);
+    return p[0] + '% thắng · ' + p[1] + '% hòa · ' + p[2] + '% thua';
   }
   function sheetEvalHtml() {
     var live = livePly(), cur = viewPly();
@@ -1974,7 +1982,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
   __bcmApplyServerLock();
   setInterval(__bcmApplyServerLock, 30000);
   document.addEventListener('visibilitychange', function(){ if (!document.hidden) __bcmApplyServerLock(); });
-})();
+});
 </script>
 
 </body>

@@ -91,7 +91,7 @@
       f.setAttribute('title', info.name + ' — Bàn Cờ Mở');
       f.setAttribute('loading', 'lazy');
       f.setAttribute('allow', 'fullscreen; clipboard-write');
-      f.src = info.file;
+      f.src = info.file + '?embed=1';
       f.hidden = true;
       f.addEventListener('load', function () {
         f.dataset.loaded = '1';
@@ -233,8 +233,14 @@
     });
   }
   if (typeof document !== 'undefined') {
-    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function(){ init(); syncFromServer(); });
-    else { init(); syncFromServer(); }
+    function startEmbed() {
+      var ready = root.__BCM_CFG_READY__;
+      function go() { try { init(); syncFromServer(); } catch (e) {} }
+      if (ready && typeof ready.then === 'function') ready.then(go, go);
+      else go();
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', startEmbed);
+    else startEmbed();
     setInterval(syncFromServer, 30000);
     document.addEventListener('visibilitychange', function(){ if (!document.hidden) syncFromServer(); });
   }

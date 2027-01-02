@@ -10,7 +10,7 @@ PW="BCM2027"
 rm -f "$OUT"
 
 7z a -tzip -mem=AES256 -p"$PW" "$OUT" \
-  -x'!admin.html' -x'!ban-co-mo-admin.html' -x'!ban-co-mo-config.json' \
+  -x'!ban-co-mo-admin.html' -x'!ban-co-mo-config.json' \
   .nojekyll robots.txt build-package.sh \
   *.html *.js *.css *.png *.ico \
   engine

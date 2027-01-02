@@ -4214,8 +4214,8 @@ SOFTWARE.`,Ke='"Noto Serif CJK SC","Noto Serif SC","Noto Sans CJK SC","KaiTi","S
         <div class="admin-section" data-admin-section="play">
           <div id="pl_globalStatus" class="admin-note" style="border:1px solid #d8b36a;background:#fff6e2;border-radius:12px;padding:12px 14px;margin-bottom:12px;font-weight:700"></div>
           <div style="border:1px solid #e3c98f;border-radius:16px;padding:16px;background:linear-gradient(180deg,#fffaf0,#fff3da);margin-bottom:12px">
-            <h4 style="margin:0 0 8px;font-size:16px;color:#4a3416">🔒 Công tắc khóa / mở cả 2 trang chơi thử</h4>
-            <div class="admin-note" style="margin:0 0 10px">Áp dụng cùng lúc cho <code>trai-nghiem.html</code> (Cờ Tướng) và <code>trai-nghiem-co-up.html</code> (Cờ Úp), cả khung chơi trong cửa hàng. Khách đổi trình duyệt, xóa dữ liệu, đổi điện thoại, đổi mạng hay IP vẫn thấy nguyên trạng thái cho tới khi admin đổi. <strong>Không cần token:</strong> bấm nút bên dưới → trang GitHub mở sẵn nội dung → bấm <strong>Submit new issue</strong> là hệ thống tự khóa/mở file trên server, web cập nhật sau ~1 phút.</div>
+            <h4 style="margin:0 0 8px;font-size:16px;color:#4a3416">🔒 Công tắc khóa / mở chơi thử (khách)</h4>
+            <div class="admin-note" style="margin:0 0 10px">Áp dụng cùng lúc cho <code>trai-nghiem.html</code> (Cờ Tướng) và <code>trai-nghiem-co-up.html</code> (Cờ Úp), cả khung chơi trong cửa hàng. Khi khóa, <strong>khách không chơi được</strong>; Admin vẫn có thể dùng khu “Chơi thử” trong trang admin này để kiểm tra. Khách đổi trình duyệt/thiết bị/mạng vẫn bị khóa cho tới khi admin mở lại. <strong>Không cần token:</strong> bấm nút bên dưới → trang GitHub mở sẵn nội dung → bấm <strong>Submit new issue</strong> là hệ thống tự khóa/mở, web cập nhật sau ~1 phút.</div>
             <div class="admin-actions" style="margin-top:0;flex-wrap:wrap">
               <a class="btn btn-primary" id="bcmLockLink" href="https://github.com/minhzzcm6-stack/ban-co-mo-shop/issues" target="_blank" rel="noopener">Đang đọc trạng thái…</a>
               <button class="btn btn-outline" id="bcmLockRefresh" type="button">Kiểm tra trạng thái web</button>
@@ -4223,7 +4223,7 @@ SOFTWARE.`,Ke='"Noto Serif CJK SC","Noto Serif SC","Noto Sans CJK SC","KaiTi","S
             <div id="bcmLockResult" class="admin-note" style="display:none;margin-top:10px;white-space:pre-wrap"></div>
           </div>
           <div class="admin-grid">
-            <div class="admin-field"><label>Bật mục chơi thử</label><select id="pl_enabled"><option value="true">Bật</option><option value="false">Tắt</option></select></div>
+            <div class="admin-field"><label>Chế độ chơi thử (công khai)</label><select id="pl_enabled"><option value="true">Mở cho khách</option><option value="false">Chỉ Admin (khóa khách)</option></select></div>
             <div class="admin-field"><label>Biến thể mở mặc định</label><select id="pl_defaultMode"><option value="xiangqi">Cờ Tướng</option><option value="jieqi">Cờ Úp</option></select></div>
             <div class="admin-field full"><label>Tiêu đề mục chơi thử</label><input id="pl_title" maxlength="90"></div>
             <div class="admin-field full"><label>Mô tả ngắn dưới tiêu đề</label><textarea id="pl_subtitle" maxlength="420"></textarea></div>
@@ -4810,10 +4810,10 @@ SOFTWARE.`,Ke='"Noto Serif CJK SC","Noto Serif SC","Noto Sans CJK SC","KaiTi","S
     }
     if(lock.any){
       box.style.borderColor='#c0392b'; box.style.background='#fdecea';
-      box.innerHTML='🔒 Trạng thái trên web thật (file <code>play-config.baked.js</code> đã đăng): <span style="color:#b3261e">ĐANG KHÓA'+(parts.length?' — '+esc(parts.join(', ')):'')+'</span>. Mọi khách, mọi trình duyệt đều bị chặn cho tới khi mở khóa và đăng file mới.';
+      box.innerHTML='🔒 Trạng thái trên web thật (file <code>play-config.baked.js</code> đã đăng): <span style="color:#b3261e">ĐANG KHÓA KHÁCH'+(parts.length?' — '+esc(parts.join(', ')):'')+'</span>. Khách không chơi được; chỉ Admin dùng trang admin để kiểm tra. Muốn mở cho khách thì mở khóa và đăng file mới.';
     } else {
       box.style.borderColor='#7fb069'; box.style.background='#eef8ea';
-      box.innerHTML='🔓 Trạng thái trên web thật (file <code>play-config.baked.js</code> đã đăng): <span style="color:#2e7d32">ĐANG MỞ</span> — khách vào chơi bình thường. Toggle bên dưới + “Lưu” chỉ đổi trên riêng máy này; muốn khóa/mở cho tất cả phải đăng file baked (hoặc nhờ Buddy đăng giúp).';
+      box.innerHTML='🔓 Trạng thái trên web thật (file <code>play-config.baked.js</code> đã đăng): <span style="color:#2e7d32">ĐANG MỞ CHO KHÁCH</span> — khách vào chơi bình thường. Nút/toggle bên dưới chỉ đổi trên máy này; muốn khóa/mở cho tất cả phải dùng công tắc GitHub hoặc đăng file baked.';
     }
   }
   function refreshPlay(){
@@ -4975,7 +4975,7 @@ SOFTWARE.`,Ke='"Noto Serif CJK SC","Noto Serif SC","Noto Sans CJK SC","KaiTi","S
     bcmReadLiveBaked().then(function(cfg){
       var locked = bcmIsLocked(cfg);
       if (link) {
-        link.textContent = locked ? '🔓 MỞ lại cả 2 trang (bấm rồi Submit)' : '🔒 KHÓA cả 2 trang (bấm rồi Submit)';
+        link.textContent = locked ? '🔓 MỞ lại cho khách (bấm rồi Submit)' : '🔒 Chỉ mở cho Admin (khóa khách) (bấm rồi Submit)';
         link.href = bcmIssueUrl(locked ? 'unlock' : 'lock');
       }
       var box = $('bcmLockResult');

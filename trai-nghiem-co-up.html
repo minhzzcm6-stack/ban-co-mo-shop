@@ -11,6 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=LXGW+WenKai+TC:wght@400;700&family=Montserrat:wght@700&display=swap">
+<link rel="stylesheet" href="bcm-game-tools.css">
 <style>
 :root{
   --bg:#211611; --bg-2:#2b1d16; --card:#2e2019;
@@ -339,6 +340,12 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
           <div class="cells" id="cells"></div>
           <div class="glow" id="glow" aria-hidden="true"></div>
           <div class="toast" id="toast" role="status" aria-live="polite"></div>
+          <div class="bcm-review" id="reviewBar" hidden>
+            <button type="button" data-tool="revPrev" aria-label="Nước trước">◀</button>
+            <span id="reviewLabel">Đang xem lại</span>
+            <button type="button" data-tool="revNext" aria-label="Nước sau">▶</button>
+            <button type="button" class="bcm-review-go" data-tool="revLive">Về cuối</button>
+          </div>
 
           <div class="over" id="over" hidden>
             <div class="over-title" id="overTitle"></div>
@@ -408,6 +415,10 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
             <svg viewBox="0 0 24 24"><path d="M8 20V5"/><path d="M4 8l4-4 4 4"/><path d="M16 4v15"/><path d="M12 16l4 4 4-4"/></svg>
             <span>Đổi quân</span>
           </button>
+          <button type="button" class="ctrl" data-act="sheet" id="btnSheet">
+            <svg viewBox="0 0 24 24"><path d="M5 4.5h14v15H5z"/><path d="M8.5 9h7M8.5 12h7M8.5 15h4.5"/></svg>
+            <span>Biên bản</span>
+          </button>
 
           <div class="settings" id="settings" hidden>
             <button type="button" class="hints-row" data-act="hints" id="btnHints" aria-pressed="true">
@@ -430,6 +441,17 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
             <div class="set-legal">Engine Cờ Úp (Jieqi) · MIT · <a href="engine/NOTICE.md" target="_blank" rel="noopener">giấy phép &amp; nguồn</a></div>
           </div>
         </div>
+      </div>
+    </div>
+
+    <div class="bcm-sheet" id="toolSheet" hidden>
+      <div class="bcm-sheet-panel" role="dialog" aria-modal="true" aria-label="Công cụ ván cờ">
+        <div class="bcm-sheet-head">
+          <b id="sheetTitle">Công cụ ván</b>
+          <button type="button" class="bcm-sheet-close" data-tool="closeSheet" aria-label="Đóng">✕</button>
+        </div>
+        <div class="bcm-tabs" id="sheetTabs"></div>
+        <div class="bcm-sheet-body" id="sheetBody"></div>
       </div>
     </div>
   </div>
@@ -460,12 +482,21 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
 </script>
 <script src="play-config.js"></script>
 <script src="engine/jieqi-engine.js"></script>
+<script src="bcm-game-tools.js"></script>
 <script>
 (function () {
   'use strict';
   var B = window.BCMJieqi;
+  var T = window.BCMTools;
   var $ = function (id) { return document.getElementById(id); };
   var W = 684, H = 748, GRID = 86, GAP = 64;
+  var SAVED_KEY = 'bcm-jq-saved-v1';
+  var SHEET_TABS = [
+    { id: 'moves', label: 'Biên bản' },
+    { id: 'eval', label: 'Đánh giá' },
+    { id: 'saved', label: 'Đã lưu' },
+    { id: 'theme', label: 'Giao diện' }
+  ];
 
   var GLYPH = {
     K: '帥', A: '仕', B: '相', N: '傌', R: '俥', C: '炮', P: '兵',
@@ -532,10 +563,12 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
       arrow: typeof s.arrow === 'boolean' ? s.arrow : (JCFG.hintsDefault !== false),
       level: level,
       timeLimit: timeLimit,
+      theme: (T && T.themeById(s.theme).id) || 'walnut',
       cfgSig: CFG_SIG
     };
   }
   var prefs = loadPrefs();
+  if (T) T.applyTheme(prefs.theme, document);
   function savePrefs() {
     prefs.cfgSig = CFG_SIG;
     try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(prefs)); } catch (e) {}
@@ -550,6 +583,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
   var hintSeq = 0, hintPending = false;
   var armed = null;
   var hintsCache = '', arrowsCache = '', labelsSig = '';
+  var sheetSig = '', restoring = false;
 
   /* ---------------- Chuẩn bị bàn cờ / quân ---------------- */
   function typeCode(t) {
@@ -572,6 +606,85 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
     if (!state.flipped) return [GRID + c * GAP, GRID + r * GAP];
     return [GRID + (8 - c) * GAP, GRID + (9 - r) * GAP];
   }
+
+  /* ---------------- Xem lại / biên bản / đánh giá ---------------- */
+  function oppColor(c) { return c === 'red' ? 'black' : 'red'; }
+  function livePly() { return game ? game.moveHistory.length : 0; }
+  function clampPly(ply) { return Math.max(0, Math.min(livePly(), Math.floor(ply))); }
+  function viewPly() { return (state && state.review != null) ? clampPly(state.review) : livePly(); }
+  function isReviewing() { return !!(state && state.review != null && state.review < livePly()); }
+  function boardArrFrom(b) {
+    var arr = new Array(90).fill(null);
+    if (!b) return arr;
+    var pieces = b.getAllPieces();
+    for (var i = 0; i < pieces.length; i++) {
+      var p = pieces[i];
+      arr[p.position.row * 9 + p.position.col] = pieceChar(p);
+    }
+    return arr;
+  }
+  function visibleEvalBoard(b) {
+    if (!T) return 0;
+    return T.staticEval(boardArrFrom(b));
+  }
+  // Dựng lại thế cờ sau từng nước (cho xem lại) + ký hiệu + biểu đồ đánh giá.
+  function ensureHistory() {
+    if (!game || !state) return;
+    var n = game.moveHistory.length;
+    if (!state.plyBoards || !state.plyBoards.length) {
+      var b0 = game.initialBoard.copy();
+      b0.currentPlayer = B.colors.RED;
+      state.plyBoards = [b0];
+    }
+    if (state.plyBoards.length > n + 1) state.plyBoards.length = n + 1;
+    while (state.plyBoards.length < n + 1) {
+      var i = state.plyBoards.length - 1;
+      var prev = state.plyBoards[i];
+      var nb = prev.makeMove(game.moveHistory[i]);
+      nb.currentPlayer = oppColor(prev.currentPlayer);
+      state.plyBoards.push(nb);
+    }
+    if (!state.notations) state.notations = [];
+    if (!state.evals) state.evals = [null];
+    if (state.notations.length > n) state.notations.length = n;
+    if (state.evals.length > n + 1) state.evals.length = n + 1;
+    while (state.notations.length < n) {
+      var idx = state.notations.length;
+      var mv = game.moveHistory[idx];
+      var before = boardArrFrom(state.plyBoards[idx]);
+      state.notations.push(T ? T.notation(before, { fr: mv.from.row, fc: mv.from.col, tr: mv.to.row, tc: mv.to.col }) : { zh: '', vi: '' });
+    }
+    while (state.evals.length < n + 1) {
+      var p = state.evals.length;
+      state.evals.push(visibleEvalBoard(state.plyBoards[p]));
+    }
+  }
+  function pieceObjArr(b) {
+    var arr = new Array(90).fill(null);
+    if (!b) return arr;
+    var pieces = b.getAllPieces();
+    for (var i = 0; i < pieces.length; i++) arr[pieces[i].position.row * 9 + pieces[i].position.col] = pieces[i];
+    return arr;
+  }
+  function boardAtPlyObj(ply) {
+    ensureHistory();
+    var list = state.plyBoards || [];
+    var p = Math.max(0, Math.min(list.length - 1, ply));
+    return list[p] || game.board;
+  }
+  function viewBoardObj() { return isReviewing() ? boardAtPlyObj(viewPly()) : game.board; }
+  function viewBoardArr() {
+    if (!state) return [];
+    return isReviewing() ? boardArrFrom(boardAtPlyObj(viewPly())) : state.board;
+  }
+  function viewLast() {
+    if (isReviewing()) { var p = viewPly(); return p > 0 ? game.moveHistory[p - 1] : null; }
+    return state.last;
+  }
+  function viewTurn() {
+    if (isReviewing()) { var b = boardAtPlyObj(viewPly()); return b.currentPlayer === B.colors.RED ? 'r' : 'b'; }
+    return state.turn;
+  }
   function buildCells() {
     var host = $('cells');
     host.innerHTML = '';
@@ -593,14 +706,15 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
   }
   function updateCellLabels() {
     if (!state || !state.board) return;
-    var sig = (state.board.map(function (p) { return p ? pieceChar(p) + (p.hidden ? '?' : '') : '.'; }).join('')) + (state.flipped ? 'b' : 'r');
+    var objs = pieceObjArr(viewBoardObj());
+    var sig = (objs.map(function (p) { return p ? pieceChar(p) + (p.hidden ? '?' : '') : '.'; }).join('')) + (state.flipped ? 'b' : 'r');
     if (labelsSig === sig) return;
     labelsSig = sig;
     var cells = $('cells').children;
     for (var i = 0; i < cells.length; i++) {
       var el = cells[i];
       var r = Number(el.dataset.r), c = Number(el.dataset.c);
-      var p = state.board[r * 9 + c];
+      var p = objs[r * 9 + c];
       var label = 'Cột ' + (c + 1) + ', hàng ' + (10 - r);
       if (p) {
         var code = typeCode(p.hidden ? p.moveAs : p.type);
@@ -643,8 +757,9 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
     layer.innerHTML = '';
     squareEl = new Array(90).fill(null);
     if (!state || !state.board) return;
+    var objs = pieceObjArr(viewBoardObj());
     for (var idx = 0; idx < 90; idx++) {
-      var p = state.board[idx];
+      var p = objs[idx];
       if (!p) continue;
       var r = Math.floor(idx / 9), c = idx % 9;
       var xy = viewPos(r, c);
@@ -790,7 +905,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
     if (!game) return;
     var init = {}, cur = {};
     game.initialBoard.getAllPieces().forEach(function (p) { var k = typeCode(p.type) + ':' + xqColor(p.color); init[k] = (init[k] || 0) + 1; });
-    game.board.getAllPieces().forEach(function (p) { var k = typeCode(p.type) + ':' + xqColor(p.color); cur[k] = (cur[k] || 0) + 1; });
+    viewBoardObj().getAllPieces().forEach(function (p) { var k = typeCode(p.type) + ':' + xqColor(p.color); cur[k] = (cur[k] || 0) + 1; });
     var lost = { r: [], b: [] };
     Object.keys(init).forEach(function (k) {
       var parts = k.split(':'), n = (init[k] || 0) - (cur[k] || 0);
@@ -846,6 +961,13 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
     $('settings').hidden = !state.settings;
     $('hintsTrack').classList.toggle('on', state.arrow);
     $('btnHints').setAttribute('aria-pressed', state.arrow ? 'true' : 'false');
+    $('btnSheet').classList.toggle('on', !!state.sheet);
+    var rv = $('reviewBar');
+    if (rv) {
+      var showRv = isReviewing();
+      rv.hidden = !showRv;
+      if (showRv) $('reviewLabel').textContent = 'Xem lại · nước ' + viewPly() + '/' + livePly();
+    }
 
     var lvBtns = document.querySelectorAll('[data-level]');
     for (var i = 0; i < lvBtns.length; i++) lvBtns[i].classList.toggle('active', Number(lvBtns[i].dataset.level) === state.level);
@@ -879,16 +1001,17 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
   }
   function renderBoardOverlays() {
     var lp = $('lastPath');
-    if (state.last && state.last.from && state.last.to) {
-      var a = viewPos(state.last.from.row, state.last.from.col);
-      var b = viewPos(state.last.to.row, state.last.to.col);
+    var lastMv = viewLast();
+    if (lastMv && lastMv.from && lastMv.to) {
+      var a = viewPos(lastMv.from.row, lastMv.from.col);
+      var b = viewPos(lastMv.to.row, lastMv.to.col);
       lp.setAttribute('d', 'M' + a[0] + ' ' + a[1] + 'L' + b[0] + ' ' + b[1]);
     } else {
       lp.setAttribute('d', 'M0 0');
     }
 
     var selG = $('selG');
-    if (state.sel != null && !state.over) {
+    if (state.sel != null && !state.over && !isReviewing()) {
       var sp = viewPos(Math.floor(state.sel / 9), state.sel % 9);
       selG.setAttribute('transform', 'translate(' + sp[0] + ' ' + sp[1] + ')');
       selG.removeAttribute('display');
@@ -897,7 +1020,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
     }
 
     var hints = '';
-    var targets = state.targets || [];
+    var targets = isReviewing() ? [] : (state.targets || []);
     for (var i = 0; i < targets.length; i++) {
       var m = targets[i];
       var xy = viewPos(m.to.row, m.to.col);
@@ -915,7 +1038,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
     if (hints !== hintsCache) { $('hints').innerHTML = hints; hintsCache = hints; }
 
     var arrows = '';
-    if (state.arrow && state.suggest && !state.over && state.turn === state.human && !state.thinking) {
+    if (state.arrow && state.suggest && !state.over && !isReviewing() && state.turn === state.human && !state.thinking) {
       var sa = viewPos(state.suggest.from.row, state.suggest.from.col);
       var sb = viewPos(state.suggest.to.row, state.suggest.to.col);
       arrows = arrowMarkup(sa, sb, 'rgba(255,193,7,.75)');
@@ -923,13 +1046,14 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
     if (arrows !== arrowsCache) { $('arrows').innerHTML = arrows; arrowsCache = arrows; }
 
     var checkColor = null;
-    if (game && state.board && (!state.over || state.over.reason === 'mate')) {
-      var cp = xqColor(game.board.currentPlayer);
-      if (game.board.isInCheck(game.board.currentPlayer)) checkColor = cp;
+    var vbo = viewBoardObj();
+    if (game && state.board && (!state.over || state.over.reason === 'mate' || isReviewing())) {
+      var cp = xqColor(vbo.currentPlayer);
+      if (vbo.isInCheck(vbo.currentPlayer)) checkColor = cp;
     }
     var checkG = $('checkG');
     if (checkColor !== null) {
-      var pieces = game.board.getAllPieces();
+      var pieces = vbo.getAllPieces();
       var king = null, T = B.types;
       for (var k = 0; k < pieces.length; k++) if (pieces[k].type === T.GENERAL && xqColor(pieces[k].color) === checkColor) { king = pieces[k]; break; }
       if (king) {
@@ -955,6 +1079,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
     renderBoardOverlays();
     updateCellLabels();
     renderToastDom();
+    renderSheet();
   }
 
   /* ---------------- Thông báo, xác nhận ---------------- */
@@ -1016,7 +1141,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
     return { winner: winner, reason: reason };
   }
   function syncFromGame() {
-    if (!ready || !state || !game) return;
+    if (!ready || !state || !game || restoring) return;
     var prevHist = state.histLen;
     var g = game;
     var board = new Array(90).fill(null);
@@ -1028,6 +1153,9 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
     state.last = (lm && lm.from && lm.to) ? lm : null;
     state.histLen = g.moveHistory.length;
     state.started = state.histLen > 0;
+    ensureHistory();
+    if (state.review != null && state.review >= state.histLen) state.review = null;
+    if (state.sheet) state.sheetRev = (state.sheetRev || 0) + 1;
     var moved = typeof prevHist === 'number' && state.histLen > prevHist && lm && lm.from && lm.to;
     if (moved) {
       var dest = viewPos(lm.to.row, lm.to.col);
@@ -1046,32 +1174,40 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
       state.over = resultToOver(g.result);
       state.overHidden = true;
       state.thinking = false;
+      state.review = null;
+      state.sel = null;
+      state.targets = [];
+      cancelHint();
       scheduleOverReveal();
     }
     render();
-    if (!state.over && state.turn === state.human && !state.thinking) requestHint();
+    if (!state.over && state.turn === state.human && !state.thinking && !isReviewing()) requestHint();
   }
-  function newGame(overrides) {
-    if (!game) return;
-    clearTimeout(overTimer); clearTimeout(checkTimer); clearTimeout(toastTimer);
-    armed = null;
-    cancelGameSearch();
-    var p = { human: prefs.human, sound: prefs.sound, arrow: prefs.arrow, level: prefs.level, timeLimit: prefs.timeLimit };
-    if (overrides) for (var k in overrides) if (Object.prototype.hasOwnProperty.call(overrides, k)) p[k] = overrides[k];
-    prefs = p;
-    savePrefs();
-    var humanColor = p.human === 'b' ? 'black' : 'red';
-    if (game.humanColor !== humanColor) game.humanColor = humanColor;
-    game.levelConfig = Object.assign({ id: 'lvl' + p.level }, LEVELS[p.level]);
+  function buildState(p) {
     state = {
       board: null, turn: 'r', human: p.human, flipped: p.human === 'b',
       sel: null, targets: [], last: null, histLen: 0, started: false,
       over: null, overHidden: false,
       clock: { r: p.timeLimit, b: p.timeLimit }, clockLimit: p.timeLimit,
       sound: p.sound, arrow: p.arrow, level: p.level, timeLimit: p.timeLimit,
-      suggest: null, wdl: null, settings: false, thinking: false, toast: ''
+      suggest: null, wdl: null, settings: false, thinking: false, toast: '',
+      notations: [], evals: [null], review: null, sheet: null, sheetRev: 0, saveName: '', plyBoards: null
     };
-    hintsCache = ''; arrowsCache = ''; labelsSig = '';
+    hintsCache = ''; arrowsCache = ''; labelsSig = ''; sheetSig = ''; armed = null;
+  }
+  function newGame(overrides) {
+    if (!game) return;
+    clearTimeout(overTimer); clearTimeout(checkTimer); clearTimeout(toastTimer);
+    armed = null;
+    cancelGameSearch();
+    var p = { human: prefs.human, sound: prefs.sound, arrow: prefs.arrow, level: prefs.level, timeLimit: prefs.timeLimit, theme: prefs.theme };
+    if (overrides) for (var k in overrides) if (Object.prototype.hasOwnProperty.call(overrides, k)) p[k] = overrides[k];
+    prefs = p;
+    savePrefs();
+    var humanColor = p.human === 'b' ? 'black' : 'red';
+    if (game.humanColor !== humanColor) game.humanColor = humanColor;
+    game.levelConfig = Object.assign({ id: 'lvl' + p.level }, LEVELS[p.level]);
+    buildState(p);
     buildCells();
     game.newGame();
     if (!game.thinking && state.turn === state.human) requestHint();
@@ -1085,6 +1221,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
   }
   function requestHint() {
     if (!state || !ready || !state.arrow || state.over || !game) return;
+    if (isReviewing()) return;
     if (state.turn !== state.human || state.thinking || !game.isHumanTurn()) return;
     cancelHint();
     var seq = ++hintSeq;
@@ -1114,6 +1251,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
 
   /* ---------------- Thao tác người dùng ---------------- */
   function clickSquare(r, c) {
+    if (state && isReviewing()) { setReview(null); return; }
     if (!state || !ready || state.over || state.thinking || state.turn !== state.human || !game || !game.isHumanTurn()) {
       if (state) { state.settings = false; render(); }
       return;
@@ -1163,6 +1301,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
     state.targets = [];
     state.suggest = null;
     state.settings = false;
+    state.review = null;
     state.toast = '';
     clearTimeout(toastTimer);
     hintsCache = ''; arrowsCache = ''; labelsSig = '';
@@ -1251,27 +1390,429 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
     render();
   }
 
+  /* ---------------- Xem lại nước đi ---------------- */
+  function setReview(ply) {
+    if (!state || !ready) return;
+    var live = livePly();
+    if (ply == null || ply >= live) state.review = null;
+    else state.review = Math.max(0, Math.min(live, Math.floor(ply)));
+    state.sel = null;
+    state.targets = [];
+    cancelHint();
+    state.suggest = null;
+    labelsSig = ''; hintsCache = ''; arrowsCache = '';
+    if (state.review == null && !state.over && state.turn === state.human && !state.thinking) requestHint();
+    render();
+  }
+  function stepReview(delta) {
+    if (!state) return;
+    setReview(Math.max(0, Math.min(livePly(), viewPly() + delta)));
+  }
+
+  /* ---------------- Bảng công cụ (sheet) ---------------- */
+  function mvCellHtml(idx) {
+    if (idx == null) return '<span class="bcm-mv empty"></span>';
+    var n = state.notations[idx] || { zh: '', vi: '' };
+    var cur = viewPly();
+    var cls = 'bcm-mv' + (idx + 1 === livePly() ? ' live' : '') + (cur === idx + 1 ? ' active' : '');
+    return '<button type="button" class="' + cls + '" data-ply="' + (idx + 1) + '">' +
+      '<span class="zh">' + T.esc(n.zh) + '</span><span class="vi">' + T.esc(n.vi) + '</span></button>';
+  }
+  function sheetMovesHtml() {
+    var live = livePly(), cur = viewPly();
+    var rows = [], num = 1;
+    for (var i = 0; i < live; i += 2) {
+      rows.push('<span class="bcm-mvnum">' + (num++) + '.</span>' + mvCellHtml(i) + mvCellHtml(i + 1 < live ? i + 1 : null));
+    }
+    var html = '';
+    if (!rows.length) {
+      html += '<div class="bcm-empty">Chưa có nước đi.<br>Chạm quân của bạn để bắt đầu ván Cờ Úp.</div>';
+    } else {
+      html += '<div class="bcm-movelist">' + rows.join('') + '</div>';
+    }
+    html += '<div class="bcm-nav">' +
+      '<button type="button" class="bcm-btn small" data-tool="revFirst" aria-label="Về đầu" title="Về thế cờ xuất phát">⏮</button>' +
+      '<button type="button" class="bcm-btn small" data-tool="revPrev"' + (cur <= 0 ? ' disabled' : '') + '>◀ Trước</button>' +
+      '<button type="button" class="bcm-btn small" data-tool="revNext"' + (cur >= live ? ' disabled' : '') + '>Sau ▶</button>' +
+      '<button type="button" class="bcm-btn small primary" data-tool="revLive"' + (cur >= live ? ' disabled' : '') + '>Mới nhất</button>' +
+      '</div>';
+    html += '<p class="bcm-note" style="margin-top:10px">Chạm vào một nước để xem lại thế cờ ở nước đó. Quân úp được ghi theo mặt úp (quân nó đi theo), không lộ quân thật.</p>';
+    return html;
+  }
+  function wdlText(w) {
+    if (!w) return '';
+    return w.w + '% thắng · ' + w.d + '% hòa · ' + w.l + '% thua';
+  }
+  function sheetEvalHtml() {
+    var live = livePly(), cur = viewPly();
+    var evals = [];
+    for (var i = 0; i <= live; i++) evals.push(typeof state.evals[i] === 'number' && isFinite(state.evals[i]) ? state.evals[i] : null);
+    var cp = evals[cur];
+    var hasEval = typeof cp === 'number';
+    var shown = hasEval ? cp : 0;
+    var color = shown >= 0 ? 'var(--accent)' : '#9cc2ff';
+    var html = '<div class="bcm-eval-card"><div class="bcm-row between" style="align-items:flex-start">' +
+      '<div><div class="bcm-eval-big" style="color:' + color + '">' + T.esc(T.evalText(shown)) + '</div>' +
+      '<div class="bcm-eval-advice">' + T.esc(T.evalAdvice(shown)) + '</div></div>' +
+      '<div style="text-align:right"><div class="bcm-note" style="margin:0">Vật chất theo quân đang lộ</div>' +
+      '<div class="bcm-note" style="margin:2px 0 0">' + (cur === live ? 'Thế cờ hiện tại' : 'Xem lại · nước ' + cur + '/' + live) + '</div></div></div>' +
+      '<div style="margin-top:8px">' + T.evalChart(evals, { livePly: live, currentPly: cur }) + '</div></div>';
+    html += '<p class="bcm-note" style="margin-top:8px">Chạm vào biểu đồ để xem lại thế cờ ở nước đó. Điểm dương (vàng) = Đỏ hơn, âm (xanh) = Đen hơn. Quân úp được tính theo mặt quân ghi trên nắp nên không lộ quân thật.</p>';
+    html += '<div class="bcm-sec">Chi tiết</div>';
+    html += '<div class="bcm-row between" style="padding:6px 2px"><span class="bcm-note" style="margin:0">Điểm vật chất</span><b>' + T.esc(hasEval ? T.evalText(shown) : '—') + '</b></div>';
+    html += '<div class="bcm-row between" style="padding:6px 2px"><span class="bcm-note" style="margin:0">Nước đã đi</span><b>' + live + '</b></div>';
+    var w = (cur === live && ready) ? computeWdl() : null;
+    if (w) html += '<div class="bcm-row between" style="padding:6px 2px"><span class="bcm-note" style="margin:0">Tỷ lệ (góc nhìn bạn)</span><b>' + T.esc(wdlText(w)) + '</b></div>';
+    html += '<p class="bcm-note" style="margin-top:10px">Biểu đồ ghi điểm vật chất sau mỗi nước đi, giúp thấy ngay nước nào làm mất quân hay ăn được quân.</p>';
+    return html;
+  }
+  function loadSaved() {
+    if (!T) return [];
+    return T.loadJson(SAVED_KEY).filter(function (it) { return it && typeof it === 'object' && it.id && it.mode !== 'xiangqi'; });
+  }
+  function savedResultLabel(it) {
+    if (it.over) {
+      if (!it.over.winner) return 'Hòa';
+      return it.over.winner === it.human ? 'Bạn thắng' : 'Máy thắng';
+    }
+    return (it.uci && it.uci.length) ? 'Đang chơi' : 'Ván mới';
+  }
+  function sheetSavedHtml() {
+    var list = loadSaved();
+    var html = '<p class="bcm-note">Ván Cờ Úp được lưu trong trình duyệt này (tối đa 40 ván), kèm thế úp ban đầu để mở lại đúng ván cũ.</p>';
+    html += '<div class="bcm-row"><input class="bcm-input bcm-grow" id="saveName" maxlength="60" placeholder="Tên ván (tuỳ chọn)" value="' + T.esc(state.saveName || '') + '"><button type="button" class="bcm-btn primary small" data-tool="saveGame">Lưu ván</button></div>';
+    if (!list.length) { html += '<div class="bcm-empty">Chưa có ván nào được lưu.</div>'; return html; }
+    html += '<div class="bcm-saved-list">';
+    for (var i = 0; i < list.length; i++) {
+      var it = list[i], uci = Array.isArray(it.uci) ? it.uci : [];
+      var lv = LEVELS[it.level];
+      var meta = T.formatDate(it.at) + ' · ' + uci.length + ' nước · ' + savedResultLabel(it) + ' · ' + (it.human === 'b' ? 'cầm Đen' : 'cầm Đỏ') + (lv ? ' · ' + lv.label : '');
+      html += '<div class="bcm-saved-item"><div class="bcm-grow"><div class="name">' + T.esc(it.name || 'Ván') + '</div><div class="meta">' + T.esc(meta) + '</div></div>' +
+        '<div class="acts"><button type="button" class="bcm-btn small" data-load-save="' + T.esc(it.id) + '">Mở</button>' +
+        '<button type="button" class="bcm-btn small danger" data-del-save="' + T.esc(it.id) + '">Xoá</button></div></div>';
+    }
+    html += '</div>';
+    return html;
+  }
+  function sheetThemeHtml() {
+    var html = '<p class="bcm-note">Chọn màu bàn cờ và giao diện. Lựa chọn được lưu cho lần sau.</p><div class="bcm-themes">';
+    for (var i = 0; i < T.THEMES.length; i++) {
+      var th = T.THEMES[i];
+      var sw = '';
+      for (var s = 0; s < th.sw.length; s++) sw += '<i style="background:' + th.sw[s] + '"></i>';
+      html += '<button type="button" class="bcm-theme' + (prefs.theme === th.id ? ' active' : '') + '" data-theme="' + th.id + '">' +
+        '<span class="bcm-sw">' + sw + '</span><span>' + T.esc(th.label) + '</span></button>';
+    }
+    html += '</div>';
+    return html;
+  }
+  function renderSheet() {
+    var sheet = $('toolSheet');
+    if (!sheet || !T) return;
+    if (!state || !state.sheet) {
+      if (!sheet.hidden) sheet.hidden = true;
+      sheetSig = '';
+      return;
+    }
+    sheet.hidden = false;
+    var active = state.sheet;
+    var tabObj = SHEET_TABS[0];
+    for (var t = 0; t < SHEET_TABS.length; t++) if (SHEET_TABS[t].id === active) tabObj = SHEET_TABS[t];
+    var tabsHtml = '';
+    for (var j = 0; j < SHEET_TABS.length; j++) {
+      var tb = SHEET_TABS[j];
+      tabsHtml += '<button type="button" class="bcm-tab' + (tb.id === active ? ' active' : '') + '" data-tab="' + tb.id + '">' + tb.label + '</button>';
+    }
+    var tabsEl = $('sheetTabs');
+    if (tabsEl._sig !== tabsHtml) { tabsEl._sig = tabsHtml; tabsEl.innerHTML = tabsHtml; }
+    if ($('sheetTitle').textContent !== tabObj.label) $('sheetTitle').textContent = tabObj.label;
+    var body;
+    if (active === 'moves') body = sheetMovesHtml();
+    else if (active === 'eval') body = sheetEvalHtml();
+    else if (active === 'saved') body = sheetSavedHtml();
+    else body = sheetThemeHtml();
+    var sig = active + '|' + (state.sheetRev || 0) + '|' + body;
+    if (sig === sheetSig) return;
+    sheetSig = sig;
+    var bodyEl = $('sheetBody');
+    var prevTab = bodyEl.dataset.activeTab || '';
+    var st = bodyEl.scrollTop;
+    var focusId = null, selA = null, selB = null;
+    var ae = document.activeElement;
+    if (ae && bodyEl.contains(ae) && ae.id) {
+      focusId = ae.id;
+      try { selA = ae.selectionStart; selB = ae.selectionEnd; } catch (e) {}
+    }
+    bodyEl.innerHTML = body;
+    bodyEl.dataset.activeTab = active;
+    bodyEl.scrollTop = prevTab === active ? st : 0;
+    if (focusId) {
+      var fe = document.getElementById(focusId);
+      if (fe) { try { fe.focus(); if (selA != null) fe.setSelectionRange(selA, selB); } catch (e) {} }
+    }
+  }
+  function openSheet(tab) {
+    if (!state) return;
+    state.settings = false;
+    state.sheet = tab || state.sheet || 'moves';
+    sheetSig = '';
+    render();
+  }
+  function closeSheet() {
+    if (!state) return;
+    state.sheet = null;
+    sheetSig = '';
+    render();
+  }
+
+  /* ---------------- Giao diện ---------------- */
+  function setTheme(id) {
+    if (!state || !T) return;
+    var th = T.themeById(id);
+    prefs.theme = th.id;
+    savePrefs();
+    T.applyTheme(th.id, document);
+    sfx.pick();
+    render();
+    toast('Giao diện: ' + th.label);
+  }
+
+  /* ---------------- Lưu / mở ván Cờ Úp ---------------- */
+  function serializeSetup(board) {
+    var out = [];
+    board.getAllPieces().forEach(function (p) {
+      out.push([
+        p.position.row, p.position.col, xqColor(p.color),
+        typeCode(p.type), p.hidden ? 1 : 0, p.hidden ? typeCode(p.moveAs) : 0
+      ]);
+    });
+    return out;
+  }
+  function validSetup(setup) {
+    if (!Array.isArray(setup) || setup.length !== 32) return false;
+    var seen = {}, kings = 0;
+    var okTypes = { K: 1, A: 1, B: 1, N: 1, R: 1, C: 1, P: 1 };
+    for (var i = 0; i < setup.length; i++) {
+      var row = setup[i];
+      if (!Array.isArray(row) || row.length < 4) return false;
+      var r = row[0], c = row[1], col = row[2], ty = row[3];
+      if (typeof r !== 'number' || typeof c !== 'number' || r < 0 || r > 9 || c < 0 || c > 8 || (r | 0) !== r || (c | 0) !== c) return false;
+      if (col !== 'r' && col !== 'b') return false;
+      if (!okTypes[ty]) return false;
+      var key = r * 9 + c;
+      if (seen[key]) return false;
+      seen[key] = 1;
+      if (ty === 'K') kings++;
+    }
+    return kings === 2;
+  }
+  function makePos(r, c) {
+    return {
+      row: r, col: c,
+      isValid: function () { return r >= 0 && r <= 9 && c >= 0 && c <= 8; },
+      equals: function (o) { return !!o && o.row === r && o.col === c; },
+      toString: function () { return r + ',' + c; }
+    };
+  }
+  function applySetup(board, setup) {
+    var TYPES = B.types;
+    var typeByCode = { K: TYPES.GENERAL, A: TYPES.ADVISOR, B: TYPES.ELEPHANT, N: TYPES.HORSE, R: TYPES.CHARIOT, C: TYPES.CANNON, P: TYPES.SOLDIER };
+    var pools = { r: [], b: [] };
+    board.getAllPieces().forEach(function (p) { pools[xqColor(p.color)].push(p); });
+    board.pieces = new Map();
+    for (var i = 0; i < setup.length; i++) {
+      var row = setup[i];
+      var color = row[2] === 'b' ? 'b' : 'r';
+      var p = pools[color].shift();
+      if (!p) continue;
+      p.type = typeByCode[row[3]] || TYPES.SOLDIER;
+      p.hidden = !!row[4];
+      p.moveAs = p.hidden ? (typeByCode[row[5]] || TYPES.SOLDIER) : null;
+      p.color = color === 'r' ? B.colors.RED : B.colors.BLACK;
+      p.position = makePos(row[0], row[1]);
+      board.pieces.set(row[0] + ',' + row[1], p);
+    }
+  }
+  function parseSavedMove(s) {
+    var m = /^(\d+),(\d+)>(\d+),(\d+)$/.exec(String(s || ''));
+    if (!m) return null;
+    var out = [Number(m[1]), Number(m[2]), Number(m[3]), Number(m[4])];
+    if (out[0] > 9 || out[1] > 8 || out[2] > 9 || out[3] > 8) return null;
+    return out;
+  }
+  function saveCurrentGame() {
+    if (!state || !game || !T) return;
+    var name = String(state.saveName || '').trim().slice(0, 60) || ('Ván Cờ Úp ' + T.formatDate(Date.now()));
+    var uci = game.moveHistory.map(function (m) { return m.from.row + ',' + m.from.col + '>' + m.to.row + ',' + m.to.col; });
+    var evals = [];
+    for (var i = 0; i < state.evals.length; i++) evals.push(typeof state.evals[i] === 'number' && isFinite(state.evals[i]) ? state.evals[i] : null);
+    var list = loadSaved();
+    list.unshift({
+      id: T.uid(),
+      name: name,
+      at: Date.now(),
+      mode: 'jieqi',
+      human: state.human,
+      level: state.level,
+      setup: serializeSetup(game.initialBoard),
+      uci: uci,
+      evals: evals,
+      over: state.over ? { winner: state.over.winner || null, reason: state.over.reason } : null
+    });
+    if (list.length > 40) list.length = 40;
+    if (!T.saveJson(SAVED_KEY, list)) { toast('Trình duyệt không cho lưu (bộ nhớ đầy?)', 3000); return; }
+    state.saveName = '';
+    state.sheetRev = (state.sheetRev || 0) + 1;
+    sheetSig = '';
+    renderSheet();
+    toast('Đã lưu ván “' + name + '”');
+  }
+  function loadSavedGame(id) {
+    if (!state || !game || !ready || !T) return;
+    var list = loadSaved(), item = null;
+    for (var n = 0; n < list.length; n++) if (list[n].id === id) { item = list[n]; break; }
+    if (!item) { toast('Không tìm thấy ván đã lưu'); return; }
+    if (!validSetup(item.setup)) { toast('Ván đã lưu bị lỗi dữ liệu', 3200); return; }
+    restoreSaved(item);
+  }
+  function restoreSaved(item) {
+    cancelHint();
+    cancelGameSearch();
+    clearTimeout(overTimer); clearTimeout(checkTimer); clearTimeout(toastTimer);
+    var human = item.human === 'b' ? 'b' : 'r';
+    var lvl = (typeof item.level === 'number' && item.level >= 0 && item.level < LEVELS.length) ? Math.floor(item.level) : prefs.level;
+    var p = { human: human, sound: prefs.sound, arrow: prefs.arrow, level: lvl, timeLimit: prefs.timeLimit, theme: prefs.theme };
+    prefs = p;
+    savePrefs();
+    var humanColor = human === 'b' ? 'black' : 'red';
+    restoring = true;
+    try {
+      game.generation++;
+      game.thinking = false;
+      game.humanColor = 'red';
+      game.newGame(); // không kích hoạt máy vì tạm coi Đỏ là người
+      game.humanColor = humanColor;
+      game.levelConfig = Object.assign({ id: 'lvl' + lvl }, LEVELS[lvl]);
+      applySetup(game.initialBoard, item.setup);
+      game.board = game.initialBoard.copy();
+      game.board.currentPlayer = B.colors.RED;
+      game.moveHistory = [];
+      game.positionHashes = [game.board.getPositionHash()];
+      game.lastMove = null; game.hintMove = null; game.result = null; game.gameOver = false; game._legalCache = null;
+      var uci = Array.isArray(item.uci) ? item.uci : [];
+      for (var i = 0; i < uci.length; i++) {
+        var parsed = parseSavedMove(uci[i]);
+        if (!parsed) break;
+        var legal = game.board.getAllLegalMoves();
+        var mv = null;
+        for (var k = 0; k < legal.length; k++) {
+          var m = legal[k];
+          if (m.from.row === parsed[0] && m.from.col === parsed[1] && m.to.row === parsed[2] && m.to.col === parsed[3]) { mv = m; break; }
+        }
+        if (!mv) break;
+        game.board = game.board.makeMove(mv);
+        game.board.currentPlayer = oppColor(game.board.currentPlayer);
+        game.moveHistory.push(mv);
+        game.positionHashes.push(game.board.getPositionHash());
+        game.lastMove = mv;
+      }
+      game._checkGameOver();
+    } catch (e) {
+      restoring = false;
+      toast('Không mở được ván đã lưu', 3000);
+      newGame();
+      return;
+    }
+    restoring = false;
+    buildState(p);
+    buildCells();
+    state.histLen = game.moveHistory.length;
+    ensureHistory();
+    syncFromGame();
+    if (item.over && !state.over) {
+      var reason = OVER[item.over.reason] ? item.over.reason : 'resign';
+      state.over = { winner: item.over.winner === 'r' || item.over.winner === 'b' ? item.over.winner : null, reason: reason };
+      state.overHidden = true;
+      state.thinking = false;
+      scheduleOverReveal();
+      render();
+    }
+    if (!state.over && game.board.currentPlayer !== game.humanColor) game.aiMove();
+    toast('Đã mở ván đã lưu');
+  }
+  function deleteSaved(id) {
+    if (!state || !T) return;
+    if (!(armed && armed.key === 'del:' + id && Date.now() - armed.at < CONFIRM_MS)) {
+      armed = { key: 'del:' + id, at: Date.now() };
+      toast('Bấm Xoá lần nữa để xoá ván đã lưu');
+      return;
+    }
+    armed = null;
+    var list = loadSaved().filter(function (it) { return it.id !== id; });
+    T.saveJson(SAVED_KEY, list);
+    state.sheetRev = (state.sheetRev || 0) + 1;
+    sheetSig = '';
+    renderSheet();
+    toast('Đã xoá ván đã lưu');
+  }
+
+  var TOOL_ACTIONS = {
+    closeSheet: closeSheet,
+    revFirst: function () { setReview(0); },
+    revPrev: function () { stepReview(-1); },
+    revNext: function () { stepReview(1); },
+    revLive: function () { setReview(null); },
+    saveGame: saveCurrentGame
+  };
+
   var ACTIONS = {
     undo: undo,
     resign: resign,
     swap: swapSides,
     newGame: newGameAction,
     sound: toggleSound,
-    settings: function () { if (!state) return; state.settings = !state.settings; render(); },
+    settings: function () {
+      if (!state) return;
+      state.settings = !state.settings;
+      if (state.settings) { state.sheet = null; sheetSig = ''; }
+      render();
+    },
     hints: toggleHints,
+    sheet: function () { if (!state) return; if (state.sheet) closeSheet(); else openSheet('moves'); },
     hideOver: hideOver
   };
   $('app').addEventListener('click', function (e) {
     var t = e.target;
     if (!t || !t.closest) return;
+    if (t.id === 'toolSheet') { closeSheet(); return; }
     var cell = t.closest('.cell');
     if (cell) { clickSquare(Number(cell.dataset.r), Number(cell.dataset.c)); return; }
     var lv = t.closest('[data-level]');
     if (lv) { setLevel(Number(lv.dataset.level)); return; }
     var tm = t.closest('[data-time]');
     if (tm) { setTimeLimit(Number(tm.dataset.time)); return; }
+    var tab = t.closest('[data-tab]');
+    if (tab && state) {
+      if (state.sheet !== tab.dataset.tab) { state.sheet = tab.dataset.tab; sheetSig = ''; render(); }
+      return;
+    }
+    var ply = t.closest('[data-ply]');
+    if (ply) { setReview(Number(ply.dataset.ply)); return; }
+    var th = t.closest('[data-theme]');
+    if (th) { setTheme(th.dataset.theme); return; }
+    var ls = t.closest('[data-load-save]');
+    if (ls) { loadSavedGame(ls.dataset.loadSave); return; }
+    var ds = t.closest('[data-del-save]');
+    if (ds) { deleteSaved(ds.dataset.delSave); return; }
+    var tool = t.closest('[data-tool]');
+    if (tool && TOOL_ACTIONS[tool.dataset.tool]) { TOOL_ACTIONS[tool.dataset.tool](); return; }
     var act = t.closest('[data-act]');
     if (act && ACTIONS[act.dataset.act]) { ACTIONS[act.dataset.act](); return; }
+  });
+  $('app').addEventListener('input', function (e) {
+    var t = e.target;
+    if (!t || !state) return;
+    if (t.id === 'saveName') state.saveName = t.value;
   });
   document.addEventListener('click', function (e) {
     if (!state || !state.settings) return;
@@ -1281,7 +1822,9 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
     render();
   });
   document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape' && state && state.settings) {
+    if (e.key !== 'Escape' || !state) return;
+    if (state.sheet) { closeSheet(); return; }
+    if (state.settings) {
       state.settings = false;
       render();
     }

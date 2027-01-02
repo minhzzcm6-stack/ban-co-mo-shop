@@ -166,6 +166,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
 }
 
 </style>
+<link rel="stylesheet" href="bcm-game-tools.css">
 </head>
 <body>
 <div id="app">
@@ -187,7 +188,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
           <div class="pinfo">
             <div class="pline">
               <span class="dot" id="topDot"></span>
-              <span class="pname">Pikafish</span>
+              <span class="pname" id="topName">Pikafish</span>
               <span class="psub" id="topSub">Quân Đen · Vừa</span>
               <span class="think" id="topThink">đang nghĩ…</span>
             </div>
@@ -339,6 +340,14 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
           <div class="cells" id="cells"></div>
           <div class="glow" id="glow" aria-hidden="true"></div>
           <div class="toast" id="toast" role="status" aria-live="polite"></div>
+          <div class="bcm-ed-hint" id="edHint" hidden>Chế độ chỉnh thế cờ — chạm vào bàn cờ để đặt quân</div>
+          <div class="bcm-review" id="reviewBar" hidden>
+            <button type="button" data-tool="revPrev" aria-label="Nước trước">◀</button>
+            <span id="reviewLabel">Đang xem lại</span>
+            <button type="button" data-tool="revNext" aria-label="Nước sau">▶</button>
+            <button type="button" class="bcm-review-go" data-tool="revLive">Về cuối</button>
+          </div>
+          <div class="bcm-ed-panel" id="edPanel" hidden></div>
 
           <div class="over" id="over" hidden>
             <div class="over-title" id="overTitle"></div>
@@ -408,12 +417,25 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
             <svg viewBox="0 0 24 24"><path d="M8 20V5"/><path d="M4 8l4-4 4 4"/><path d="M16 4v15"/><path d="M12 16l4 4 4-4"/></svg>
             <span>Đổi quân</span>
           </button>
+          <button type="button" class="ctrl" data-act="sheet" id="btnSheet">
+            <svg viewBox="0 0 24 24"><path d="M5 4.5h14v15H5z"/><path d="M8.5 9h7M8.5 12h7M8.5 15h4.5"/></svg>
+            <span>Biên bản</span>
+          </button>
 
           <div class="settings" id="settings" hidden>
             <button type="button" class="hints-row" data-act="hints" id="btnHints" aria-pressed="true">
               <span>Mũi tên gợi ý nước đi</span>
               <span class="switch" id="hintsTrack"><span class="knob"></span></span>
             </button>
+            <button type="button" class="hints-row" data-act="book" id="btnBook" aria-pressed="true">
+              <span>Sách khai cuộc</span>
+              <span class="switch" id="bookTrack"><span class="knob"></span></span>
+            </button>
+            <div class="set-label">Engine của máy</div>
+            <div class="set-row">
+              <button type="button" class="opt" data-engine="pikafish">Pikafish NNUE</button>
+              <button type="button" class="opt" data-engine="js">Bản JS nhẹ</button>
+            </div>
             <div class="set-label">Độ mạnh của máy</div>
             <div class="set-row">
               <button type="button" class="opt" data-level="0">Dễ</button>
@@ -430,6 +452,17 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
             <div class="set-legal">Engine KuihuaFish (Pikafish) · GPL-3.0 · <a href="engine/NOTICE.md" target="_blank" rel="noopener">giấy phép &amp; nguồn</a></div>
           </div>
         </div>
+      </div>
+    </div>
+
+    <div class="bcm-sheet" id="toolSheet" hidden>
+      <div class="bcm-sheet-panel" role="dialog" aria-modal="true" aria-label="Công cụ ván cờ">
+        <div class="bcm-sheet-head">
+          <b id="sheetTitle">Công cụ ván</b>
+          <button type="button" class="bcm-sheet-close" data-tool="closeSheet" aria-label="Đóng">✕</button>
+        </div>
+        <div class="bcm-tabs" id="sheetTabs"></div>
+        <div class="bcm-sheet-body" id="sheetBody"></div>
       </div>
     </div>
   </div>
@@ -460,13 +493,32 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
 </script>
 <script src="play-config.js"></script>
 <script src="xiangqi-rules.js"></script>
+<script src="bcm-game-tools.js"></script>
 <script src="engine/opening-book.js"></script>
+<script src="engine/jieqi-engine.js"></script>
 <script>
 (function () {
   'use strict';
   var XQ = window.XQ;
+  var T = window.BCMTools;
   var $ = function (id) { return document.getElementById(id); };
   var W = 684, H = 748, GRID = 86, GAP = 64;
+  var SAVED_KEY = 'bcm-xq-saved-v1';
+  var STANDARD_FEN = XQ.boardToFen(XQ.initialBoard(), true, 0, 1);
+  var SHEET_TABS = [
+    { id: 'moves', label: 'Biên bản' },
+    { id: 'eval', label: 'Đánh giá' },
+    { id: 'fen', label: 'Thế cờ' },
+    { id: 'saved', label: 'Đã lưu' },
+    { id: 'theme', label: 'Giao diện' }
+  ];
+  var ED_PIECES = ['K', 'A', 'B', 'N', 'R', 'C', 'P', 'k', 'a', 'b', 'n', 'r', 'c', 'p'];
+  var JS_LEVELS = [
+    { depth: 4, time: 700, quiescence: 2, worlds: 2, jieqiTime: 700 },
+    { depth: 5, time: 1500, quiescence: 2, worlds: 3, jieqiTime: 1500 },
+    { depth: 6, time: 3000, quiescence: 3, worlds: 4, jieqiTime: 3000 },
+    { depth: 7, time: 5000, quiescence: 3, worlds: 4, jieqiTime: 5000 }
+  ];
 
   var GLYPH = {
     K: '帥', A: '仕', B: '相', N: '傌', R: '俥', C: '炮', P: '兵',
@@ -542,6 +594,9 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
       human: s.human === 'b' ? 'b' : 'r',
       sound: typeof s.sound === 'boolean' ? s.sound : (XCFG.soundDefault !== false),
       arrow: typeof s.arrow === 'boolean' ? s.arrow : (XCFG.hintsDefault !== false),
+      book: typeof s.book === 'boolean' ? s.book : (XCFG.bookEnabled !== false),
+      engine: s.engine === 'js' ? 'js' : 'pikafish',
+      theme: T.themeById(s.theme).id,
       level: level,
       timeLimit: timeLimit,
       cfgSig: CFG_SIG
@@ -552,17 +607,60 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
     prefs.cfgSig = CFG_SIG;
     try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(prefs)); } catch (e) {}
   }
+  T.applyTheme(prefs.theme, document);
 
   /* ---------------- Trạng thái ván ---------------- */
   var state = null;
   var squareEl = [];
-  var engineReady = false, engineFailed = false;
+  var engineReady = false, engineFailed = false, engineStarted = false;
+  var jsJobs = [];
   var searchSeq = 0, hintSeq = 0, hintPending = false;
   var overTimer = null, checkTimer = null, toastTimer = null;
   var armed = null;
-  var hintsCache = '', arrowsCache = '', labelsSig = '';
+  var hintsCache = '', arrowsCache = '', labelsSig = '', sheetSig = '';
 
   function engineSide() { return opp(state.human); }
+  function engineName() { return prefs.engine === 'js' ? 'Máy JS' : 'Pikafish'; }
+  function livePly() { return state ? state.moves.length : 0; }
+  function isReviewing() { return !!(state && state.review != null && state.review < state.moves.length); }
+  function viewPly() { return state ? (state.review != null ? Math.min(state.review, state.moves.length) : state.moves.length) : 0; }
+  function boardAtPly(ply) {
+    var b = state.startBoard.slice();
+    for (var i = 0; i < ply && i < state.moves.length; i++) {
+      var m = state.moves[i];
+      XQ.applyMove(b, { fr: m.fr, fc: m.fc, tr: m.tr, tc: m.tc });
+    }
+    return b;
+  }
+  function viewBoard() {
+    if (!state) return null;
+    if (state.editor) return state.editor.board;
+    if (isReviewing()) {
+      if (!state._reviewBoard) state._reviewBoard = boardAtPly(state.review);
+      return state._reviewBoard;
+    }
+    return state.board;
+  }
+  function viewLast() {
+    if (!state || state.editor || !isReviewing()) return state ? state.last : null;
+    if (!state.review) return null;
+    return state.moves[state.review - 1] || null;
+  }
+  function turnAtPly(ply) {
+    var t = state.startTurn || 'r';
+    return ply % 2 === 0 ? t : opp(t);
+  }
+  function viewTurn() {
+    if (!state) return 'r';
+    if (state.editor) return state.editor.turn;
+    if (isReviewing()) return turnAtPly(state.review);
+    return state.turn;
+  }
+  function viewFen() {
+    if (!state) return '';
+    var ply = state.review != null ? state.review : state.moves.length;
+    return XQ.boardToFen(viewBoard(), viewTurn() === 'r', 0, Math.floor(ply / 2) + 1);
+  }
 
   function viewPos(r, c) {
     if (!state.flipped) return [GRID + c * GAP, GRID + r * GAP];
@@ -749,6 +847,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
   };
   EngineClient.prototype.search = function (moves, opts) {
     var job = { moves: moves.slice(), opts: opts || {}, cancelled: false, resolve: null, reject: null };
+    if (opts && opts.fen) job.fen = opts.fen;
     var p = new Promise(function (res, rej) { job.resolve = res; job.reject = rej; });
     this.jobs.push(job);
     this.pump();
@@ -771,7 +870,11 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
       var mp = job.opts.multipv || 1;
       self.send('setoption name UCI_ShowWDL value true');
       self.send('setoption name MultiPV value ' + mp);
-      self.send('position startpos' + (job.moves.length ? ' moves ' + job.moves.join(' ') : ''));
+      if (job.fen) {
+        self.send('position fen ' + job.fen + (job.moves.length ? ' moves ' + job.moves.join(' ') : ''));
+      } else {
+        self.send('position startpos' + (job.moves.length ? ' moves ' + job.moves.join(' ') : ''));
+      }
       self.send(job.opts.go || 'go depth 10');
     }).catch(function (e) {
       if (self.cur === job) {
@@ -820,14 +923,15 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
   }
 
   function updateCellLabels() {
-    var sig = state.board.join('') + (state.flipped ? 'b' : 'r');
+    var vb = viewBoard() || [];
+    var sig = vb.join('') + (state.flipped ? 'b' : 'r');
     if (labelsSig === sig) return;
     labelsSig = sig;
     var cells = $('cells').children;
     for (var i = 0; i < cells.length; i++) {
       var el = cells[i];
       var r = Number(el.dataset.r), c = Number(el.dataset.c);
-      var p = state.board[r * 9 + c];
+      var p = vb[r * 9 + c];
       var label = 'Cột ' + (c + 1) + ', hàng ' + (10 - r);
       if (p) label += ', ' + NAMES[p] + ' ' + (XQ.isRed(p) ? 'Đỏ' : 'Đen');
       el.setAttribute('aria-label', label);
@@ -860,9 +964,11 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
     var layer = $('layer');
     layer.innerHTML = '';
     squareEl = new Array(90).fill(null);
+    var vb = viewBoard();
+    if (!vb) return;
     for (var r = 0; r < 10; r++) {
       for (var c = 0; c < 9; c++) {
-        var p = state.board[r * 9 + c];
+        var p = vb[r * 9 + c];
         if (!p) continue;
         var xy = viewPos(r, c);
         var el = makePieceEl(p, xy[0], xy[1]);
@@ -983,10 +1089,11 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
     t.classList.toggle('on', !!state.toast);
   }
   function renderCaptured() {
-    var init = XQ.initialBoard();
+    var init = state.startBoard || XQ.initialBoard();
+    var vb = viewBoard() || [];
     var counts = {};
     init.forEach(function (p) { if (p) counts[p] = (counts[p] || 0) + 1; });
-    state.board.forEach(function (p) { if (p) counts[p] = (counts[p] || 0) - 1; });
+    vb.forEach(function (p) { if (p) counts[p] = (counts[p] || 0) - 1; });
     var lost = { r: [], b: [] };
     Object.keys(counts).forEach(function (p) {
       for (var i = 0; i < counts[p]; i++) lost[XQ.isRed(p) ? 'r' : 'b'].push(p);
@@ -1021,6 +1128,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
     var eng = engineSide();
     var wdlEl = $('wdl');
     if (wdlEl) wdlEl.style.display = XCFG.showWdl === false ? 'none' : '';
+    $('topName').textContent = engineName();
     $('topSub').textContent = 'Quân ' + (eng === 'r' ? 'Đỏ' : 'Đen') + ' · ' + LEVELS[state.level].label;
     $('botSub').textContent = 'Quân ' + (state.human === 'r' ? 'Đỏ' : 'Đen');
     $('topDot').classList.toggle('on', !state.over && state.turn === eng);
@@ -1048,14 +1156,14 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
       $('wdlBarL').style.width = (l / tot * 100) + '%';
     } else {
       $('wdlWin').textContent = 'Tỷ lệ thắng';
-      $('wdlRest').textContent = 'chờ Pikafish tính…';
+      $('wdlRest').textContent = 'chờ ' + engineName() + ' tính…';
       $('wdlBarW').style.width = '0%';
       $('wdlBarD').style.width = '0%';
       $('wdlBarL').style.width = '0%';
     }
 
     $('btnUndo').disabled = undoSteps() === 0;
-    $('btnResign').disabled = !state.started || !!state.over;
+    $('btnResign').disabled = !state.started || !!state.over || !!state.editor;
     $('btnSound').classList.toggle('on', state.sound);
     $('soundOn').style.display = state.sound ? '' : 'none';
     $('soundOff').style.display = state.sound ? 'none' : '';
@@ -1063,29 +1171,46 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
     $('settings').hidden = !state.settings;
     $('hintsTrack').classList.toggle('on', state.arrow);
     $('btnHints').setAttribute('aria-pressed', state.arrow ? 'true' : 'false');
+    $('bookTrack').classList.toggle('on', state.book);
+    $('btnBook').setAttribute('aria-pressed', state.book ? 'true' : 'false');
+    $('btnSheet').classList.toggle('on', !!state.sheet);
 
     var lvBtns = document.querySelectorAll('[data-level]');
     for (var i = 0; i < lvBtns.length; i++) lvBtns[i].classList.toggle('active', Number(lvBtns[i].dataset.level) === state.level);
     var tmBtns = document.querySelectorAll('[data-time]');
     for (var j = 0; j < tmBtns.length; j++) tmBtns[j].classList.toggle('active', Number(tmBtns[j].dataset.time) === state.timeLimit);
+    var enBtns = document.querySelectorAll('[data-engine]');
+    for (var k = 0; k < enBtns.length; k++) enBtns[k].classList.toggle('active', enBtns[k].dataset.engine === state.engine);
 
     if (state.over && !state.overHidden) {
       var info = OVER[state.over.reason] || ['和棋', ''];
       var sub = info[1];
-      if (state.over.winner) sub += ' · ' + (state.over.winner === state.human ? 'Bạn thắng' : 'Pikafish thắng');
+      if (state.over.winner) sub += ' · ' + (state.over.winner === state.human ? 'Bạn thắng' : engineName() + ' thắng');
       $('overTitle').textContent = info[0];
       $('overSub').textContent = sub;
       $('over').hidden = false;
     } else {
       $('over').hidden = true;
     }
+
+    var rv = $('reviewBar');
+    if (isReviewing()) {
+      rv.hidden = false;
+      $('reviewLabel').textContent = 'Xem lại · nước ' + state.review + '/' + state.moves.length;
+    } else {
+      rv.hidden = true;
+    }
+    $('edHint').hidden = !state.editor;
   }
 
   function renderBoardOverlays() {
+    var vb = viewBoard() || [];
+    var vl = viewLast();
+    var reviewing = isReviewing() || !!state.editor;
     // Nước vừa đi
     var lp = $('lastPath');
-    if (state.last) {
-      var a = viewPos(state.last.fr, state.last.fc), b = viewPos(state.last.tr, state.last.tc);
+    if (vl && !state.editor) {
+      var a = viewPos(vl.fr, vl.fc), b = viewPos(vl.tr, vl.tc);
       lp.setAttribute('d', 'M' + a[0] + ' ' + a[1] + 'L' + b[0] + ' ' + b[1]);
     } else {
       lp.setAttribute('d', 'M0 0');
@@ -1093,7 +1218,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
 
     // Ô đang chọn
     var selG = $('selG');
-    if (state.sel != null && !state.over) {
+    if (state.sel != null && !state.over && !reviewing) {
       var sp = viewPos(Math.floor(state.sel / 9), state.sel % 9);
       selG.setAttribute('transform', 'translate(' + sp[0] + ' ' + sp[1] + ')');
       selG.removeAttribute('display');
@@ -1103,11 +1228,11 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
 
     // Chấm / vòng các nước đi được
     var hints = '';
-    var targets = state.targets || [];
+    var targets = reviewing ? [] : (state.targets || []);
     for (var i = 0; i < targets.length; i++) {
       var m = targets[i];
       var xy = viewPos(m.tr, m.tc);
-      if (state.board[m.tr * 9 + m.tc]) {
+      if (vb[m.tr * 9 + m.tc]) {
         hints += '<g transform="translate(' + xy[0] + ' ' + xy[1] + ')">' +
           '<circle cy="2.5" r="31.6" fill="none" stroke="#3f7a68" stroke-width="2"/>' +
           '<circle cy="2.5" r="33.4" fill="none" stroke="#dff0e7" stroke-opacity=".35" stroke-width=".7"/></g>';
@@ -1122,7 +1247,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
 
     // Mũi tên gợi ý
     var arrows = '';
-    if (state.arrow && state.suggest && !state.over && state.turn === state.human) {
+    if (!reviewing && state.arrow && state.suggest && !state.over && state.turn === state.human) {
       if (state.suggest.best) arrows += arrowMarkup(state.suggest.best, 'rgba(255,193,7,.75)');
       if (state.suggest.reply) arrows += arrowMarkup(state.suggest.reply, 'rgba(30,136,229,.75)');
     }
@@ -1130,18 +1255,21 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
 
     // Chiếu tướng
     var checkRed = null;
-    if (state.board && (!state.over || state.over.reason === 'mate')) {
-      var redTurn = state.turn === 'r';
-      if (XQ.kingInCheck(state.board, redTurn)) checkRed = redTurn;
+    if (vb.length && !state.editor && (!state.over || state.over.reason === 'mate' || isReviewing())) {
+      var redTurn = viewTurn() === 'r';
+      if (XQ.kingInCheck(vb, redTurn)) checkRed = redTurn;
     }
     var checkG = $('checkG');
     if (checkRed !== null) {
-      var kp = XQ.findKing(state.board, checkRed);
+      var kp = XQ.findKing(vb, checkRed);
       if (kp >= 0) {
         var kxy = viewPos(Math.floor(kp / 9), kp % 9);
         checkG.setAttribute('transform', 'translate(' + kxy[0] + ' ' + kxy[1] + ')');
         checkG.removeAttribute('display');
         $('glow').classList.add('on');
+      } else {
+        checkG.setAttribute('display', 'none');
+        $('glow').classList.remove('on');
       }
     } else {
       checkG.setAttribute('display', 'none');
@@ -1157,6 +1285,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
     renderBoardOverlays();
     updateCellLabels();
     renderToastDom();
+    renderSheet();
   }
 
   /* ---------------- Thông báo, xác nhận ---------------- */
@@ -1186,7 +1315,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
 
   /* ---------------- Luật / xử thắng thua ---------------- */
   function undoSteps() {
-    if (!state || !state.hist.length) return 0;
+    if (!state || state.editor || !state.hist.length) return 0;
     if (state.over && (state.over.reason === 'time' || state.over.reason === 'resign')) return 0;
     var n = state.turn === state.human ? 2 : 1;
     return state.hist.length >= n ? n : 0;
@@ -1200,6 +1329,8 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
       log: state.log.slice(),
       wdl: state.wdl,
       moves: state.moves.slice(),
+      notations: state.notations.slice(),
+      evals: state.evals.slice(),
       started: state.started
     };
   }
@@ -1256,6 +1387,52 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
       engineMove();
     }
   }
+  function makeBaseState(p, b, turn, startFen, startTurn) {
+    return {
+      board: b,
+      startBoard: b.slice(),
+      startFen: startFen,
+      startTurn: startTurn,
+      turn: turn,
+      human: p.human,
+      flipped: p.human === 'b',
+      sel: null,
+      targets: [],
+      last: null,
+      uci: [],
+      moves: [],
+      notations: [],
+      evals: [null],
+      log: [{ key: XQ.positionKey(b, turn === 'r'), mover: null, check: false, capture: false }],
+      hist: [],
+      started: false,
+      over: null,
+      overHidden: false,
+      clock: { r: p.timeLimit, b: p.timeLimit },
+      clockLimit: p.timeLimit,
+      sound: p.sound,
+      arrow: p.arrow,
+      book: p.book,
+      level: p.level,
+      timeLimit: p.timeLimit,
+      suggest: null,
+      wdl: null,
+      settings: false,
+      thinking: false,
+      toast: '',
+      engine: p.engine,
+      review: null,
+      _reviewBoard: null,
+      sheet: null,
+      editor: null
+    };
+  }
+  function prefsToGame(p) {
+    return {
+      human: p.human, sound: p.sound, arrow: p.arrow, book: p.book,
+      engine: p.engine, theme: p.theme, level: p.level, timeLimit: p.timeLimit
+    };
+  }
   function newGame(overrides) {
     clearTimeout(overTimer);
     clearTimeout(checkTimer);
@@ -1265,44 +1442,42 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
     hintSeq++;
     hintPending = false;
     engine.cancelAll();
+    cancelJsJobs();
     if (engine.ready) engine.send('ucinewgame');
 
-    var p = {
-      human: prefs.human, sound: prefs.sound, arrow: prefs.arrow,
-      level: prefs.level, timeLimit: prefs.timeLimit
-    };
+    var p = prefsToGame(prefs);
     if (overrides) for (var k in overrides) if (Object.prototype.hasOwnProperty.call(overrides, k)) p[k] = overrides[k];
     prefs = p;
     savePrefs();
 
     var b = XQ.initialBoard();
-    state = {
-      board: b,
-      turn: 'r',
-      human: p.human,
-      flipped: p.human === 'b',
-      sel: null,
-      targets: [],
-      last: null,
-      uci: [],
-      moves: [],
-      log: [{ key: XQ.positionKey(b, true), mover: null, check: false, capture: false }],
-      hist: [],
-      started: false,
-      over: null,
-      overHidden: false,
-      clock: { r: p.timeLimit, b: p.timeLimit },
-      clockLimit: p.timeLimit,
-      sound: p.sound,
-      arrow: p.arrow,
-      level: p.level,
-      timeLimit: p.timeLimit,
-      suggest: null,
-      wdl: null,
-      settings: false,
-      thinking: false,
-      toast: ''
-    };
+    state = makeBaseState(p, b, 'r', XQ.boardToFen(b, true, 0, 1), 'r');
+    hintsCache = ''; arrowsCache = ''; labelsSig = '';
+    buildCells();
+    syncPieces();
+    render();
+    startEngineIfItsTurn();
+    if (!state.thinking) requestHint();
+  }
+  function newGameFromPosition(board, turn, extra) {
+    if (!board || board.length !== 90) return;
+    clearTimeout(overTimer);
+    clearTimeout(checkTimer);
+    clearTimeout(toastTimer);
+    armed = null;
+    searchSeq++;
+    hintSeq++;
+    hintPending = false;
+    engine.cancelAll();
+    cancelJsJobs();
+    if (engine.ready) engine.send('ucinewgame');
+    var p = prefsToGame(prefs);
+    if (extra) for (var k in extra) if (Object.prototype.hasOwnProperty.call(extra, k)) p[k] = extra[k];
+    if (extra && extra.human) p.human = extra.human;
+    prefs = Object.assign({}, prefs, p);
+    savePrefs();
+    var t = turn === 'b' ? 'b' : 'r';
+    state = makeBaseState(p, board.slice(), t, XQ.boardToFen(board, t === 'r', 0, 1), t);
     hintsCache = ''; arrowsCache = ''; labelsSig = '';
     buildCells();
     syncPieces();
@@ -1328,6 +1503,9 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
     if (!legal) return;
     mv = legal;
 
+    if (state.review != null) { state.review = null; state._reviewBoard = null; syncPieces(); }
+    if (state.editor) state.editor = null;
+    var not = T.notation(state.board.slice(), mv);
     state.hist.push(snapshotState());
     var mover = state.turn;
     var captured = XQ.applyMove(state.board, mv);
@@ -1335,6 +1513,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
 
     state.uci.push(XQ.moveToUci(mv));
     state.moves.push({ side: mover, fr: fr, fc: fc, tr: tr, tc: tc });
+    state.notations.push(not);
     state.last = mv;
     state.started = true;
     var next = opp(mover);
@@ -1442,30 +1621,160 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
     return searcher === state.human ? { w: w.w, d: w.d, l: w.l } : { w: w.l, d: w.d, l: w.w };
   }
 
+  /* ---------------- Đánh giá & engine JS nhẹ ---------------- */
+  function scoreToCpRed(line, side) {
+    if (!line) return null;
+    var cp;
+    if (line.kind === 'mate') cp = line.score > 0 ? 9500 : -9500;
+    else cp = Math.max(-1500, Math.min(1500, line.score || 0));
+    return side === 'r' ? cp : -cp;
+  }
+  function recordEvalAt(ply, cpRed) {
+    if (!state || cpRed == null || !isFinite(cpRed)) return;
+    if (ply !== state.uci.length) return; // chỉ ghi cho thế cờ hiện tại
+    state.evals[ply] = cpRed;
+  }
+  function staticLineFor(side) {
+    var cpRed = T.staticEval(state.board);
+    recordEvalAt(state.uci.length, cpRed);
+    return { kind: 'cp', score: side === 'r' ? cpRed : -cpRed };
+  }
+  function jsCfgFor(level) {
+    var base = JS_LEVELS[Math.max(0, Math.min(JS_LEVELS.length - 1, level))];
+    return { depth: base.depth, time: base.time, quiescence: base.quiescence, worlds: base.worlds, jieqiTime: base.jieqiTime };
+  }
+  function jsHintCfg(level) {
+    var base = jsCfgFor(level);
+    return { depth: Math.min(4, base.depth), time: 700, quiescence: 2, worlds: Math.min(3, base.worlds || 1), jieqiTime: 700 };
+  }
+  function cancelJsJobs() {
+    var q = jsJobs.splice(0);
+    q.forEach(function (fn) { try { fn(); } catch (e) {} });
+  }
+  /*
+   * Chạy engine JS (lõi jieqi-engine.js ở chế độ cờ ngửa) trên chuỗi nước UCI.
+   * Trả về Promise<{ move: 'e2e4' } | null>. Huỷ được qua cancelJsJobs().
+   */
+  function jsSearch(uciMoves, side, cfg, startFen) {
+    return new Promise(function (resolve) {
+      var B = window.BCMJieqi;
+      if (!B || !B.Game) { resolve(null); return; }
+      var g, done = false, timer = null;
+      function cancel() { try { g.generation++; g.thinking = false; } catch (e) {} finish(null); }
+      function finish(res) {
+        if (done) return;
+        done = true;
+        clearTimeout(timer);
+        var ix = jsJobs.indexOf(cancel);
+        if (ix >= 0) jsJobs.splice(ix, 1);
+        resolve(res);
+      }
+      try {
+        g = new B.Game({ mode: B.modes.XIANGQI, level: cfg, humanColor: side === 'r' ? 'black' : 'red' });
+        if (startFen && g.board && g.board.constructor && g.board.constructor.fromFen) {
+          g.board = g.board.constructor.fromFen(startFen);
+          g.initialBoard = g.board;
+          g.positionHashes = [g.board.getPositionHash()];
+          g._legalCache = null;
+        }
+        g.onUpdate = function () {
+          if (g.lastError) { finish(null); return; }
+          if (!g.thinking && g.lastMove && g.moveHistory.length === uciMoves.length + 1) {
+            var lm = g.lastMove;
+            finish({ move: XQ.squareToUci(lm.from.row, lm.from.col) + XQ.squareToUci(lm.to.row, lm.to.col) });
+          }
+        };
+        // Phát lại các nước cũ mà không để AI tự đi.
+        var origAI = g.aiMove;
+        g.aiMove = function () {};
+        for (var i = 0; i < uciMoves.length; i++) {
+          var m = XQ.uciToMove(uciMoves[i]);
+          var cand = null, all = g.board.getAllLegalMoves();
+          for (var j = 0; j < all.length; j++) {
+            var x = all[j];
+            if (x.from.row === m.fr && x.from.col === m.fc && x.to.row === m.tr && x.to.col === m.tc) { cand = x; break; }
+          }
+          if (!cand) { g.aiMove = origAI; g.humanColor = side === 'r' ? 'black' : 'red'; finish(null); return; }
+          g._apply(cand);
+        }
+        g.aiMove = origAI;
+        g.humanColor = side === 'r' ? 'black' : 'red';
+        if (done) return;
+        if (g.gameOver || g.board.currentPlayer === g.humanColor) { finish(null); return; }
+        jsJobs.push(cancel);
+        timer = setTimeout(cancel, (cfg.time || 1000) + 5000);
+        g.aiMove();
+      } catch (e) {
+        finish(null);
+      }
+    });
+  }
+
   function cancelHint() {
     hintSeq++;
     if (engine.cur && engine.cur.opts.kind === 'hint' && !engine.cur.cancelled) engine.cancelCurrent();
     hintPending = false;
   }
 
+  function bookMoveAt(key) {
+    if (!state || !state.book || XCFG.bookEnabled === false || !window.XQ_BOOK) return null;
+    var entry = window.XQ_BOOK[key];
+    if (!entry || !entry.length) return null;
+    var bm = pickBookMove(entry);
+    return bm ? XQ.moveToUci(bm) : null;
+  }
+
   function requestHint() {
-    if (!state || !engineReady || !state.arrow || state.over) return;
-    if (state.turn !== state.human || state.thinking) return;
+    if (!state || !engineReady || state.over || state.thinking) return;
+    if (isReviewing() || state.editor || state.turn !== state.human) return;
     cancelHint();
     var seq = hintSeq;
     var key = state.uci.join(' ');
     hintPending = true;
-    engine.search(state.uci.slice(), { go: HINT_GO, multipv: 1, kind: 'hint' }).then(function (res) {
+    var bookUci = bookMoveAt(key);
+    var prevSuggest = state.suggest;
+    if (bookUci && state.arrow) state.suggest = { best: bookUci, reply: null, book: true };
+    else if (prevSuggest && prevSuggest.book) state.suggest = null;
+
+    if (state.engine === 'js') {
+      jsSearch(state.uci.slice(), state.human, jsHintCfg(state.level), state.startFen).then(function (res) {
+        if (seq !== hintSeq || !state) return;
+        hintPending = false;
+        if (state.over || state.thinking || state.turn !== state.human || state.uci.join(' ') !== key || isReviewing()) return;
+        var line = staticLineFor(state.human);
+        var w = wdlFor(line, state.human);
+        if (w) state.wdl = w;
+        if (state.arrow) {
+          if (bookUci) state.suggest = { best: bookUci, reply: null, book: true };
+          else if (res && res.move && findLegalMove(XQ.uciToMove(res.move))) state.suggest = { best: res.move, reply: null };
+        }
+        render();
+      }).catch(function () {
+        if (seq === hintSeq) hintPending = false;
+      });
+      return;
+    }
+
+    engine.search(state.uci.slice(), { go: HINT_GO, multipv: 1, kind: 'hint', fen: state.startFen }).then(function (res) {
       if (seq !== hintSeq || !state) return;
       hintPending = false;
-      if (!state.arrow || state.over || state.thinking || state.turn !== state.human || state.uci.join(' ') !== key) return;
+      if (state.over || state.thinking || state.turn !== state.human || state.uci.join(' ') !== key || isReviewing()) return;
       var line = res && res.lines && res.lines[0];
-      if (!line || !line.pv || !line.pv[0]) return;
-      var mv = XQ.uciToMove(line.pv[0]);
-      if (!findLegalMove(mv)) return;
-      state.suggest = { best: line.pv[0], reply: line.pv[1] || null };
+      if (!line) {
+        if (state.arrow && bookUci) { state.suggest = { best: bookUci, reply: null, book: true }; render(); }
+        return;
+      }
+      recordEvalAt(state.uci.length, scoreToCpRed(line, state.human));
       var w = wdlFor(line, state.human);
       if (w) state.wdl = w;
+      if (state.arrow) {
+        if (bookUci) {
+          state.suggest = { best: bookUci, reply: null, book: true };
+        } else if (line.pv && line.pv[0]) {
+          var mv = XQ.uciToMove(line.pv[0]);
+          if (findLegalMove(mv)) state.suggest = { best: line.pv[0], reply: line.pv[1] || null };
+        }
+      }
       render();
     }).catch(function () {
       if (seq === hintSeq) hintPending = false;
@@ -1473,6 +1782,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
   }
 
   function engineMove() {
+    if (!state || state.over) return;
     cancelHint();
     var seq = ++searchSeq;
     var side = engineSide();
@@ -1484,32 +1794,61 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
 
     var level = LEVELS[state.level];
     var startedAt = Date.now();
-
-    // Sách khai cuộc cho quân Đen (khi bật gợi ý để tỷ lệ thắng được cập nhật sau đó)
-    if (XCFG.bookEnabled !== false && state.level !== 0 && side === 'b' && window.XQ_BOOK) {
-      var entry = window.XQ_BOOK[state.uci.join(' ')];
-      if (entry && entry.length) {
-        var bookMove = pickBookMove(entry);
-        if (bookMove) {
-          var wait = Math.max(0, ENGINE_MIN_DELAY - (Date.now() - startedAt));
-          setTimeout(function () {
-            if (seq !== searchSeq || !state || state.over || state.turn !== side || !state.thinking) return;
-            makeMove(bookMove.fr, bookMove.fc, bookMove.tr, bookMove.tc);
-          }, wait);
-          return;
-        }
-      }
-    }
-
-    var go = goCommand(level, state.clockLimit ? state.clock[side] : null);
-    engine.search(state.uci.slice(), { go: go, multipv: level.multipv, kind: 'move' }).then(function (res) {
+    var delayResult = function (res) {
       if (seq !== searchSeq) return null;
       var wait = ENGINE_MIN_DELAY - (Date.now() - startedAt);
       if (wait > 0) {
         return new Promise(function (resolve) { setTimeout(function () { resolve(res); }, wait); });
       }
       return res;
-    }).then(function (res) {
+    };
+
+    // Sách khai cuộc cho máy (trừ mức Dễ)
+    if (state.book && XCFG.bookEnabled !== false && state.level !== 0 && window.XQ_BOOK) {
+      var entry = window.XQ_BOOK[state.uci.join(' ')];
+      if (entry && entry.length) {
+        var bookMove = pickBookMove(entry);
+        if (bookMove) {
+          var waitBook = Math.max(0, ENGINE_MIN_DELAY - (Date.now() - startedAt));
+          setTimeout(function () {
+            if (seq !== searchSeq || !state || state.over || state.turn !== side || !state.thinking) return;
+            makeMove(bookMove.fr, bookMove.fc, bookMove.tr, bookMove.tc);
+          }, waitBook);
+          return;
+        }
+      }
+    }
+
+    // Engine JS nhẹ (lõi jieqi-engine.js ở chế độ cờ ngửa)
+    if (state.engine === 'js') {
+      jsSearch(state.uci.slice(), side, jsCfgFor(state.level), state.startFen).then(delayResult).then(function (res) {
+        if (seq !== searchSeq || !state || state.over) return;
+        var mv = null;
+        if (res && res.move) {
+          var parsed = XQ.uciToMove(res.move);
+          mv = parsed ? findLegalMove(parsed) : null;
+        }
+        if (!mv) {
+          if (res === null) { state.thinking = false; render(); return; }
+          var all = XQ.allLegalMoves(state.board, side === 'r');
+          mv = all[0] || null;
+          if (!mv) { state.thinking = false; render(); toast('Máy không tìm được nước đi', 3000); return; }
+        }
+        var sline = staticLineFor(side);
+        var sw = wdlFor(sline, side);
+        if (sw) state.wdl = sw;
+        makeMove(mv.fr, mv.fc, mv.tr, mv.tc);
+      }).catch(function (err) {
+        if (seq !== searchSeq || !state) return;
+        state.thinking = false;
+        render();
+        toast('Không chạy được máy JS: ' + (err && err.message || err), 4000);
+      });
+      return;
+    }
+
+    var go = goCommand(level, state.clockLimit ? state.clock[side] : null);
+    engine.search(state.uci.slice(), { go: go, multipv: level.multipv, kind: 'move', fen: state.startFen }).then(delayResult).then(function (res) {
       if (seq !== searchSeq || !state || state.over) return;
       if (res === null) {
         state.thinking = false;
@@ -1541,6 +1880,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
         line = (res.lines || [])[0] || null;
       }
       if (line) {
+        recordEvalAt(state.uci.length, scoreToCpRed(line, side));
         var w = wdlFor(line, side);
         if (w) state.wdl = w;
       }
@@ -1555,8 +1895,20 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
 
   /* ---------------- Thao tác người dùng ---------------- */
   function clickSquare(r, c) {
-    if (!state || !engineReady || state.over || state.thinking || state.turn !== state.human) {
-      if (state) { state.settings = false; render(); }
+    if (!state) return;
+    if (state.editor) {
+      state.editor.board[XQ.idx(r, c)] = state.editor.brush ? state.editor.brush : null;
+      labelsSig = ''; hintsCache = '';
+      syncPieces();
+      render();
+      return;
+    }
+    if (isReviewing()) {
+      setReview(null);
+      return;
+    }
+    if (!engineReady || state.over || state.thinking || state.turn !== state.human) {
+      state.settings = false; render();
       return;
     }
     state.settings = false;
@@ -1589,9 +1941,11 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
   }
 
   function undo() {
+    if (!state || state.editor) return;
     var n = undoSteps();
     if (!n) return;
     cancelEngineAll();
+    cancelJsJobs();
     armed = null;
     var hist = state.hist[state.hist.length - n];
     state.hist = state.hist.slice(0, -n);
@@ -1602,6 +1956,8 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
     state.log = hist.log.slice();
     state.wdl = hist.wdl;
     state.moves = hist.moves.slice();
+    state.notations = (hist.notations || []).slice();
+    state.evals = (hist.evals || [null]).slice();
     state.started = hist.started;
     state.over = null;
     state.overHidden = false;
@@ -1611,6 +1967,8 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
     state.suggest = null;
     state.settings = false;
     state.toast = '';
+    state.review = null;
+    state._reviewBoard = null;
     clearTimeout(toastTimer);
     hintsCache = ''; arrowsCache = ''; labelsSig = '';
     syncPieces();
@@ -1619,7 +1977,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
   }
 
   function resign() {
-    if (!state || state.over) return;
+    if (!state || state.over || state.editor) return;
     if (!state.started) { toast('Ván chưa bắt đầu'); return; }
     if (!confirmed('resign', 'Bấm Đầu hàng lần nữa để xác nhận')) return;
     cancelEngineAll();
@@ -1645,7 +2003,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
     if (!confirmed('swap', 'Bấm Đổi quân lần nữa: ván này sẽ bị huỷ')) return;
     var human = opp(state.human);
     newGame({ human: human });
-    toast(human === 'r' ? 'Bạn cầm Đỏ, đi trước' : 'Bạn cầm Đen, Pikafish đi trước');
+    toast(human === 'r' ? 'Bạn cầm Đỏ, đi trước' : 'Bạn cầm Đen, ' + engineName() + ' đi trước');
   }
 
   function setLevel(level) {
@@ -1687,6 +2045,16 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
     sfx.pick();
   }
 
+  function toggleBook() {
+    if (!state) return;
+    state.book = !state.book;
+    prefs.book = state.book;
+    savePrefs();
+    sfx.pick();
+    render();
+    if (state.book && state.turn === state.human && !state.over && !state.thinking && !isReviewing() && !state.editor) requestHint();
+  }
+
   function toggleSound() {
     if (!state) return;
     state.sound = !state.sound;
@@ -1702,14 +2070,566 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
     render();
   }
 
+  /* ---------------- Engine thứ hai + giao diện ---------------- */
+  function startPikafish() {
+    if (engineStarted) return;
+    engineStarted = true;
+    engineReady = false;
+    engineFailed = false;
+    $('loading').hidden = false;
+    $('loadTitle').textContent = 'Đang tải engine cờ tướng…';
+    $('loadSub').textContent = 'Lần đầu tải khoảng 5 MB, các lần sau mở ngay.';
+    $('btnRetry').hidden = true;
+    engine.start();
+  }
+  function setEngine(id) {
+    if (!state || (id !== 'pikafish' && id !== 'js')) return;
+    if (state.engine === id) return;
+    if (id === 'js' && !(window.BCMJieqi && window.BCMJieqi.Game)) {
+      toast('Không nạp được engine JS nhẹ', 3000);
+      return;
+    }
+    cancelEngineAll();
+    cancelJsJobs();
+    state.engine = id;
+    prefs.engine = id;
+    savePrefs();
+    state.thinking = false;
+    state.suggest = null;
+    state.wdl = null;
+    state.sel = null;
+    state.targets = [];
+    if (id === 'pikafish') {
+      if (engineFailed && !engine.ready) { engineStarted = false; engine = new EngineClient(); }
+      engineReady = !!engine.ready;
+      if (!engineStarted) startPikafish();
+      else if (!engine.ready) $('loading').hidden = false;
+    } else {
+      engineReady = true;
+      $('loading').hidden = true;
+    }
+    sfx.pick();
+    render();
+    if (state.over || state.editor) return;
+    if (state.turn === engineSide()) {
+      if (engineReady) { state.thinking = true; engineMove(); }
+    } else if (engineReady) {
+      requestHint();
+    }
+    toast('Đã chuyển máy sang ' + engineName());
+  }
+  function setTheme(id) {
+    if (!state) return;
+    var th = T.themeById(id);
+    prefs.theme = th.id;
+    savePrefs();
+    T.applyTheme(th.id, document);
+    sfx.pick();
+    render();
+    toast('Giao diện: ' + th.label);
+  }
+
+  /* ---------------- Xem lại nước đi ---------------- */
+  function setReview(ply) {
+    if (!state || state.editor) return;
+    var live = state.moves.length;
+    if (ply == null || ply >= live) state.review = null;
+    else state.review = Math.max(0, Math.floor(ply));
+    state._reviewBoard = null;
+    state.sel = null;
+    state.targets = [];
+    hintsCache = ''; labelsSig = '';
+    syncSiblingsAfterReview();
+    syncPieces();
+    render();
+  }
+  function stepReview(delta) {
+    if (!state || state.editor) return;
+    var cur = viewPly();
+    setReview(Math.max(0, Math.min(state.moves.length, cur + delta)));
+  }
+
+  /* ---------------- Sách khai cuộc ---------------- */
+  function bookEntries() {
+    if (!state || !window.XQ_BOOK) return [];
+    var raw = window.XQ_BOOK[state.uci.join(' ')];
+    if (!raw || !raw.length) return [];
+    var total = 0, list = [];
+    for (var i = 0; i < raw.length; i++) {
+      var uci = raw[i][0], w = Math.max(1, raw[i][1] || 1);
+      var parsed = XQ.uciToMove(uci);
+      var mv = parsed ? findLegalMove(parsed) : null;
+      if (!mv) continue;
+      var not = T.notation(state.board, mv);
+      list.push({ uci: XQ.moveToUci(mv), w: w, zh: not.zh, vi: not.vi });
+      total += w;
+    }
+    list.sort(function (a, b) { return b.w - a.w; });
+    for (var j = 0; j < list.length; j++) list[j].pct = total ? Math.round(list[j].w / total * 100) : 0;
+    return list;
+  }
+  function playBookMove(uci) {
+    if (!state || state.editor || state.over || state.thinking || isReviewing()) return;
+    if (!engineReady) return;
+    if (state.turn !== state.human) return;
+    var parsed = XQ.uciToMove(uci);
+    var mv = parsed ? findLegalMove(parsed) : null;
+    if (!mv) return;
+    cancelHint();
+    makeMove(mv.fr, mv.fc, mv.tr, mv.tc);
+  }
+
+  /* ---------------- Bảng công cụ (sheet) ---------------- */
+  function syncSiblingsAfterReview() { /* giữ chỗ cho tương lai */ }
+  function mvCellHtml(idx) {
+    if (idx == null) return '<span class="bcm-mv empty"></span>';
+    var n = state.notations[idx] || { zh: '', vi: '' };
+    var cur = viewPly();
+    var cls = 'bcm-mv' + (idx + 1 === state.moves.length ? ' live' : '') + (cur === idx + 1 ? ' active' : '');
+    return '<button type="button" class="' + cls + '" data-ply="' + (idx + 1) + '">' +
+      '<span class="zh">' + T.esc(n.zh) + '</span><span class="vi">' + T.esc(n.vi) + '</span></button>';
+  }
+  function sheetMovesHtml() {
+    var live = state.moves.length, cur = viewPly();
+    var html = '';
+    var blackFirst = state.startTurn === 'b';
+    var rows = [], i = 0, num = 1;
+    while (i < live) {
+      var redIdx = null, blkIdx = null;
+      if (!blackFirst) { redIdx = i++; if (i < live) blkIdx = i++; }
+      else { blkIdx = i++; if (i < live) redIdx = i++; }
+      rows.push('<span class="bcm-mvnum">' + (num++) + '.</span>' + mvCellHtml(redIdx) + mvCellHtml(blkIdx));
+    }
+    if (!rows.length) {
+      html += '<div class="bcm-empty">Chưa có nước đi.<br>Thế cờ xuất phát' + (state.startFen !== STANDARD_FEN ? ' tùy chỉnh' : ' chuẩn') + '.</div>';
+    } else {
+      html += '<div class="bcm-movelist">' + rows.join('') + '</div>';
+    }
+    html += '<div class="bcm-nav">' +
+      '<button type="button" class="bcm-btn small" data-tool="revFirst" aria-label="Về đầu" title="Về thế cờ xuất phát">⏮</button>' +
+      '<button type="button" class="bcm-btn small" data-tool="revPrev"' + (cur <= 0 ? ' disabled' : '') + '>◀ Trước</button>' +
+      '<button type="button" class="bcm-btn small" data-tool="revNext"' + (cur >= live ? ' disabled' : '') + '>Sau ▶</button>' +
+      '<button type="button" class="bcm-btn small primary" data-tool="revLive"' + (cur >= live ? ' disabled' : '') + '>Mới nhất</button>' +
+      '</div>';
+    var list = bookEntries();
+    if (list.length) {
+      html += '<div class="bcm-sec">Sách khai cuộc</div>';
+      if (!state.book) html += '<p class="bcm-note">Sách khai cuộc đang tắt — bật trong Cài đặt.</p>';
+      var canPlay = state.book && !state.over && !state.thinking && !isReviewing() && !state.editor && state.turn === state.human && engineReady;
+      html += '<div class="bcm-book-list">';
+      for (var k = 0; k < list.length && k < 8; k++) {
+        var e = list[k];
+        html += '<button type="button" class="bcm-book-mv" data-book="' + T.esc(e.uci) + '"' + (canPlay ? '' : ' disabled') + '>' +
+          '<span class="zh">' + T.esc(e.zh) + '</span>' +
+          '<span class="vi">' + T.esc(e.vi) + '</span>' +
+          '<span class="bcm-book-bar" aria-hidden="true"><i style="width:' + e.pct + '%"></i></span>' +
+          '<span class="bcm-mvnum" style="padding:0">' + e.pct + '%</span>' +
+          '</button>';
+      }
+      html += '</div>';
+      if (state.book && !canPlay) {
+        html += '<p class="bcm-note" style="margin-top:6px">' +
+          (state.over ? 'Ván đã kết thúc.' : (isReviewing() ? 'Đang xem lại — bấm “Mới nhất” để đi tiếp.' : (state.thinking ? 'Máy đang nghĩ…' : 'Chỉ đi được khi tới lượt bạn.'))) +
+          '</p>';
+      }
+    }
+    return html;
+  }
+  function wdlText(w) {
+    if (!w) return '';
+    return w.w + '% thắng · ' + w.d + '% hòa · ' + w.l + '% thua';
+  }
+  function sheetEvalHtml() {
+    var live = state.moves.length, cur = viewPly();
+    var evals = [];
+    for (var i = 0; i <= live; i++) evals.push(typeof state.evals[i] === 'number' && isFinite(state.evals[i]) ? state.evals[i] : null);
+    var cp = evals[cur];
+    var material = T.staticEval(viewBoard() || state.board);
+    var hasEval = typeof cp === 'number';
+    var shown = hasEval ? cp : material;
+    var color = shown >= 0 ? 'var(--accent)' : '#9cc2ff';
+    var src = hasEval ? (state.engine === 'js' ? 'Đánh giá vật chất (Máy JS)' : 'Pikafish') : 'Tạm tính theo vật chất';
+    var html = '<div class="bcm-eval-card"><div class="bcm-row between" style="align-items:flex-start">' +
+      '<div><div class="bcm-eval-big" style="color:' + color + '">' + T.esc(T.evalText(shown)) + '</div>' +
+      '<div class="bcm-eval-advice">' + T.esc(T.evalAdvice(shown)) + '</div></div>' +
+      '<div style="text-align:right"><div class="bcm-note" style="margin:0">' + T.esc(src) + '</div>' +
+      '<div class="bcm-note" style="margin:2px 0 0">' + (cur === live ? 'Thế cờ hiện tại' : 'Xem lại · nước ' + cur + '/' + live) + '</div></div></div>' +
+      '<div style="margin-top:8px">' + T.evalChart(evals, { livePly: live, currentPly: cur }) + '</div></div>';
+    html += '<p class="bcm-note" style="margin-top:8px">Chạm vào biểu đồ để xem lại thế cờ ở nước đó. Điểm dương (vàng) = Đỏ hơn, âm (xanh) = Đen hơn.</p>';
+    html += '<div class="bcm-sec">Chi tiết</div>';
+    html += '<div class="bcm-row between" style="padding:6px 2px"><span class="bcm-note" style="margin:0">Điểm engine</span><b>' + T.esc(hasEval ? T.evalText(cp) : '—') + '</b></div>';
+    html += '<div class="bcm-row between" style="padding:6px 2px"><span class="bcm-note" style="margin:0">Vật chất (theo quân)</span><b>' + T.esc(T.evalText(material)) + '</b></div>';
+    if (state.wdl && cur === live) html += '<div class="bcm-row between" style="padding:6px 2px"><span class="bcm-note" style="margin:0">Tỷ lệ (góc nhìn bạn)</span><b>' + T.esc(wdlText(state.wdl)) + '</b></div>';
+    html += '<p class="bcm-note" style="margin-top:10px">Biểu đồ ghi điểm sau mỗi nước đi. Bật “Mũi tên gợi ý” để engine chấm điểm thế cờ của bạn; với Máy JS, điểm là đánh giá vật chất.</p>';
+    return html;
+  }
+  function sheetFenHtml() {
+    var fen = viewFen();
+    var html = '<p class="bcm-note">Xem / sao chép FEN, dán FEN để mở thế cờ, hoặc chỉnh quân trực tiếp trên bàn.</p>';
+    html += '<div class="bcm-input-label">FEN thế cờ đang xem</div>';
+    html += '<div class="bcm-row"><input class="bcm-input bcm-grow" id="fenCurrent" readonly value="' + T.esc(fen) + '"><button type="button" class="bcm-btn small" data-tool="fenCopy">Chép</button></div>';
+    html += '<div class="bcm-input-label">Dán FEN để mở thế cờ</div>';
+    html += '<textarea class="bcm-input" id="fenInput" rows="3" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="rnbakabnr/9/1c5c1/p1p1p1p1p/9/9/P1P1P1P1P/1C5C1/9/RNBAKABNR w - - 0 1">' + T.esc(state.fenInput || '') + '</textarea>';
+    html += '<div class="bcm-row" style="margin-top:7px">' +
+      '<button type="button" class="bcm-btn small primary" data-tool="fenLoad">Mở thế cờ</button>' +
+      '<button type="button" class="bcm-btn small" data-tool="edStart">Chỉnh thế cờ trên bàn</button>' +
+      ((state.startFen !== STANDARD_FEN || state.moves.length) ? '<button type="button" class="bcm-btn small" data-tool="fenStart">Về ván chuẩn</button>' : '') +
+      '</div>';
+    html += '<div class="bcm-sec">Chú thích</div><p class="bcm-note">FEN cờ tướng gồm 10 hàng quân (hàng Đen trước), bên đi trước <b>w</b> = Đỏ, <b>b</b> = Đen. Ván chuẩn: <span style="word-break:break-all">' + T.esc(STANDARD_FEN) + '</span></p>';
+    return html;
+  }
+  function savedResultLabel(it) {
+    if (it.over) {
+      if (!it.over.winner) return 'Hòa';
+      return it.over.winner === it.human ? 'Bạn thắng' : 'Máy thắng';
+    }
+    return (it.uci && it.uci.length) ? 'Đang chơi' : 'Thế cờ';
+  }
+  function sheetSavedHtml() {
+    var list = loadSaved();
+    var html = '<p class="bcm-note">Ván được lưu trong trình duyệt này (tối đa 40 ván). Mở lại để xem biên bản, chơi tiếp hoặc xem đánh giá.</p>';
+    html += '<div class="bcm-row"><input class="bcm-input bcm-grow" id="saveName" maxlength="60" placeholder="Tên ván (tuỳ chọn)" value="' + T.esc(state.saveName || '') + '"><button type="button" class="bcm-btn primary small" data-tool="saveGame">Lưu ván</button></div>';
+    if (!list.length) { html += '<div class="bcm-empty">Chưa có ván nào được lưu.</div>'; return html; }
+    html += '<div class="bcm-saved-list">';
+    for (var i = 0; i < list.length; i++) {
+      var it = list[i], uci = Array.isArray(it.uci) ? it.uci : [];
+      var meta = T.formatDate(it.at) + ' · ' + uci.length + ' nước · ' + savedResultLabel(it) + ' · ' + (it.human === 'b' ? 'cầm Đen' : 'cầm Đỏ');
+      html += '<div class="bcm-saved-item"><div class="bcm-grow"><div class="name">' + T.esc(it.name || 'Ván') + '</div><div class="meta">' + T.esc(meta) + '</div></div>' +
+        '<div class="acts"><button type="button" class="bcm-btn small" data-load-save="' + T.esc(it.id) + '">Mở</button>' +
+        '<button type="button" class="bcm-btn small danger" data-del-save="' + T.esc(it.id) + '">Xoá</button></div></div>';
+    }
+    html += '</div>';
+    return html;
+  }
+  function sheetThemeHtml() {
+    var html = '<p class="bcm-note">Chọn màu bàn cờ và giao diện. Lựa chọn được lưu cho lần sau.</p><div class="bcm-themes">';
+    for (var i = 0; i < T.THEMES.length; i++) {
+      var th = T.THEMES[i];
+      var sw = '';
+      for (var s = 0; s < th.sw.length; s++) sw += '<i style="background:' + th.sw[s] + '"></i>';
+      html += '<button type="button" class="bcm-theme' + (prefs.theme === th.id ? ' active' : '') + '" data-theme="' + th.id + '">' +
+        '<span class="bcm-sw">' + sw + '</span><span>' + T.esc(th.label) + '</span></button>';
+    }
+    html += '</div>';
+    return html;
+  }
+  function renderSheet() {
+    var sheet = $('toolSheet');
+    if (!sheet) return;
+    renderEdPanel();
+    if (!state || !state.sheet || state.editor) {
+      if (!sheet.hidden) sheet.hidden = true;
+      sheetSig = '';
+      return;
+    }
+    sheet.hidden = false;
+    var active = state.sheet;
+    var tabObj = SHEET_TABS[0];
+    for (var t = 0; t < SHEET_TABS.length; t++) if (SHEET_TABS[t].id === active) tabObj = SHEET_TABS[t];
+    var tabsHtml = '';
+    for (var j = 0; j < SHEET_TABS.length; j++) {
+      var tb = SHEET_TABS[j];
+      tabsHtml += '<button type="button" class="bcm-tab' + (tb.id === active ? ' active' : '') + '" data-tab="' + tb.id + '">' + tb.label + '</button>';
+    }
+    var tabsEl = $('sheetTabs');
+    if (tabsEl._sig !== tabsHtml) { tabsEl._sig = tabsHtml; tabsEl.innerHTML = tabsHtml; }
+    if ($('sheetTitle').textContent !== tabObj.label) $('sheetTitle').textContent = tabObj.label;
+    var body;
+    if (active === 'moves') body = sheetMovesHtml();
+    else if (active === 'eval') body = sheetEvalHtml();
+    else if (active === 'fen') body = sheetFenHtml();
+    else if (active === 'saved') body = sheetSavedHtml();
+    else body = sheetThemeHtml();
+    var sig = active + '|' + (state.sheetRev || 0) + '|' + body;
+    if (sig === sheetSig) return;
+    sheetSig = sig;
+    var bodyEl = $('sheetBody');
+    var prevTab = bodyEl.dataset.activeTab || '';
+    var st = bodyEl.scrollTop;
+    var focusId = null, selA = null, selB = null;
+    var ae = document.activeElement;
+    if (ae && bodyEl.contains(ae) && ae.id) {
+      focusId = ae.id;
+      try { selA = ae.selectionStart; selB = ae.selectionEnd; } catch (e) {}
+    }
+    bodyEl.innerHTML = body;
+    bodyEl.dataset.activeTab = active;
+    bodyEl.scrollTop = prevTab === active ? st : 0;
+    if (focusId) {
+      var fe = document.getElementById(focusId);
+      if (fe) { try { fe.focus(); if (selA != null) fe.setSelectionRange(selA, selB); } catch (e) {} }
+    }
+  }
+  function openSheet(tab) {
+    if (!state) return;
+    if (state.editor) cancelEditor();
+    state.settings = false;
+    state.sheet = tab || state.sheet || 'moves';
+    sheetSig = '';
+    render();
+  }
+  function closeSheet() {
+    if (!state) return;
+    state.sheet = null;
+    sheetSig = '';
+    render();
+  }
+
+  /* ---------------- Chỉnh thế cờ ---------------- */
+  function renderEdPanel() {
+    var el = $('edPanel');
+    if (!el) return;
+    if (!state || !state.editor) {
+      if (!el.hidden) el.hidden = true;
+      el._sig = '';
+      return;
+    }
+    el.hidden = false;
+    var ed = state.editor;
+    var pal = '';
+    for (var i = 0; i < ED_PIECES.length; i++) {
+      var p = ED_PIECES[i];
+      var red = p === p.toUpperCase();
+      pal += '<button type="button" class="' + (red ? 'red ' : '') + (ed.brush === p ? 'active' : '') + '" data-ed-piece="' + p + '" aria-label="' + T.esc(T.VNAME[p] + (red ? ' Đỏ' : ' Đen')) + '">' + T.GLYPH[p] + '</button>';
+    }
+    var html = '<div class="bcm-row between"><b style="font:700 14px/1.2 var(--font-body);color:var(--accent)">Chỉnh thế cờ</b>' +
+      '<button type="button" class="bcm-btn small" data-tool="edCancel">Huỷ</button></div>' +
+      '<div class="bcm-pal">' + pal + '</div>' +
+      '<div class="bcm-row" style="margin-top:6px">' +
+        '<button type="button" class="bcm-btn small' + (ed.brush === '' ? ' on' : '') + '" data-ed-piece="">Tẩy ô</button>' +
+        '<span class="bcm-note" style="margin:0 0 0 4px">Đi trước</span>' +
+        '<button type="button" class="bcm-btn small' + (ed.turn === 'r' ? ' on' : '') + '" data-ed-turn="r">Đỏ</button>' +
+        '<button type="button" class="bcm-btn small' + (ed.turn === 'b' ? ' on' : '') + '" data-ed-turn="b">Đen</button>' +
+        '<button type="button" class="bcm-btn primary small bcm-grow" data-tool="edApply">Áp dụng</button>' +
+      '</div>';
+    if (el._sig === html) return;
+    el._sig = html;
+    el.innerHTML = html;
+  }
+  function startEditor() {
+    if (!state) return;
+    cancelEngineAll();
+    cancelJsJobs();
+    state.thinking = false;
+    state.suggest = null;
+    state.sel = null;
+    state.targets = [];
+    state.editor = {
+      board: (viewBoard() || state.board).slice(),
+      turn: viewTurn() === 'b' ? 'b' : 'r',
+      brush: 'R'
+    };
+    state.review = null;
+    state._reviewBoard = null;
+    state.sheet = null;
+    state.settings = false;
+    hintsCache = ''; arrowsCache = ''; labelsSig = '';
+    syncPieces();
+    render();
+    toast('Chọn quân rồi chạm vào bàn cờ để đặt', 2600);
+  }
+  function cancelEditor() {
+    if (!state || !state.editor) return;
+    cancelEngineAll();
+    cancelJsJobs();
+    state.editor = null;
+    state.thinking = false;
+    labelsSig = ''; hintsCache = ''; arrowsCache = '';
+    syncPieces();
+    render();
+    startEngineIfItsTurn();
+    if (!state.thinking) requestHint();
+  }
+  function applyEditor() {
+    if (!state || !state.editor) return;
+    var ed = state.editor;
+    var res = T.validateBoard(ed.board, ed.turn);
+    if (!res.ok) { toast(res.error, 3500); return; }
+    var board = ed.board.slice(), turn = ed.turn;
+    state.editor = null;
+    state.fenInput = '';
+    if (turn === 'r' && XQ.boardToFen(board, true, 0, 1) === STANDARD_FEN) newGame();
+    else newGameFromPosition(board, turn);
+    toast('Đã áp dụng thế cờ');
+  }
+
+  /* ---------------- FEN ---------------- */
+  function legacyCopy(text, done) {
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed'; ta.style.left = '-9999px'; ta.style.top = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { ta.setSelectionRange(0, text.length); } catch (e) {}
+      var ok = document.execCommand('copy');
+      ta.remove();
+      done(!!ok);
+    } catch (e) { done(false); }
+  }
+  function copyFen() {
+    var text = viewFen();
+    function done(ok) { toast(ok ? 'Đã chép FEN' : 'Không chép được — chọn rồi chép tay'); }
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () { done(true); }, function () { legacyCopy(text, done); });
+        return;
+      }
+    } catch (e) {}
+    legacyCopy(text, done);
+  }
+  function loadFenFromInput() {
+    if (!state) return;
+    var text = (state.fenInput || '').trim();
+    if (!text) { toast('Dán FEN vào ô trước'); return; }
+    var parsed = XQ.parseFen(text);
+    if (!parsed) { toast('FEN không đúng định dạng', 3400); return; }
+    var res = T.validateBoard(parsed.board, parsed.turn);
+    if (!res.ok) { toast(res.error, 3500); return; }
+    state.fenInput = '';
+    state.editor = null;
+    if (parsed.turn === 'r' && XQ.boardToFen(parsed.board, true, 0, 1) === STANDARD_FEN) newGame();
+    else newGameFromPosition(parsed.board, parsed.turn);
+    toast('Đã mở thế cờ từ FEN');
+  }
+  function resetToStandard() {
+    if (!state) return;
+    if (!confirmed('fenStart', 'Bấm lần nữa để về ván chuẩn (ván này sẽ bị huỷ)')) return;
+    state.fenInput = '';
+    state.editor = null;
+    newGame();
+    toast('Đã về ván chuẩn');
+  }
+
+  /* ---------------- Lưu ván ---------------- */
+  function loadSaved() {
+    var list = T.loadJson(SAVED_KEY);
+    return list.filter(function (it) { return it && typeof it === 'object' && it.id; });
+  }
+  function saveCurrentGame() {
+    if (!state) return;
+    var name = String(state.saveName || '').trim().slice(0, 60) || ('Ván ' + T.formatDate(Date.now()));
+    var list = loadSaved();
+    list.unshift({
+      id: T.uid(),
+      name: name,
+      at: Date.now(),
+      startFen: state.startFen,
+      startTurn: state.startTurn,
+      human: state.human,
+      level: state.level,
+      uci: state.uci.slice(),
+      evals: state.evals.slice(),
+      over: state.over ? { winner: state.over.winner, reason: state.over.reason } : null
+    });
+    if (list.length > 40) list.length = 40;
+    if (!T.saveJson(SAVED_KEY, list)) { toast('Trình duyệt không cho lưu (bộ nhớ đầy?)', 3000); return; }
+    state.saveName = '';
+    state.sheetRev = (state.sheetRev || 0) + 1;
+    renderSheet();
+    toast('Đã lưu ván “' + name + '”');
+  }
+  function loadSavedGame(id) {
+    var list = loadSaved(), item = null;
+    for (var n = 0; n < list.length; n++) if (list[n].id === id) { item = list[n]; break; }
+    if (!item) { toast('Không tìm thấy ván đã lưu'); return; }
+    var parsed = XQ.parseFen(item.startFen || STANDARD_FEN);
+    if (!parsed) { toast('FEN của ván đã lưu không hợp lệ', 3200); return; }
+    var check = T.validateBoard(parsed.board, parsed.turn);
+    if (!check.ok) { toast(check.error, 3200); return; }
+    cancelEngineAll();
+    cancelJsJobs();
+    newGameFromPosition(parsed.board, parsed.turn, { human: item.human === 'b' ? 'b' : 'r' });
+    cancelEngineAll();
+    cancelJsJobs();
+    state.thinking = false;
+    state.suggest = null;
+    state.wdl = null;
+    var uciList = Array.isArray(item.uci) ? item.uci : [];
+    var savedEvals = Array.isArray(item.evals) ? item.evals : [];
+    for (var i = 0; i < uciList.length; i++) {
+      var parsedMv = XQ.uciToMove(uciList[i]);
+      var mv = parsedMv ? findLegalMove(parsedMv) : null;
+      if (!mv) break;
+      var not = T.notation(state.board.slice(), mv);
+      var mover = state.turn;
+      var captured = XQ.applyMove(state.board, mv);
+      state.uci.push(XQ.moveToUci(mv));
+      state.moves.push({ side: mover, fr: mv.fr, fc: mv.fc, tr: mv.tr, tc: mv.tc });
+      state.notations.push(not);
+      state.last = mv;
+      state.started = true;
+      state.turn = opp(mover);
+      state.log.push({
+        key: XQ.positionKey(state.board, state.turn === 'r'),
+        mover: mover,
+        check: XQ.kingInCheck(state.board, state.turn === 'r'),
+        capture: !!captured
+      });
+    }
+    state.evals = [null];
+    for (var k = 1; k <= state.moves.length; k++) {
+      state.evals.push(typeof savedEvals[k] === 'number' && isFinite(savedEvals[k]) ? savedEvals[k] : null);
+    }
+    state.hist = [];
+    state.review = null;
+    state._reviewBoard = null;
+    if (state.moves.length) {
+      var nextRed = state.turn === 'r';
+      var nextMoves = XQ.allLegalMoves(state.board, nextRed);
+      if (nextMoves.length === 0) state.over = { winner: opp(state.turn), reason: XQ.kingInCheck(state.board, nextRed) ? 'mate' : 'stalemate' };
+      else state.over = adjudicate();
+      state.overHidden = false;
+    }
+    hintsCache = ''; arrowsCache = ''; labelsSig = ''; sheetSig = '';
+    buildCells();
+    syncPieces();
+    render();
+    if (state.over) sfx.result(state.over);
+    else { startEngineIfItsTurn(); if (!state.thinking) requestHint(); }
+    toast('Đã mở ván đã lưu');
+  }
+  function deleteSaved(id) {
+    if (!state) return;
+    if (!(armed && armed.key === 'del:' + id && Date.now() - armed.at < CONFIRM_MS)) {
+      armed = { key: 'del:' + id, at: Date.now() };
+      toast('Bấm Xoá lần nữa để xoá ván đã lưu');
+      return;
+    }
+    armed = null;
+    var list = loadSaved().filter(function (it) { return it.id !== id; });
+    T.saveJson(SAVED_KEY, list);
+    state.sheetRev = (state.sheetRev || 0) + 1;
+    renderSheet();
+    toast('Đã xoá ván đã lưu');
+  }
+
+  var TOOL_ACTIONS = {
+    closeSheet: closeSheet,
+    revFirst: function () { setReview(0); },
+    revPrev: function () { stepReview(-1); },
+    revNext: function () { stepReview(1); },
+    revLive: function () { setReview(null); },
+    fenCopy: copyFen,
+    fenLoad: loadFenFromInput,
+    fenStart: resetToStandard,
+    edStart: startEditor,
+    edCancel: cancelEditor,
+    edApply: applyEditor,
+    saveGame: saveCurrentGame
+  };
+
   var ACTIONS = {
     undo: undo,
     resign: resign,
     swap: swapSides,
     newGame: newGameAction,
     sound: toggleSound,
-    settings: function () { if (!state) return; state.settings = !state.settings; render(); },
+    settings: function () { if (!state) return; state.settings = !state.settings; if (state.settings) state.sheet = null; render(); },
     hints: toggleHints,
+    book: toggleBook,
+    sheet: function () { if (!state) return; if (state.sheet) closeSheet(); else openSheet('moves'); },
     hideOver: hideOver
   };
 
@@ -1717,14 +2637,52 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
   $('app').addEventListener('click', function (e) {
     var t = e.target;
     if (!t || !t.closest) return;
+    if (t.id === 'toolSheet') { closeSheet(); return; }
     var cell = t.closest('.cell');
     if (cell) { clickSquare(Number(cell.dataset.r), Number(cell.dataset.c)); return; }
     var lv = t.closest('[data-level]');
     if (lv) { setLevel(Number(lv.dataset.level)); return; }
     var tm = t.closest('[data-time]');
     if (tm) { setTimeLimit(Number(tm.dataset.time)); return; }
+    var en = t.closest('[data-engine]');
+    if (en) { setEngine(en.dataset.engine); return; }
+    var tab = t.closest('[data-tab]');
+    if (tab) {
+      if (state && state.sheet !== tab.dataset.tab) { state.sheet = tab.dataset.tab; sheetSig = ''; render(); }
+      return;
+    }
+    var ply = t.closest('[data-ply]');
+    if (ply) { setReview(Number(ply.dataset.ply)); return; }
+    var edp = t.closest('[data-ed-piece]');
+    if (edp && state && state.editor) {
+      state.editor.brush = edp.dataset.edPiece || '';
+      renderEdPanel();
+      return;
+    }
+    var edt = t.closest('[data-ed-turn]');
+    if (edt && state && state.editor) {
+      state.editor.turn = edt.dataset.edTurn === 'b' ? 'b' : 'r';
+      renderEdPanel();
+      return;
+    }
+    var th = t.closest('[data-theme]');
+    if (th) { setTheme(th.dataset.theme); return; }
+    var bm = t.closest('[data-book]');
+    if (bm) { if (!bm.disabled) playBookMove(bm.dataset.book); return; }
+    var ls = t.closest('[data-load-save]');
+    if (ls) { loadSavedGame(ls.dataset.loadSave); return; }
+    var ds = t.closest('[data-del-save]');
+    if (ds) { deleteSaved(ds.dataset.delSave); return; }
+    var tool = t.closest('[data-tool]');
+    if (tool && TOOL_ACTIONS[tool.dataset.tool]) { TOOL_ACTIONS[tool.dataset.tool](); return; }
     var act = t.closest('[data-act]');
     if (act && ACTIONS[act.dataset.act]) { ACTIONS[act.dataset.act](); return; }
+  });
+  $('app').addEventListener('input', function (e) {
+    var t = e.target;
+    if (!t || !state) return;
+    if (t.id === 'fenInput') state.fenInput = t.value;
+    else if (t.id === 'saveName') state.saveName = t.value;
   });
   document.addEventListener('click', function (e) {
     if (!state || !state.settings) return;
@@ -1734,7 +2692,10 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
     render();
   });
   document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape' && state && state.settings) {
+    if (e.key !== 'Escape' || !state) return;
+    if (state.editor) { cancelEditor(); return; }
+    if (state.sheet) { closeSheet(); return; }
+    if (state.settings) {
       state.settings = false;
       render();
     }
@@ -1744,7 +2705,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
 
   /* ---------------- Đồng hồ ---------------- */
   setInterval(function () {
-    if (!state || !state.started || state.over) return;
+    if (!state || !state.started || state.over || state.editor) return;
     var t = state.turn;
     if (!state.clockLimit) {
       state.clock[t] = state.clock[t] + 1;
@@ -1873,8 +2834,14 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
     document.addEventListener('visibilitychange', function(){ if (!document.hidden) __bcmApplyServerLock(); });
     return;
   }
-  newGame();
-  engine.start();
+  if (prefs.engine === 'pikafish') {
+    newGame();
+    startPikafish();
+  } else {
+    engineReady = true;
+    $('loading').hidden = true;
+    newGame();
+  }
   // Kiểm tra định kỳ để admin khóa/mở từ xa có hiệu lực ngay.
   __bcmApplyServerLock();
   setInterval(__bcmApplyServerLock, 30000);

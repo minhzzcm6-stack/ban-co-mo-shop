@@ -250,6 +250,62 @@
     return out + (redToMove ? ' r' : ' b');
   }
 
+  /* ---- FEN (chuẩn UCCI/Pikafish): hàng 0 (Đen) trước, w = Đỏ đi, b = Đen đi ---- */
+  function boardToFen(board, redToMove, halfmove, fullmove) {
+    var rows = [];
+    for (var r = 0; r < ROWS; r++) {
+      var s = '', empty = 0;
+      for (var c = 0; c < COLS; c++) {
+        var p = board[idx(r, c)];
+        if (!p) { empty++; continue; }
+        if (empty) { s += empty; empty = 0; }
+        s += p;
+      }
+      if (empty) s += empty;
+      rows.push(s);
+    }
+    var half = Math.max(0, Math.floor(Number(halfmove) || 0));
+    var full = Math.max(1, Math.floor(Number(fullmove) || 1));
+    return rows.join('/') + ' ' + (redToMove ? 'w' : 'b') + ' - - ' + half + ' ' + full;
+  }
+  function parseFen(fen) {
+    if (typeof fen !== 'string') return null;
+    var text = fen.trim().replace(/[０-９]/g, function (ch) {
+      return String.fromCharCode(ch.charCodeAt(0) - 0xFF10 + 48);
+    });
+    if (!text) return null;
+    var parts = text.split(/\s+/);
+    var rows = parts[0].split('/');
+    if (rows.length !== ROWS) return null;
+    var board = new Array(ROWS * COLS).fill(null);
+    for (var r = 0; r < ROWS; r++) {
+      var row = rows[r], c = 0;
+      for (var i = 0; i < row.length; i++) {
+        var ch = row.charAt(i);
+        if (ch >= '1' && ch <= '9') {
+          c += Number(ch);
+        } else if ('rnbakcpRNBAKCP'.indexOf(ch) >= 0) {
+          if (c >= COLS) return null;
+          board[idx(r, c)] = ch;
+          c++;
+        } else {
+          return null;
+        }
+      }
+      if (c !== COLS) return null;
+    }
+    var turn = 'r';
+    if (parts[1]) {
+      var t = parts[1].toLowerCase();
+      if (t === 'b' || t === 'black') turn = 'b';
+      else if (t === 'w' || t === 'r' || t === 'red') turn = 'r';
+      else return null;
+    }
+    var half = Math.max(0, parseInt(parts[4], 10) || 0);
+    var full = Math.max(1, parseInt(parts[5], 10) || 1);
+    return { board: board, turn: turn, halfmove: half, fullmove: full };
+  }
+
   return {
     ROWS: ROWS, COLS: COLS,
     idx: idx, inBoard: inBoard, isRed: isRed, colorOf: colorOf,
@@ -259,6 +315,6 @@
     applyMove: applyMove, undoMove: undoMove,
     squareToUci: squareToUci, squareFromUci: squareFromUci,
     moveToUci: moveToUci, uciToMove: uciToMove, sameMove: sameMove,
-    positionKey: positionKey
+    positionKey: positionKey, boardToFen: boardToFen, parseFen: parseFen
   };
 });

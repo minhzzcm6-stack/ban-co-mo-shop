@@ -11,7 +11,7 @@ rm -f "$OUT"
 
 7z a -tzip -mem=AES256 -p"$PW" "$OUT" \
   .nojekyll robots.txt build-package.sh \
-  *.html *.js *.png \
+  *.html *.js *.css *.png \
   engine
 
 echo "Created $OUT (password: $PW)"
